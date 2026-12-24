@@ -105,6 +105,17 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts
 
 Carrega o primeiro lugar, que precisa ter um save de um trecho em que o jogador esteja livre. Os nomes das capturas da caverna só valem para um save do início do jogo. O número do lugar fica dentro do arquivo: renomear `SaveSlot_00.sav` não muda o lugar.
 
+## Roteiro `body.txt`
+
+Prova que o personagem acompanha o jogador: direção, passos no quarto, parede, recentrar e pausa. Leva cerca de 2 min e meio com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, com a grade já aberta.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\body.txt -Explore runner\scripts\body-requests.txt -Out out\game\corpo
+powershell -ExecutionPolicy Bypass -File scripts\check-body.ps1 -Result out\game\corpo
+```
+
+O segundo comando lê as posições em `explore.txt`, mostra cada conferência com o valor medido e o aceito, e falha se alguma não bater. O que se mede está em [`corpo.md`](corpo.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

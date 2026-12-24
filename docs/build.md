@@ -31,8 +31,10 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | Caminho | Conteúdo |
 |---|---|
 | `CMakeLists.txt` | Alvos, testes e a versão do plugin (`project(... VERSION ...)`) |
-| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui, no `effects.cpp` e no `explorer.cpp` se fala com o UEVR |
+| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui, no `effects.cpp`, no `player.cpp` e no `explorer.cpp` se fala com o UEVR |
 | `plugin/src/effects.*` | Efeitos desligados e correções da imagem. Ver [`perfil.md`](perfil.md) |
+| `plugin/src/player.*` | Corpo sob a cabeça, câmera nivelada e botão Menu. Ver [`corpo.md`](corpo.md) |
+| `plugin/src/body.*`, `menu_button.*` | O cálculo disso, sem o jogo |
 | `plugin/src/steady.*` | Cálculo que tira o balanço da câmera |
 | `plugin/src/explorer.*` | Ferramenta que lista os objetos do jogo, desligada por padrão. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md) |
 | `plugin/src/requests.*` | Leitura dos pedidos dessa ferramenta |
@@ -63,12 +65,13 @@ Arquivo opcional: `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini`, com uma o
 | Opção | Valores | Padrão | Efeito |
 |---|---|---|---|
 | `main_hand` | `left`, `right` | `right` | Mão principal. Ainda sem efeito no jogo |
+| `follow_head` | `on`, `off` | `on` | O personagem acompanha a cabeça e os passos. Ver [`corpo.md`](corpo.md) |
 | `motion_blur` | `on`, `off` | `off` | Desfoque de movimento |
 | `depth_of_field` | `on`, `off` | `off` | Profundidade de campo |
 | `chromatic_aberration` | `on`, `off` | `off` | Aberração cromática |
 | `camera_shake` | `on`, `off` | `off` | Tremores de câmera e balanço ao andar |
 
-`on` devolve o que o jogo faz. O arquivo entregue com o mod é `profile\coc2018vr.ini`. O que foi medido de cada um está em [`perfil.md`](perfil.md).
+Nas quatro últimas, `on` devolve o que o jogo faz. O arquivo entregue com o mod é `profile\coc2018vr.ini`. O que foi medido de cada um está em [`perfil.md`](perfil.md).
 
 O plugin confere a data e o tamanho do arquivo uma vez por segundo e relê quando mudam. O que faltar ou for inválido fica no padrão, com um aviso no log. Se o arquivo não puder ser lido, por estar preso em um editor, valem as opções atuais até ele ser liberado.
 

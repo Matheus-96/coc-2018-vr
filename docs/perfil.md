@@ -13,6 +13,8 @@ Em `profile\config.txt`. O teste troca só estas linhas no `config.txt` do jogad
 | `Frontend_RequestedRuntime` | `openxr_loader.dll` | OpenXR foi o que o usuário aprovou em [`sessao-uevr.md`](sessao-uevr.md) |
 | `VR_RenderingMethod` | `0`, Native Stereo | Aprovado no headset em 2026-12-23. Desenha os dois olhos do mesmo instante do jogo, e os defeitos em um olho só foram corrigidos (abaixo). A reserva é o Synchronized Sequential, que não foi testado aqui |
 | `VR_WorldScale` | `1.000000` | 100 unidades do jogo são 1 m. Ver "Escala" |
+| `VR_AimMethod`, `VR_MovementOrientation` | `0` | O plugin cuida da direção. Ver [`corpo.md`](corpo.md) |
+| `VR_RoomscaleMovement`, `VR_DecoupledPitch` | `false` | O mesmo, para os passos e o horizonte |
 
 ## Escala
 
@@ -97,7 +99,7 @@ Quem desenha é a esfera `Sphere_5` do mapa do menu, com o material `M_SphereFog
 
 ## Outras observações
 
-- A câmera do jogo tem uma inclinação própria, de 1,6° na caverna e maior no porto. Com ela, virar a cabeça inclina o horizonte [obs]. É assunto da câmera, não deste perfil.
+- A câmera do jogo tem uma inclinação própria, de 1,6° na caverna e maior no porto. Com ela, virar a cabeça inclina o horizonte [obs]. Com `follow_head` ligado, o plugin nivela a câmera: ver [`corpo.md`](corpo.md).
 - A mansão e o porto começam com um vídeo em um painel, com a cena em 3D em volta [obs].
 - O intervalo entre quadros ficou em 13,9 ms, os 72 Hz do headset simulado, na caverna e na mansão com o plugin. Nesta resolução, isso não diz nada sobre o desempenho no headset.
 
