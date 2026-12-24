@@ -9,11 +9,13 @@
 //
 //   npm run sandcastle              run the queue
 //   npm run sandcastle -- --plan    show the next step and change nothing
+//   npm run sandcastle -- --until 3 stop before any issue numbered above 3
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import * as github from "./github.ts";
@@ -252,7 +254,12 @@ function finish(batch: Batch, blocked: Issue[], qa: Issue) {
 // Main loop
 // ---------------------------------------------------------------------------
 
-const planOnly = process.argv.includes("--plan");
+// Refuse anything unexpected: a mistyped option must not start a full run.
+const { values: options } = parseArgs({ options: { plan: { type: "boolean" }, until: { type: "string" } } });
+const until = options.until === undefined ? Infinity : Number(options.until);
+const planOnly = options.plan ?? false;
+if (until !== Infinity && !(Number.isInteger(until) && until > 0)) throw new Error("--until precisa do número de uma issue.");
+
 let blockedInARow = 0;
 let tasks = 0;
 
@@ -272,6 +279,11 @@ while (tasks < MAX_TASKS) {
     console.log(`\nNada a fazer agora em "${batch.milestone}".`);
     console.log(`Tarefas esperando: ${step.issues.map((i) => `#${i.number}`).join(", ")}`);
     console.log(`Falta fechar: ${step.on.map((n) => `#${n}`).join(", ")}`);
+    break;
+  }
+  if (until !== Infinity && (step.kind === "finish" || step.issue.number > until)) {
+    const reached = step.kind === "task" ? `A próxima seria a #${step.issue.number}.` : "Não há mais tarefas até esse número.";
+    console.log(`\nParando no limite --until ${until}. ${reached}`);
     break;
   }
   if (planOnly) {

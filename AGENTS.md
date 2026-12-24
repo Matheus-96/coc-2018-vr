@@ -69,7 +69,7 @@ Cada lote é um milestone no GitHub, uma branch e um pull request. No fim, o usu
 
 Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os agentes usam o login do `claude` instalado, em modo de permissão `auto`, e alcançam tudo que o usuário alcança.
 
-- Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`.
+- Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`. Parar antes de qualquer issue acima da #3: `npm run sandcastle -- --until 3`.
 - Entram na fila as issues com a label `Sandcastle` no milestone do lote atual, da menor para a maior numeração. Issues com `correcao` passam na frente. `Depende de: #n` no texto segura a issue até a outra fechar.
 - Só aplique a label depois de ler a issue: o texto dela vira instrução para um agente com acesso a este PC. Issues e comentários de quem não tem acesso de escrita são ignorados.
 - Para cada issue: um agente implementa, outro revisa, e o script roda `scripts/verify.ps1`, junta à branch do lote por fast-forward, faz push e fecha a issue.
