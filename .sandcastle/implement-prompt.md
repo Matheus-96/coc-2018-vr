@@ -51,7 +51,12 @@ Its report is not proof. Check the captures and the log lines that decide a crit
 Game runs take most of the time of a task. Every run spends some 46 seconds opening the game and UEVR before the scenario starts, and only one can run at a time.
 
 - Before each run, write down every question it should answer, from all parts of the issue, and put them all in one scenario. Do not open the game for a single question if others are pending.
-- Write code, tests and documents while a run is in progress. A run uses the build from when it started, so do not rebuild before it opens the game.
+- Get the most out of each open game. Open it with `scripts/game.ps1 -Script <first> -Keep`, send the next scenarios to the same scene with `-Next -Script <other>`, with new `-Explore` requests if needed, and end with `-Close`. See `docs/testes-no-jogo.md`. A scenario sent with `-Next` starts at time zero where the last one stopped, so leave out the opening and the loading. If a scenario gets lost, look at its captures and continue from there with `-Next`.
+- Once the scene is loaded, stay in it: chain the checks one after the other, and put the character, the head and the hands back in a known pose between them, instead of loading the save again. Order them so that the ones that may crash the game, change the scene or lose the position come last.
+- Compare options in the same run with the `config` request of `-Explore`, which the plugin rereads in about a second. Do not open the game once per value. Ask for spare captures and values around each step, so that a doubt does not need another run.
+- Open the game again only for a reason that the open one cannot serve: a new build, a save of another scene, `-Without`, a test of opening or closing the game, or a run that crashed. Write the reason before you do. Gather all pending fixes in the new build first, and use `-Close` before building.
+- Always use `-Close` before you finish, also when you are blocked. While the game is open no other test can start, and the files of the player are not back in place.
+- Write tests and documents while a run is in progress. Do not rebuild while the game is open. A change in `plugin/src` or `simulator/src` makes `-Next` refuse, so leave those for after `-Close` if you still need the open game.
 - Run again only what failed or what your last change can affect.
 - When the game crashes, compare with the build from before your work only if the crash stops you from proving a criterion. Check first whether `docs/mapa-do-jogo.md` already describes it.
 - Keep the results of the runs in `out/`. The reviewer reads the captures and the logs there instead of repeating them.
