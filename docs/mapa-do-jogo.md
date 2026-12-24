@@ -177,12 +177,13 @@ Detalhes que mudam a implementação:
 Com o mapeamento padrão do UEVR [obs]:
 
 - O B do jogo, que volta e pula falas, é o **X** do Touch esquerdo. O B do direito não volta.
+- O mesmo X agacha e levanta. `Request_Crouch`, chamado pela ferramenta, não fez nada.
 - O botão de menu do esquerdo abre a pausa. O grip direito troca a aba do inventário.
 - Escolher no diálogo: segurar o analógico esquerdo na direção da opção e segurar A por cerca de 1 s.
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## O que não foi alcançado
 

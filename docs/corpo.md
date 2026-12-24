@@ -14,7 +14,8 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Andar | O tronco vira para onde a cabeça olha, a 360° por segundo, e o personagem anda nessa direção |
 | Passos no quarto | O corpo vai para baixo do pescoço, a 8 cm para trás e 10 cm abaixo dos olhos |
 | Parede | O corpo para nela ou escorrega ao longo. Os olhos vão até 15 cm além do centro do corpo; o resto do passo é esquecido, e voltar conta na hora |
-| Porta, esconderijo e outras animações curtas | A visão não gira com a animação, e o corpo não é movido pelo mod. Se no fim o jogo virou o personagem para trás de onde a cabeça olha (mais de 90°), a visão passa de uma vez para a frente dele |
+| Porta e outras animações curtas | A visão não gira com a animação, e o corpo não é movido pelo mod. Se no fim o jogo virou o personagem para trás de onde a cabeça olha (mais de 90°), a visão passa de uma vez para a frente dele |
+| Esconderijo, e onde mais não dá para andar | O corpo não é movido. Os olhos vão até 15 cm de onde o jogo põe a câmera, e não do corpo, porque ela pode estar longe dele. Não foi visto no jogo [hip] |
 | Pausa, inventário e diálogo | O personagem não é movido. Se o jogo troca de câmera, a visão vai para a câmera nova, nivelada. Em diálogo, não foi visto no jogo [hip] |
 | Cena com outra câmera | O mod não mexe nela |
 
@@ -62,6 +63,14 @@ Roteiro `body.txt`, na caverna do sonho, conferido por `scripts\check-body.ps1`:
 | Cabeça 15 cm mais alta, e Menu por 1,3 s | Os olhos voltaram à altura inicial, com 0,3 cm de diferença. O corpo virou para a cabeça, e a pausa não abriu |
 | Toque em Menu | A pausa abriu |
 
+Medido à parte, na mesma caverna e fora do roteiro [obs]:
+
+| Conferência | Resultado |
+|---|---|
+| Andar com a cabeça 60° para baixo | O corpo foi para onde a cabeça aponta, na mesma velocidade. A visão não girou, e os olhos ficaram a menos de 13 cm do corpo |
+| Agachar pelo botão (X do Touch esquerdo) e levantar | Os olhos desceram 94 cm e voltaram, com 1 cm de diferença. A visão ficou nivelada e não girou |
+| Agachado, virar a cabeça para os dois lados e andar | Como em pé: 30° de folga, e o passo na direção da cabeça |
+
 No despertar do começo do jogo, a câmera do jogo vai do chão até em pé, com 56° de inclinação e 24° de rolagem. A visão ficou nivelada e na direção da cabeça, virada 70° para o lado [obs]. Para repetir, use `new-game.txt` com `-Explore runner\scripts\opening-requests.txt`.
 
 Com `follow_head = off`, a visão voltou a ser a do UEVR, com a inclinação do jogo, e recentrar funcionou [obs].
@@ -73,7 +82,7 @@ Com `follow_head = off`, a visão voltou a ser a do UEVR, com a inclinação do 
 - Só o analógico gira a visão. O mouse não gira mais, com `follow_head` ligado [hip].
 - Durante uma animação ou na pausa, a cabeça não é contida pelas paredes.
 - O Start do gamepad só tem teste sem o jogo. No jogo foi usado o Menu do Touch.
-- Não foram testados: esconderijo, agachar, escada, luta e diálogo.
+- Não foram testados: esconderijo, escada, luta e diálogo. Tentou-se chegar a um esconderijo na mansão e no hospital, e o jogo caiu antes nos dois: ver "Para chegar a um trecho" em [`mapa-do-jogo.md`](mapa-do-jogo.md).
 
 ## Falta ver no headset
 

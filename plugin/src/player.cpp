@@ -162,9 +162,12 @@ void Player::step_under_head(Object* pawn) {
 
     const bool walks = property<std::uint8_t>(property<Object*>(pawn, L"CharacterMovement"), L"MovementMode") == kWalking && !ask(pawn, L"IsMoveLocked");
     const Vec3 moved = walks && length(neck) > kStill ? flat(push(pawn, neck)) : Vec3{};
+    // Where the character cannot walk, as in a hiding place, the game may put the
+    // eyes away from the body. Pulling them back would put them in the furniture.
+    reach_from_ = walks ? Vec3{} : flat(camera_);
     // The view moves with the character, so the head has to move back in the
     // room by as much. What a wall kept from it is lost beyond the reach.
-    const Vec3 back = moved + beyond_reach(camera_ + rotate(world, head.position) - moved);
+    const Vec3 back = moved + beyond_reach(camera_ - reach_from_ + rotate(world, head.position) - moved);
     if (length(back) > 0) set_origin(room.origin + origin_shift(rotate(inverse(world), back * -1.0f), room));
 }
 
@@ -239,7 +242,7 @@ void Player::move_camera(Vec3& position, Rotator& rotation, float units_per_mete
     }
     rotation = {0, body_.view_yaw(play_, steady.rotation.yaw), 0};
     if (play_ != Play::free) return;
-    position = position - beyond_reach(position - anchor.position + rotate(turn_of(rotation.yaw), head.position));
+    position = position - beyond_reach(position - anchor.position - reach_from_ + rotate(turn_of(rotation.yaw), head.position));
     // The shakes, that the player asked to keep.
     if (settings_.camera_shake) {
         rotation = {game.rotation.pitch - anchor.rotation.pitch, rotation.yaw + game.rotation.yaw - anchor.rotation.yaw, game.rotation.roll};

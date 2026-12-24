@@ -53,6 +53,7 @@ private:
     Body body_;
     SteadyView steady_;
     Vec3 camera_; // of the game, from the character
+    Vec3 reach_from_; // what the eyes stay close to, from the character
     Vec3 place_; // of the character, in the last frame
     bool settled_ = false, height_set_ = false;
     float turn_ = 0, turn_left_ = 0; // of the stick, and seconds that it still counts
