@@ -118,7 +118,7 @@ O segundo comando lê as posições em `explore.txt`, mostra cada conferência c
 
 ## Roteiro `turn.txt`
 
-Prova o giro contínuo, em passos e a vinheta, mudando as opções no meio. Leva cerca de 2 min com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, como o de `M01_S05` nos saves de teste.
+Prova o giro contínuo, em passos e a vinheta, mudando as opções no meio. Leva cerca de 2 min com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, de costas para a grade, como o de `M01_S05` nos saves de teste. O `body.txt` não funciona com ele, porque precisa da grade à frente [obs].
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\turn.txt -Explore runner\scripts\turn-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M01_S05 -Out out\game\giro

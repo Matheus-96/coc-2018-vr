@@ -1,7 +1,8 @@
 # Turning, smoothly and in steps, and the vignette. Use it with -Explore
 # runner\scripts\turn-requests.txt, that also changes the settings on the way,
 # and then scripts\check-turn.ps1 on the result. Loads the first of the four
-# slots, that has to have a save of the cave of the first dream, at the grate.
+# slots, that has to have a save of the cave of the first dream, with the grate
+# behind the player.
 # See docs/corpo.md.
 size 640 700
 
