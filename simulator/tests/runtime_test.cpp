@@ -509,19 +509,19 @@ Seen run(const Input& input) {
         CHECK(XR(LocateSpace)(space, base, start + static_cast<XrTime>(time * 1e9), &location) == XR_SUCCESS);
         return location;
     };
-    const auto near = [](XrVector3f a, Vec3 b, float tolerance) { return length(Vec3{a.x, a.y, a.z} - b) < tolerance; };
-    CHECK(near(locate(head, stage, 0).pose.position, {0, 1.7f, 0}, 1e-3f));
-    CHECK(near(locate(head, local, 0).pose.position, {}, 1e-3f));
+    const auto is_near = [](XrVector3f a, Vec3 b, float tolerance) { return length(Vec3{a.x, a.y, a.z} - b) < tolerance; };
+    CHECK(is_near(locate(head, stage, 0).pose.position, {0, 1.7f, 0}, 1e-3f));
+    CHECK(is_near(locate(head, local, 0).pose.position, {}, 1e-3f));
     const auto turned = locate(head, local, 1.2).pose.orientation;
     CHECK(length(rotate({turned.x, turned.y, turned.z, turned.w}, {0, 0, -1}) - Vec3{1, 0, 0}) < 1e-3f);
-    CHECK(near(locate(input.grips[1], stage, 0.1).pose.position, {0.2f, 1.2f, -0.35f}, 1e-3f));
-    CHECK(near(locate(input.grips[1], stage, 1.2).pose.position, {1.2f, 1.2f, -0.35f}, 1e-3f));
+    CHECK(is_near(locate(input.grips[1], stage, 0.1).pose.position, {0.2f, 1.2f, -0.35f}, 1e-3f));
+    CHECK(is_near(locate(input.grips[1], stage, 1.2).pose.position, {1.2f, 1.2f, -0.35f}, 1e-3f));
     // One metre and a quarter turn, in 0.4 s.
     XrSpaceVelocity velocity{XR_TYPE_SPACE_VELOCITY};
     locate(input.grips[1], stage, 0.7, &velocity);
-    CHECK(velocity.velocityFlags != 0 && near(velocity.linearVelocity, {2.5f, 0, 0}, 0.05f));
+    CHECK(velocity.velocityFlags != 0 && is_near(velocity.linearVelocity, {2.5f, 0, 0}, 0.05f));
     locate(head, stage, 0.7, &velocity);
-    CHECK(near(velocity.angularVelocity, {0, -3.927f, 0}, 0.05f));
+    CHECK(is_near(velocity.angularVelocity, {0, -3.927f, 0}, 0.05f));
     CHECK(locate(input.grips[0], stage, 0.1).locationFlags != 0);
     CHECK(locate(input.grips[0], stage, 1.2).locationFlags == 0);
 
