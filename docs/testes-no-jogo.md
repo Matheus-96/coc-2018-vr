@@ -8,6 +8,25 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts
 
 O script compila antes, mostra o andamento e termina com código diferente de zero em qualquer falha. **`result: ok` quer dizer que o roteiro foi até o fim, não que o jogo fez o esperado.** Isso se vê nas capturas.
 
+## Vários roteiros no mesmo jogo
+
+Abrir o jogo, carregar e passar pelas cenas custa mais que a maioria dos roteiros. Para testar várias coisas na mesma build e na mesma cena, deixe o jogo aberto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script <primeiro> -Keep
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script <outro> -Explore <pedidos>
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
+```
+
+- **Quem abriu fecha**, com `-Close`, antes de terminar a tarefa. É o `-Close` que devolve os arquivos do jogador e o som. Se ninguém mandar um roteiro por 15 min (`-Idle <minutos>`), ou depois de 2 h e meia de jogo aberto, ele fecha e restaura sozinho.
+- O roteiro seguinte começa na cena em que o anterior parou, com o tempo do zero. A cabeça e as mãos voltam à posição inicial do simulador e os botões ficam soltos, a não ser que o roteiro diga outra coisa. Não inclua a abertura do jogo nele.
+- `coc2018vr.ini` volta ao de `profile\`, ou ao de `-Config`, a cada roteiro.
+- Cada roteiro tem a sua pasta, com capturas, logs, `explore.txt` e a parte dele do `uevr-log.txt`.
+- Um erro no roteiro ou nos pedidos é acusado sem perder a cena. Se o roteiro travar ou o jogo cair, tudo fecha e é restaurado.
+- **Build nova pede para reabrir.** O `-Next` não compila, e se recusa se o código do plugin ou do simulador mudou. Com o jogo aberto, compilar uma mudança no simulador ou no runner falha, porque os arquivos estão em uso.
+- `size` e `rate` não mudam com o jogo aberto. Outro save, `-UevrOptions` e `-Without` também pedem para reabrir. `-Keep` não funciona com `-Quit` nem com `-Without uevr`.
+- Enquanto o jogo está aberto, nenhum outro teste começa.
+
 ## O que precisa
 
 - O jogo, em `C:\GOG Games\Call of Cthulhu`, e o UEVR 1.05 extraído em `%USERPROFILE%\Tools\UEVR-1.05\app`. Outros lugares: `-Game <executável>` e `-Uevr <pasta>`.
@@ -17,6 +36,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | Opção | Efeito |
 |---|---|
 | `-Script` | Roteiro do headset simulado. Um erro nele é acusado antes de abrir o jogo |
+| `-Keep`, `-Idle`, `-Next`, `-Close` | Vários roteiros no mesmo jogo. Ver acima |
 | `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
 | `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15. Com `-Without uevr`, 40, porque o roteiro começa logo depois da espera e o jogo precisa chegar ao título |
 | `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite, se o código de saída não for zero ou se houver relatório de erro novo |
@@ -32,7 +52,8 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 
 | Arquivo | Conteúdo |
 |---|---|
-| `runner.log` | Cada passo, com hora, e o resultado na última linha |
+| `runner.log` | Cada passo, com hora, e o resultado na última linha. Com `-Keep`, o que acontecer durante a espera vem depois do resultado |
+| `after\` | O que o jogo deixou se fechou durante a espera, sem `-Close` |
 | `<nome>-left.png`, `<nome>-right.png` | As capturas do roteiro |
 | `headset.log`, `frames.csv`, `calls.csv`, `haptics.csv` | Ver [`headset-simulado.md`](headset-simulado.md) |
 | `uevr-log.txt`, `uevr-config.txt` | Log e configuração do UEVR nesta execução. As mensagens do plugin estão no log |
@@ -51,6 +72,7 @@ As capturas do menu mostram o nome do usuário do Windows. Nada disso vai para o
 | Configuração do jogo | `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config` |
 | Perfil do UEVR | `%APPDATA%\UnrealVRMod\CallOfCthulhu` |
 | Cópia, durante o teste | `%LOCALAPPDATA%\CallOfCthulhu\coc2018vr-backup` |
+| Comandos para o jogo aberto com `-Keep` | `%LOCALAPPDATA%\CallOfCthulhu\coc2018vr-session` |
 | Aviso de que o som foi mudo por nós | `%LOCALAPPDATA%\CallOfCthulhu\coc2018vr-muted` |
 
 Os três são copiados e conferidos byte a byte antes de o jogo abrir. No fim, o que mudou volta, com a data original, o que o teste criou é apagado, tudo é conferido de novo e a cópia some. Isso acontece também se o jogo cair, se o tempo acabar ou se o `game.ps1` for interrompido.
@@ -72,7 +94,8 @@ Os arquivos que estavam no lugar vão para `replaced\`, na pasta do resultado. S
 3. O jogo abre na área de trabalho oculta `coc2018vr-game`, em janela de 1280 × 720 e prioridade abaixo do normal, preso a um *job* do Windows: se o runner morrer, o jogo fecha junto.
 4. A cada 0,1 s, o runner silencia o som novo do jogo e confere se ele continua aberto e sem janela na área de trabalho do usuário. Se aparecer uma, encerra.
 5. Com a janela aberta, espera, carrega `openxr_loader.dll` e `UEVRBackend.dll` no jogo e aguarda `script finished` no `headset.log`. O limite é a duração do roteiro mais 60 s.
-6. Fecha suspendendo o processo, devolvendo o som e encerrando. Com `-Quit`, antes espera o jogo sair sozinho: ver [`saida-do-jogo.md`](saida-do-jogo.md).
+6. Com `-Keep`, espera um comando na pasta da sessão, com a mesma vigia do passo 4, e passa o roteiro ao simulador, que recomeça o relógio e avisa o plugin.
+7. Fecha suspendendo o processo, devolvendo o som e encerrando. Com `-Quit`, antes espera o jogo sair sozinho: ver [`saida-do-jogo.md`](saida-do-jogo.md).
 
 O runtime OpenXR do sistema não é tocado: `XR_RUNTIME_JSON` vale só para o processo do jogo. O `game.ps1` compara o registro antes e depois.
 

@@ -84,6 +84,7 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 - `scripts/verify.ps1` compila e roda os testes que não precisam do jogo. Ver `docs/build.md`.
 - Relate só o que foi executado e observado, dizendo como: teste automático, jogo com headset simulado ou pessoa no headset.
 - Teste automático abre o jogo sempre em segundo plano, em uma área de trabalho oculta e sem som, porque outra pessoa pode estar usando o PC. Use `scripts/game.ps1 -Script <roteiro>`, que cuida disso, dos saves e da configuração. Ver `docs/testes-no-jogo.md`.
+- Aproveite ao máximo cada abertura do jogo, para não repetir carregamentos e cenas. Junte as conferências da mesma cena em um roteiro, abra com `-Keep` e mande os roteiros seguintes com `-Next`. Feche com `-Close` antes de terminar a tarefa. Reabra só por build nova, save de outra cena, `-Without`, teste de abertura ou saída, ou execução que caiu ou se perdeu.
 - O headset simulado segue um roteiro em texto e grava imagens, chamadas, tempos e vibrações. Ver `docs/headset-simulado.md`.
 - O headset simulado não prova conforto, escala nem nitidez. Isso fica para o QA do usuário.
 - Se a tarefa pede uma conferência no headset, descreva os passos e o resultado esperado no relatório dela. Isso não impede fechar a tarefa.

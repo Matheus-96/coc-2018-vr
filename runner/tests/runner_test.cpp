@@ -232,6 +232,106 @@ void recovers_from_its_own_death() {
     test.check_left_as_found();
 }
 
+// A game that stays open, and the commands scripts/game.ps1 would send to it.
+struct OpenGame {
+    OpenGame(const Case& files, const std::wstring& seconds) : test(files) {
+        write(test.root / "headset.dll", "headset");
+        SetEnvironmentVariableA("FAKE_GAME", "");
+        SetEnvironmentVariableW(L"FAKE_SAVED", (test.root / "Saved").c_str());
+        runner = start(g_runner, test.arguments(L" --keep " + seconds + L" --session \"" + (test.root / "session").wstring() + L"\""));
+        wait_result("out");
+    }
+
+    // The first result, or nothing if it does not come.
+    std::string wait_result(const std::string& out) const {
+        for (int i = 0; i < 300; ++i, Sleep(50)) {
+            const std::string text = read(test.root / out / "runner.log");
+            const auto found = text.find("result: ");
+            if (found != std::string::npos && text.find('\n', found) != std::string::npos) return text.substr(found, text.find('\n', found) - found - (text[text.find('\n', found) - 1] == '\r'));
+        }
+        return {};
+    }
+
+    std::string send(const std::string& out, const std::string& more) const {
+        const auto line = [&](const char* name, const char* file) { return std::string(name) + "=" + (test.root / file).string() + "\n"; };
+        write(test.root / "session/next.new", line("out", out.c_str()) + line("plugin", "coc2018vr.dll") + line("headset", "headset.json") +
+                                                  line("config", "mod/coc2018vr.ini") + more);
+        fs::rename(test.root / "session/next.new", test.root / "session/next.txt");
+        return wait_result(out);
+    }
+
+    const Case& test;
+    PROCESS_INFORMATION runner{};
+};
+
+DWORD process_of(const std::wstring& name) {
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32W entry{sizeof(entry)};
+    DWORD found = 0;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more; more = Process32NextW(snapshot, &entry)) {
+        if (name == entry.szExeFile) found = entry.th32ProcessID;
+    }
+    CloseHandle(snapshot);
+    return found;
+}
+
+void follows_several_scripts() {
+    const Case test("kept open");
+    const std::string script = "script=" + (test.root / "script.txt").string() + "\n";
+    write(test.root / "bad.txt", "1 left triger 1\n");
+    write(test.root / "large.txt", "size 10 10\n");
+    write(test.root / "requests.txt", "1 view\n");
+    const OpenGame open(test, L"60");
+    CHECK(contains(test.root / "out/runner.log", "result: ok"));
+    CHECK(fs::exists(test.root / "session/ready"));
+    CHECK(read(test.root / "out/saves/slot0.sav") == "tested");
+    const DWORD game = process_of(g_game.filename());
+    CHECK(game != 0);
+
+    const std::string bad = "script=" + (test.root / "bad.txt").string() + "\n", large = "script=" + (test.root / "large.txt").string() + "\n";
+    CHECK(open.send("bad script", bad) == "result: failed, script, line 1: unknown control");
+    CHECK(open.send("large", large) == "result: failed, the size of the image cannot change with the game open");
+    CHECK(open.send("bad requests", script + "explore=" + (test.root / "bad.txt").string() + "\n").starts_with("result: failed, requests, line 1: "));
+    CHECK(!fs::exists(test.root / "bad script/headset.log"));
+
+    // The log of UEVR goes on, and each result has only its part.
+    write(test.root / "profile/log.txt", "first\n");
+    CHECK(open.send("second", script + "explore=" + (test.root / "requests.txt").string() + "\n") == "result: ok");
+    CHECK(contains(test.root / "second/seen.txt", "explore " + (test.root / "requests.txt").string()));
+    CHECK(read(test.root / "second/uevr-log.txt").empty());
+    CHECK(open.send("third", script) == "result: ok");
+    CHECK(contains(test.root / "third/seen.txt", "explore \n"));
+    CHECK(process_of(g_game.filename()) == game);
+
+    write(test.root / "coc2018vr.dll", "another build");
+    CHECK(open.send("other build", script).starts_with("result: failed, the build is not the one the game has open"));
+    CHECK(process_of(g_game.filename()) == game);
+
+    CHECK(open.send("closed", "close=1\n") == "result: ok");
+    CHECK(finish(open.runner) == 0);
+    CHECK(!fs::exists(test.root / "session"));
+    test.check_left_as_found();
+}
+
+void closes_a_forgotten_game() {
+    const Case test("forgotten");
+    const OpenGame open(test, L"1");
+    CHECK(finish(open.runner) == 0);
+    CHECK(contains(test.root / "out/runner.log", "no other script came in time"));
+    test.check_left_as_found();
+}
+
+void restores_when_a_kept_game_ends() {
+    const Case test("kept and crashed");
+    const OpenGame open(test, L"60");
+    const HANDLE game = OpenProcess(PROCESS_TERMINATE, FALSE, process_of(g_game.filename()));
+    CHECK(TerminateProcess(game, 3));
+    CloseHandle(game);
+    CHECK(finish(open.runner) == 1);
+    CHECK(contains(test.root / "out/runner.log", "result: failed, the game ended by itself, code 3"));
+    test.check_left_as_found();
+}
+
 } // namespace
 
 int main(int count, char** arguments) {
@@ -251,5 +351,8 @@ int main(int count, char** arguments) {
     refuses_a_bad_script();
     leaves_a_game_it_did_not_open();
     recovers_from_its_own_death();
+    follows_several_scripts();
+    closes_a_forgotten_game();
+    restores_when_a_kept_game_ends();
     return test_result();
 }

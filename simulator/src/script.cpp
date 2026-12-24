@@ -128,12 +128,14 @@ struct Parser {
             if (!width || !height || *width < 1 || *height < 1 || *width > 8192 || *height > 8192) return "invalid size";
             script.eye_width = *width;
             script.eye_height = *height;
+            script.has_size = true;
             return {};
         }
         if (words[0] == "rate") {
             const auto rate = words.size() == 2 ? number<float>(words[1]) : std::nullopt;
             if (!rate || *rate < 1.0f || *rate > 1000.0f) return "invalid rate";
             script.refresh_rate = *rate;
+            script.has_rate = true;
             return {};
         }
 
