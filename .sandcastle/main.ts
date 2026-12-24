@@ -4,6 +4,10 @@
 // and close. When a batch has nothing left to do, it opens the pull request,
 // marks the batch's QA issue as ready, and goes on to the next batch.
 //
+// When the Claude usage limit is reached, it waits for it to renew and goes on.
+//
+// Sonnet implements, Opus reviews, and their requests go through headroom.
+//
 // The agents run directly on Windows, with no container, because the game and
 // the Visual Studio tools are here.
 //
@@ -14,12 +18,14 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import * as github from "./github.ts";
 import { publicProblem } from "./guard.ts";
+import { ensureHeadroom, headroomEnv, headroomReady } from "./headroom.ts";
+import { retryAt } from "./limit.ts";
 import { LABEL, next, type Issue } from "./queue.ts";
 
 const MAX_TASKS = 30;
@@ -110,7 +116,25 @@ type Outcome = { kind: "done"; report: string } | { kind: "blocked"; report: str
 
 class StopRun extends Error {}
 
-const agent = () => sandcastle.claudeCode("opus", { permissionMode: "auto" });
+/** Checks the clock every minute, so the wait stays right if the PC sleeps. */
+async function waitUntil(time: Date) {
+  while (Date.now() < time.getTime()) {
+    await new Promise((resolve) => setTimeout(resolve, Math.min(60_000, Math.max(0, time.getTime() - Date.now()))));
+  }
+}
+
+// Both can call the "testador" of agents.json, on Sonnet, to run the tests.
+const agent = (model: string, effort: "medium" | "high") =>
+  sandcastle.claudeCode(model, {
+    effort,
+    permissionMode: "auto",
+    env: headroomEnv,
+    // The settings leave out what the mod does not need, and summarize the
+    // conversation before it reaches 200 thousand tokens.
+    extraArgs: ["--agents", resolve(".sandcastle/agents.json"), "--settings", resolve(".sandcastle/settings.json")],
+  });
+const implementer = agent("sonnet", "medium");
+const reviewer = agent("opus", "high");
 
 const lastBlock = (text: string, tag: string) =>
   [...text.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].at(-1)?.[1]?.trim() ?? "";
@@ -137,7 +161,7 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
     // if a session ends without saying whether it is done or blocked.
     const implement = await sandbox.run({
       name: `implementar-${issue.number}`,
-      agent: agent(),
+      agent: implementer,
       maxIterations: 3,
       completionSignal: [DONE, BLOCKED],
       idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
@@ -149,9 +173,10 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
       return { kind: "blocked", report: report || "O agente terminou sem concluir e sem explicar o motivo." };
     }
 
+    await ensureHeadroom();
     const review = await sandbox.run({
       name: `revisar-${issue.number}`,
-      agent: agent(),
+      agent: reviewer,
       completionSignal: [DONE, BLOCKED],
       idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
       promptFile: "./.sandcastle/review-prompt.md",
@@ -171,6 +196,7 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
     // of marking this one as blocked.
     const message = String(error?.message ?? error);
     if (/limit|log ?in|auth|credit|billing|overloaded|\b(401|403|429|529)\b/i.test(message)) throw new StopRun(message);
+    if (!(await headroomReady())) throw new StopRun(`O headroom parou de responder: ${message}`);
     return { kind: "blocked", report: `A execução falhou: ${message.slice(0, 2000)}` };
   } finally {
     // Keep unfinished work in a commit, so the worktree can be removed.
@@ -310,6 +336,7 @@ while (tasks < MAX_TASKS) {
       continue;
     }
 
+    await ensureHeadroom();
     tasks++;
     console.log(`\n=== ${tasks}/${MAX_TASKS}: #${step.issue.number} ${step.issue.title} ===\n`);
     const outcome = await work(step.issue, batch);
@@ -332,6 +359,13 @@ while (tasks < MAX_TASKS) {
     }
   } catch (error) {
     if (!(error instanceof StopRun)) throw error;
+    const retry = retryAt(error.message, new Date());
+    if (retry) {
+      tasks--; // The same issue continues, so it does not count twice.
+      console.log(`\nLimite de uso atingido. Tentando de novo em ${retry.toLocaleString("pt-BR")}. Ctrl+C para parar.`);
+      await waitUntil(retry);
+      continue;
+    }
     console.log(`\nParando: ${error.message}\nO trabalho em andamento continua na próxima execução.`);
     process.exitCode = 1;
     break;
