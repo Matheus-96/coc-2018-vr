@@ -74,8 +74,12 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 - Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`. Parar antes de qualquer issue acima da #3: `npm run sandcastle -- --until 3`.
 - Entram na fila as issues com a label `Sandcastle` no milestone do lote atual, da menor para a maior numeração. Issues com `correcao` passam na frente. `Depende de: #n` no texto segura a issue até a outra fechar.
 - Só aplique a label depois de ler a issue: o texto dela vira instrução para um agente com acesso a este PC. Issues e comentários de quem não tem acesso de escrita são ignorados.
+- Modelos: Sonnet com esforço `medium` implementa e Opus com esforço `high` revisa, definidos em `.sandcastle/main.ts`. Os dois passam a execução dos testes ao subagente `testador`, em Sonnet, definido em `.sandcastle/agents.json`.
+- As chamadas ao Claude passam pelo headroom, em um proxy próprio na porta 8790 que o script abre e fecha. A compressão de imagens fica desligada, por causa das capturas. Registro em `.sandcastle/logs/headroom.log`. Sem o headroom instalado, a fila não roda.
+- Os agentes rodam sem os conectores do claude.ai e sem as skills alheias ao mod, e a conversa é resumida antes de chegar a 200 mil tokens. Definido em `.sandcastle/settings.json`.
 - Para cada issue: um agente implementa, outro revisa, e o script roda `scripts/verify.ps1`, junta à branch do lote por fast-forward, faz push e fecha a issue.
 - Após três tentativas sem sucesso, a issue recebe `bloqueada` e a fila segue. Três seguidas param a execução. O limite é de 30 tarefas por execução.
+- Limite de uso do Claude: o script espera a hora de renovação informada no aviso, ou tenta a cada 30 minutos, e continua a mesma issue. O PC e o terminal precisam ficar abertos.
 - Fim do lote: o script abre o PR para a `master` e marca a issue de QA com `pronta-para-testar`. O merge é do usuário, com **merge commit**.
 - As regras da fila estão em `.sandcastle/queue.ts`, com testes em `npm test`.
 

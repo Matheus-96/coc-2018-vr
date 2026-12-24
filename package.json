@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "sandcastle": "tsx .sandcastle/main.ts",
-    "test": "tsx --test .sandcastle/queue.test.ts .sandcastle/guard.test.ts"
+    "test": "tsx --test .sandcastle/queue.test.ts .sandcastle/guard.test.ts .sandcastle/limit.test.ts"
   },
   "devDependencies": {
     "@ai-hero/sandcastle": "^0.20.0",
