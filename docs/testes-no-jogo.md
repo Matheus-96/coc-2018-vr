@@ -107,7 +107,7 @@ Carrega o primeiro lugar, que precisa ter um save de um trecho em que o jogador 
 
 ## Roteiro `body.txt`
 
-Prova que o personagem acompanha o jogador: direção, passos no quarto, parede, recentrar e pausa. Leva cerca de 2 min e meio com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, com a grade já aberta.
+Prova que o personagem acompanha o jogador: uma porta, direção, passos no quarto, parede, recentrar e pausa. Leva cerca de 2 min e meio com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, diante da grade.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\body.txt -Explore runner\scripts\body-requests.txt -Out out\game\corpo

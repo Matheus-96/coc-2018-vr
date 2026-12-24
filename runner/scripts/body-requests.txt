@@ -5,227 +5,283 @@
 46.50  view
 46.50  call pawn K2_GetActorLocation
 46.50  call pawn GetControlRotation
+47.00  view
+47.00  call controller.PlayerCameraManager GetCameraRotation
+47.00  call pawn K2_GetActorLocation
+47.00  call pawn GetControlRotation
+47.20  view
+47.20  call controller.PlayerCameraManager GetCameraRotation
+47.20  call pawn K2_GetActorLocation
+47.20  call pawn GetControlRotation
+47.40  view
+47.40  call controller.PlayerCameraManager GetCameraRotation
+47.40  call pawn K2_GetActorLocation
+47.40  call pawn GetControlRotation
+47.60  view
+47.60  call controller.PlayerCameraManager GetCameraRotation
+47.60  call pawn K2_GetActorLocation
+47.60  call pawn GetControlRotation
 47.80  view
+47.80  call controller.PlayerCameraManager GetCameraRotation
 47.80  call pawn K2_GetActorLocation
 47.80  call pawn GetControlRotation
 48.00  view
+48.00  call controller.PlayerCameraManager GetCameraRotation
 48.00  call pawn K2_GetActorLocation
 48.00  call pawn GetControlRotation
 48.20  view
+48.20  call controller.PlayerCameraManager GetCameraRotation
 48.20  call pawn K2_GetActorLocation
 48.20  call pawn GetControlRotation
 48.40  view
+48.40  call controller.PlayerCameraManager GetCameraRotation
 48.40  call pawn K2_GetActorLocation
 48.40  call pawn GetControlRotation
 48.60  view
+48.60  call controller.PlayerCameraManager GetCameraRotation
 48.60  call pawn K2_GetActorLocation
 48.60  call pawn GetControlRotation
 48.80  view
+48.80  call controller.PlayerCameraManager GetCameraRotation
 48.80  call pawn K2_GetActorLocation
 48.80  call pawn GetControlRotation
 49.00  view
+49.00  call controller.PlayerCameraManager GetCameraRotation
 49.00  call pawn K2_GetActorLocation
 49.00  call pawn GetControlRotation
 49.20  view
+49.20  call controller.PlayerCameraManager GetCameraRotation
 49.20  call pawn K2_GetActorLocation
 49.20  call pawn GetControlRotation
 49.40  view
+49.40  call controller.PlayerCameraManager GetCameraRotation
 49.40  call pawn K2_GetActorLocation
 49.40  call pawn GetControlRotation
-50.20  view
-50.20  call pawn K2_GetActorLocation
-50.20  call pawn GetControlRotation
-50.40  view
-50.40  call pawn K2_GetActorLocation
-50.40  call pawn GetControlRotation
-50.60  view
-50.60  call pawn K2_GetActorLocation
-50.60  call pawn GetControlRotation
-50.80  view
-50.80  call pawn K2_GetActorLocation
-50.80  call pawn GetControlRotation
-51.00  view
-51.00  call pawn K2_GetActorLocation
-51.00  call pawn GetControlRotation
-51.20  view
-51.20  call pawn K2_GetActorLocation
-51.20  call pawn GetControlRotation
-51.40  view
-51.40  call pawn K2_GetActorLocation
-51.40  call pawn GetControlRotation
-52.50  view
-52.50  call pawn K2_GetActorLocation
-52.50  call pawn GetControlRotation
+49.60  view
+49.60  call controller.PlayerCameraManager GetCameraRotation
+49.60  call pawn K2_GetActorLocation
+49.60  call pawn GetControlRotation
+51.80  view
+51.80  call pawn K2_GetActorLocation
+51.80  call pawn GetControlRotation
+52.00  view
+52.00  call pawn K2_GetActorLocation
+52.00  call pawn GetControlRotation
+52.20  view
+52.20  call pawn K2_GetActorLocation
+52.20  call pawn GetControlRotation
+52.40  view
+52.40  call pawn K2_GetActorLocation
+52.40  call pawn GetControlRotation
+52.60  view
+52.60  call pawn K2_GetActorLocation
+52.60  call pawn GetControlRotation
+52.80  view
+52.80  call pawn K2_GetActorLocation
+52.80  call pawn GetControlRotation
 53.00  view
 53.00  call pawn K2_GetActorLocation
 53.00  call pawn GetControlRotation
-53.50  view
-53.50  call pawn K2_GetActorLocation
-53.50  call pawn GetControlRotation
-54.00  view
-54.00  call pawn K2_GetActorLocation
-54.00  call pawn GetControlRotation
-54.50  view
-54.50  call pawn K2_GetActorLocation
-54.50  call pawn GetControlRotation
-54.90  view
-54.90  call pawn K2_GetActorLocation
-54.90  call pawn GetControlRotation
+53.20  view
+53.20  call pawn K2_GetActorLocation
+53.20  call pawn GetControlRotation
+53.40  view
+53.40  call pawn K2_GetActorLocation
+53.40  call pawn GetControlRotation
+54.20  view
+54.20  call pawn K2_GetActorLocation
+54.20  call pawn GetControlRotation
+54.40  view
+54.40  call pawn K2_GetActorLocation
+54.40  call pawn GetControlRotation
+54.60  view
+54.60  call pawn K2_GetActorLocation
+54.60  call pawn GetControlRotation
+54.80  view
+54.80  call pawn K2_GetActorLocation
+54.80  call pawn GetControlRotation
+55.00  view
+55.00  call pawn K2_GetActorLocation
+55.00  call pawn GetControlRotation
 55.20  view
 55.20  call pawn K2_GetActorLocation
 55.20  call pawn GetControlRotation
 55.40  view
 55.40  call pawn K2_GetActorLocation
 55.40  call pawn GetControlRotation
-55.60  view
-55.60  call pawn K2_GetActorLocation
-55.60  call pawn GetControlRotation
-55.80  view
-55.80  call pawn K2_GetActorLocation
-55.80  call pawn GetControlRotation
-56.00  view
-56.00  call pawn K2_GetActorLocation
-56.00  call pawn GetControlRotation
-56.20  view
-56.20  call pawn K2_GetActorLocation
-56.20  call pawn GetControlRotation
-56.40  view
-56.40  call pawn K2_GetActorLocation
-56.40  call pawn GetControlRotation
-56.60  view
-56.60  call pawn K2_GetActorLocation
-56.60  call pawn GetControlRotation
-56.80  view
-56.80  call pawn K2_GetActorLocation
-56.80  call pawn GetControlRotation
+56.50  view
+56.50  call pawn K2_GetActorLocation
+56.50  call pawn GetControlRotation
 57.00  view
 57.00  call pawn K2_GetActorLocation
 57.00  call pawn GetControlRotation
-57.10  view
-57.10  call pawn K2_GetActorLocation
-57.10  call pawn GetControlRotation
-57.20  view
-57.20  call pawn K2_GetActorLocation
-57.20  call pawn GetControlRotation
-57.30  view
-57.30  call pawn K2_GetActorLocation
-57.30  call pawn GetControlRotation
-57.40  view
-57.40  call pawn K2_GetActorLocation
-57.40  call pawn GetControlRotation
 57.50  view
 57.50  call pawn K2_GetActorLocation
 57.50  call pawn GetControlRotation
-57.60  view
-57.60  call pawn K2_GetActorLocation
-57.60  call pawn GetControlRotation
-57.70  view
-57.70  call pawn K2_GetActorLocation
-57.70  call pawn GetControlRotation
-57.80  view
-57.80  call pawn K2_GetActorLocation
-57.80  call pawn GetControlRotation
-57.90  view
-57.90  call pawn K2_GetActorLocation
-57.90  call pawn GetControlRotation
 58.00  view
 58.00  call pawn K2_GetActorLocation
 58.00  call pawn GetControlRotation
-58.10  view
-58.10  call pawn K2_GetActorLocation
-58.10  call pawn GetControlRotation
-58.20  view
-58.20  call pawn K2_GetActorLocation
-58.20  call pawn GetControlRotation
-58.30  view
-58.30  call pawn K2_GetActorLocation
-58.30  call pawn GetControlRotation
-58.40  view
-58.40  call pawn K2_GetActorLocation
-58.40  call pawn GetControlRotation
 58.50  view
 58.50  call pawn K2_GetActorLocation
 58.50  call pawn GetControlRotation
-58.60  view
-58.60  call pawn K2_GetActorLocation
-58.60  call pawn GetControlRotation
-58.70  view
-58.70  call pawn K2_GetActorLocation
-58.70  call pawn GetControlRotation
-58.80  view
-58.80  call pawn K2_GetActorLocation
-58.80  call pawn GetControlRotation
 58.90  view
 58.90  call pawn K2_GetActorLocation
 58.90  call pawn GetControlRotation
-59.00  view
-59.00  call pawn K2_GetActorLocation
-59.00  call pawn GetControlRotation
-59.10  view
-59.10  call pawn K2_GetActorLocation
-59.10  call pawn GetControlRotation
 59.20  view
 59.20  call pawn K2_GetActorLocation
 59.20  call pawn GetControlRotation
-59.30  view
-59.30  call pawn K2_GetActorLocation
-59.30  call pawn GetControlRotation
 59.40  view
 59.40  call pawn K2_GetActorLocation
 59.40  call pawn GetControlRotation
-59.50  view
-59.50  call pawn K2_GetActorLocation
-59.50  call pawn GetControlRotation
 59.60  view
 59.60  call pawn K2_GetActorLocation
 59.60  call pawn GetControlRotation
-59.70  view
-59.70  call pawn K2_GetActorLocation
-59.70  call pawn GetControlRotation
 59.80  view
 59.80  call pawn K2_GetActorLocation
 59.80  call pawn GetControlRotation
-59.90  view
-59.90  call pawn K2_GetActorLocation
-59.90  call pawn GetControlRotation
 60.00  view
 60.00  call pawn K2_GetActorLocation
 60.00  call pawn GetControlRotation
-60.10  view
-60.10  call pawn K2_GetActorLocation
-60.10  call pawn GetControlRotation
 60.20  view
 60.20  call pawn K2_GetActorLocation
 60.20  call pawn GetControlRotation
-60.90  view
-60.90  call pawn K2_GetActorLocation
-60.90  call pawn GetControlRotation
+60.40  view
+60.40  call pawn K2_GetActorLocation
+60.40  call pawn GetControlRotation
+60.60  view
+60.60  call pawn K2_GetActorLocation
+60.60  call pawn GetControlRotation
+60.80  view
+60.80  call pawn K2_GetActorLocation
+60.80  call pawn GetControlRotation
+61.00  view
+61.00  call pawn K2_GetActorLocation
+61.00  call pawn GetControlRotation
 61.10  view
 61.10  call pawn K2_GetActorLocation
 61.10  call pawn GetControlRotation
+61.20  view
+61.20  call pawn K2_GetActorLocation
+61.20  call pawn GetControlRotation
 61.30  view
 61.30  call pawn K2_GetActorLocation
 61.30  call pawn GetControlRotation
+61.40  view
+61.40  call pawn K2_GetActorLocation
+61.40  call pawn GetControlRotation
 61.50  view
 61.50  call pawn K2_GetActorLocation
 61.50  call pawn GetControlRotation
+61.60  view
+61.60  call pawn K2_GetActorLocation
+61.60  call pawn GetControlRotation
 61.70  view
 61.70  call pawn K2_GetActorLocation
 61.70  call pawn GetControlRotation
+61.80  view
+61.80  call pawn K2_GetActorLocation
+61.80  call pawn GetControlRotation
 61.90  view
 61.90  call pawn K2_GetActorLocation
 61.90  call pawn GetControlRotation
+62.00  view
+62.00  call pawn K2_GetActorLocation
+62.00  call pawn GetControlRotation
+62.10  view
+62.10  call pawn K2_GetActorLocation
+62.10  call pawn GetControlRotation
+62.20  view
+62.20  call pawn K2_GetActorLocation
+62.20  call pawn GetControlRotation
+62.30  view
+62.30  call pawn K2_GetActorLocation
+62.30  call pawn GetControlRotation
+62.40  view
+62.40  call pawn K2_GetActorLocation
+62.40  call pawn GetControlRotation
+62.50  view
+62.50  call pawn K2_GetActorLocation
+62.50  call pawn GetControlRotation
+62.60  view
+62.60  call pawn K2_GetActorLocation
+62.60  call pawn GetControlRotation
+62.70  view
+62.70  call pawn K2_GetActorLocation
+62.70  call pawn GetControlRotation
 62.80  view
 62.80  call pawn K2_GetActorLocation
 62.80  call pawn GetControlRotation
+62.90  view
+62.90  call pawn K2_GetActorLocation
+62.90  call pawn GetControlRotation
+63.00  view
+63.00  call pawn K2_GetActorLocation
+63.00  call pawn GetControlRotation
+63.10  view
+63.10  call pawn K2_GetActorLocation
+63.10  call pawn GetControlRotation
+63.20  view
+63.20  call pawn K2_GetActorLocation
+63.20  call pawn GetControlRotation
+63.30  view
+63.30  call pawn K2_GetActorLocation
+63.30  call pawn GetControlRotation
+63.40  view
+63.40  call pawn K2_GetActorLocation
+63.40  call pawn GetControlRotation
+63.50  view
+63.50  call pawn K2_GetActorLocation
+63.50  call pawn GetControlRotation
+63.60  view
+63.60  call pawn K2_GetActorLocation
+63.60  call pawn GetControlRotation
+63.70  view
+63.70  call pawn K2_GetActorLocation
+63.70  call pawn GetControlRotation
+63.80  view
+63.80  call pawn K2_GetActorLocation
+63.80  call pawn GetControlRotation
+63.90  view
+63.90  call pawn K2_GetActorLocation
+63.90  call pawn GetControlRotation
+64.00  view
+64.00  call pawn K2_GetActorLocation
+64.00  call pawn GetControlRotation
 64.10  view
 64.10  call pawn K2_GetActorLocation
 64.10  call pawn GetControlRotation
-65.40  view
-65.40  call pawn K2_GetActorLocation
-65.40  call pawn GetControlRotation
-65.40  values CyaStateGame StateStack
-66.40  view
-66.40  call pawn K2_GetActorLocation
-66.40  call pawn GetControlRotation
-68.40  values CyaStateGame StateStack
+64.20  view
+64.20  call pawn K2_GetActorLocation
+64.20  call pawn GetControlRotation
+64.90  view
+64.90  call pawn K2_GetActorLocation
+64.90  call pawn GetControlRotation
+65.10  view
+65.10  call pawn K2_GetActorLocation
+65.10  call pawn GetControlRotation
+65.30  view
+65.30  call pawn K2_GetActorLocation
+65.30  call pawn GetControlRotation
+65.50  view
+65.50  call pawn K2_GetActorLocation
+65.50  call pawn GetControlRotation
+65.70  view
+65.70  call pawn K2_GetActorLocation
+65.70  call pawn GetControlRotation
+65.90  view
+65.90  call pawn K2_GetActorLocation
+65.90  call pawn GetControlRotation
+66.80  view
+66.80  call pawn K2_GetActorLocation
+66.80  call pawn GetControlRotation
+68.10  view
+68.10  call pawn K2_GetActorLocation
+68.10  call pawn GetControlRotation
+69.40  view
+69.40  call pawn K2_GetActorLocation
+69.40  call pawn GetControlRotation
+69.40  values CyaStateGame StateStack
+70.40  view
+70.40  call pawn K2_GetActorLocation
+70.40  call pawn GetControlRotation
+72.40  values CyaStateGame StateStack

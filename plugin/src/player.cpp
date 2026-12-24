@@ -79,7 +79,11 @@ Play Player::find_play(Object* pawn) {
     static const API::FName in_game(L"CyaStateInGame");
     const Object* const state = stack.data[stack.count - 1];
     if (!state || state->get_class()->get_fname()->comparison_index != in_game.comparison_index) return Play::other;
-    return ask(pawn, L"IsInputLocked") ? Play::held : Play::free;
+    if (ask(pawn, L"IsInputLocked")) return Play::held;
+    // Opening a door locks nothing. A hiding place is in use while the player
+    // is in it, and looks around.
+    const bool using_object = property<Object*>(property<Object*>(pawn, L"InteractiveObjectComponent"), L"InteractiveObject") != nullptr;
+    return using_object && !ask(pawn, L"IsInHideout") ? Play::held : Play::free;
 }
 
 // Where the stick that turns points, or pointed a moment ago.

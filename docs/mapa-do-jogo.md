@@ -126,7 +126,8 @@ A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada
 
 - Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). Distâncias em cm. São os valores de uma delas, e podem variar.
 - Os objetos são `CyaIO_Actor_Base`: portas, esconderijos, escadas, cofres e itens (`IO_Item_Simple_C`).
-- O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo.
+- O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo. **É o único sinal de uma porta**: `IsInputLocked()` fica falso enquanto ela abre [obs].
+- A grade do começo da caverna é uma porta comum, `IO_Actor_Door_C`, e serve para testar uma sem trocar de mapa [obs].
 
 ## Em que estado o jogo está
 
@@ -160,7 +161,8 @@ Detalhes que mudam a implementação:
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
 - **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.
 - **Sequência especial**: o sinal comum às duas é só `CyaStateInGame` na pilha com `IsInputLocked()` verdadeiro. No esconderijo ele é falso. Se vale para as outras sequências, e se fica verdadeiro em animações curtas, como abrir uma porta, falta ver [hip].
-- **Sozinho**: vista nas mãos que abrem a grade, logo depois do vídeo inicial. Andar, olhar e botões ficam presos, `ViewTarget.Target` continua sendo o personagem e a folha é `Camera_Idle_C`, como em jogo livre. A câmera se move com a animação.
+- **Entre o vídeo inicial e a sequência** que vem depois, o estado parece jogo livre por alguns quadros [obs]. Espere 0,15 s antes de confiar nele.
+- **Sozinho**: vista no despertar do personagem, logo depois do vídeo inicial, em que a câmera sai do chão. Andar, olhar e botões ficam presos, `ViewTarget.Target` continua sendo o personagem e a folha é `Camera_Idle_C`, como em jogo livre. A câmera se move com a animação.
 - **Com um inimigo**: `Playing` é um `CyaSynchroAnim`, como `SA_FPS_Struggle_DS_C`. Só começou quando chamada pelo inimigo, não pelo jogador. Andar, olhar e botões ficam presos, e o jogo inclina e gira muito a câmera (chegou a 86° para baixo com 116° de rolagem). É o caso que mais pede cuidado com conforto. A luta foi provocada pela ferramenta, chamando a função do inimigo.
 - A pilha tem estados que não foram vistos: `CyaStateGameOver`, `CyaStateSafe`, `CyaStateGlobe`, `CyaStatePhonograph`, `CyaStateBoat`, `CyaStateTutorial`, `CyaStatePopup`.
 
@@ -180,7 +182,7 @@ Com o mapeamento padrão do UEVR [obs]:
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em três situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, e ao apertar A 36 a 42 s depois de carregar o hospital. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## O que não foi alcançado
 
