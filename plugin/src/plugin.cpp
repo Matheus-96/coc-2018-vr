@@ -8,8 +8,11 @@
 #include "game_screen.hpp"
 #include "panel.hpp"
 #include "player.hpp"
+#include "overlay.hpp"
 #include "room.hpp"
+#include "signs.hpp"
 #include "vignette.hpp"
+#include "writing.hpp"
 
 #include <uevr/Plugin.hpp>
 
@@ -19,6 +22,8 @@
 #include <exception>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -26,6 +31,11 @@ using Clock = std::chrono::steady_clock;
 
 constexpr auto kConfigInterval = std::chrono::seconds(1);
 constexpr float kNothingClear = -60; // the angle of a vignette that covers all the view
+
+// What the mod writes, by the angle that a line takes at the eyes.
+constexpr int kFont = 48; // pixels
+constexpr float kLine = 1.6f * 0.0174532925f; // radians, of a line of the subtitle
+constexpr float kForgotten = 1; // seconds without a subtitle, after which the next opens ahead
 
 class CocPlugin : public uevr::Plugin {
 public:
@@ -59,6 +69,7 @@ public:
         if (!panel) room_.close_panel();
         else if (!room_.panel_open() || player_.was_recentred()) room_.open_panel();
         else room_.follow_panel(settings_.panel_follow, delta);
+        write(shown, delta);
         // Nothing is drawn over a flat image, which is in the same place.
         const float darkness = shown == coc::Screen::video ? 1 : settings_.panel_background / 100;
         const float background = darkness_.update(show == coc::Show::panel, darkness, delta);
@@ -82,6 +93,7 @@ public:
     void on_device_reset() override {
         painter_.reset();
         vignette_failed_ = false;
+        coc::reset_signs();
     }
 
     void on_xinput_get_state(uint32_t* result, uint32_t index, XINPUT_STATE* state) override {
@@ -138,6 +150,45 @@ private:
         }
     }
 
+    // The subtitle, in the room.
+    void write(std::optional<coc::Screen> shown, float delta) {
+        if (!shown) return; // no screen yet, so nothing of the game is there to read or hide
+        if (!draws_ && !signs_tried_) {
+            signs_tried_ = true; // once: UEVR has its runtime by the first screen
+            draws_ = coc::start_signs();
+        }
+        const bool spoken = *shown != coc::Screen::menu && *shown != coc::Screen::inventory && *shown != coc::Screen::document && *shown != coc::Screen::loading;
+        const auto writing = writing_.read(settings_, draws_, delta);
+        if (!draws_) return;
+
+        std::vector<coc::Sign> signs;
+        const coc::Pose head = coc::headset();
+        const float size = settings_.subtitle_size / 100;
+        silent_ += delta;
+        if (spoken && !writing.subtitle.empty()) {
+            if (silent_ > kForgotten) subtitle_place_.reset();
+            silent_ = 0;
+            const float metres = settings_.subtitle_distance * kLine * size / kFont; // per pixel
+            const auto picture = draw(subtitle_, writing.subtitle);
+            const auto pose = subtitle_place_.update(head, settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_follow, delta);
+            signs.push_back({picture, pose, metres * static_cast<float>(picture->width)});
+        }
+        coc::show_signs(std::move(signs));
+    }
+
+    struct Drawn {
+        std::wstring text;
+        std::shared_ptr<const coc::Picture> picture;
+    };
+
+    // Only drawn again when the text is another.
+    static std::shared_ptr<const coc::Picture> draw(Drawn& drawn, const std::wstring& text) {
+        if (!drawn.picture || drawn.text != text) {
+            drawn = {text, std::make_shared<const coc::Picture>(coc::draw_caption(text, kFont, coc::kWidestPicture))};
+        }
+        return drawn.picture;
+    }
+
     void draw_vignette(float strength, float clear_angle) {
         const auto& api = uevr::API::get();
         const auto* const renderer = api->param()->renderer;
@@ -186,6 +237,8 @@ private:
                       settings_.panel_distance, settings_.panel_height, settings_.panel_curve, settings_.panel_background, settings_.panel_follow);
         const auto word = [](bool on) { return on ? "on" : "off"; };
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
+        api->log_info("[coc2018vr] config: subtitles=%s subtitle_distance=%g subtitle_angle=%g subtitle_size=%g subtitle_follow=%g",
+                      word(settings_.subtitles), settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_size, settings_.subtitle_follow);
         api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
                       settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",
                       settings_.turn_speed, settings_.turn_angle, word(settings_.vignette), settings_.vignette_angle, word(settings_.motion_blur), word(settings_.depth_of_field),
@@ -199,6 +252,11 @@ private:
     coc::Room room_;
     coc::Controls controls_;
     bool flat_ = false;
+    coc::GameWriting writing_;
+    coc::SubtitlePlace subtitle_place_;
+    Drawn subtitle_;
+    float silent_ = 0;
+    bool signs_tried_ = false, draws_ = false;
     coc::Player player_{room_};
     coc::PanelBackground darkness_;
     coc::ViewExtensionsFix view_extensions_;

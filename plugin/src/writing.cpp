@@ -1,0 +1,139 @@
+#include "writing.hpp"
+
+#include "objects.hpp"
+
+#include <algorithm>
+#include <format>
+
+namespace coc {
+namespace {
+
+using uevr::API;
+using Object = API::UObject;
+
+constexpr float kSearchEvery = 1; // seconds: it goes through all the objects
+constexpr std::uint8_t kCollapsed = 1, kHidden = 2, kShown = 4; // ESlateVisibility; shown lets the pointer through
+
+struct String {
+    wchar_t* data;
+    int count, capacity;
+};
+
+std::wstring string(const String& value) {
+    if (!value.data || value.count <= 1 || value.count > 4096) return {};
+    return {value.data, static_cast<std::size_t>(value.count) - 1};
+}
+
+bool alive(const Object* object, int index) {
+    const auto* const item = API::FUObjectArray::get()->get_item(index);
+    return item && item->object == object;
+}
+
+bool visible(const Object* widget) {
+    const auto visibility = property<std::uint8_t>(widget, L"Visibility");
+    return widget && visibility != kCollapsed && visibility != kHidden;
+}
+
+// A widget, with everything in it. Hidden ones keep their place in the layout.
+// The colour of a user widget does not work for this: the game draws it the same.
+void hide(Object* widget, bool hidden) {
+    std::uint8_t visibility = hidden ? kHidden : kShown;
+    if (widget) widget->call_function(L"SetVisibility", &visibility);
+}
+
+// Of a block of text, which its opacity leaves.
+void shade(Object* block, float alpha) {
+    float colour[4]{0, 0, 0, alpha};
+    if (block) block->call_function(L"SetShadowColorAndOpacity", colour);
+}
+
+// An image or a block of text.
+void opacity(Object* widget, float alpha) {
+    if (widget) widget->call_function(L"SetOpacity", &alpha);
+}
+
+// Only the game can read a text of it, in the language it is in.
+std::wstring text(const Object* object, const wchar_t* name) {
+    const auto* const data = object ? static_cast<const std::byte*>(object->get_property_data(name)) : nullptr;
+    auto* const type = API::get()->find_uobject<API::UClass>(L"Class /Script/Engine.KismetTextLibrary");
+    auto* const function = type ? type->find_function(L"Conv_TextToString") : nullptr;
+    struct {
+        std::byte text[24];
+        String result;
+    } call{};
+    if (!data || !function || !*reinterpret_cast<void* const*>(data)) return {};
+    std::copy_n(data, sizeof(call.text), call.text);
+    type->get_class_default_object()->process_event(function, &call);
+    std::wstring result = string(call.result);
+    if (call.result.data) API::FMalloc::get()->free(call.result.data);
+    return result;
+}
+
+} // namespace
+
+void GameWriting::find_widgets() {
+    subtitles_.clear(), cinematics_.clear();
+    const int subtitle = API::FName(L"Subtitle_C").comparison_index;
+    const int cinematic = API::FName(L"Cinematic_C").comparison_index;
+    const auto* const array = API::FUObjectArray::get();
+    for (int i = 0; i < array->get_object_count(); ++i) {
+        const auto* const item = array->get_item(i);
+        Object* const object = item ? reinterpret_cast<Object*>(item->object) : nullptr;
+        const auto* const type = object ? object->get_class() : nullptr;
+        if (!type) continue;
+        const int name = type->get_fname()->comparison_index;
+        auto* const list = name == subtitle ? &subtitles_ : name == cinematic ? &cinematics_ : nullptr;
+        if (list && type->get_class_default_object() != object) list->push_back({object, i});
+    }
+}
+
+std::wstring GameWriting::subtitle(bool hidden) {
+    std::wstring result;
+    const bool change = hidden || hidden_;
+    const float alpha = hidden ? 0.0f : 1.0f;
+    for (const auto& [widget, index] : subtitles_) {
+        if (!alive(widget, index)) continue;
+        Object* const lines = property<Object*>(widget, L"Subtitle-formater");
+        if (change) {
+            // The words are in a box of the formater, which goes on working.
+            hide(property<Object*>(lines, L"Container"), hidden);
+            hide(property<Object*>(property<Object*>(widget, L"Subtitle-text"), L"SubTitle"), hidden); // its shadow too
+        }
+        if (!result.empty() || !visible(widget) || !ask(widget, L"IsInViewport")) continue;
+        result = string(property<String>(lines, L"FinalText"));
+    }
+    // That of videos has the video in it, so only its text is hidden.
+    for (const auto& [widget, index] : cinematics_) {
+        if (!alive(widget, index)) continue;
+        Object* const lines = property<Object*>(widget, L"Subtitle-formater");
+        Object* const block = property<Object*>(widget, L"SubTitle");
+        if (change) hide(property<Object*>(lines, L"Container"), hidden), opacity(block, alpha), shade(block, alpha);
+        if (!result.empty() || !visible(widget) || !ask(widget, L"IsInViewport")) continue;
+        if (visible(lines)) result = string(property<String>(lines, L"FinalText"));
+        if (result.empty() && visible(block)) result = text(block, L"Text");
+    }
+    hidden_ = hidden;
+    // The lines of the game are for its width; the caption breaks its own.
+    std::erase(result, L'\r');
+    std::ranges::replace(result, L'\n', L' ');
+    return result;
+}
+
+Writing GameWriting::read(const Settings& settings, bool draws, float seconds) {
+    if ((until_search_ -= seconds) <= 0) {
+        until_search_ = kSearchEvery;
+        find_widgets();
+    }
+    Writing writing;
+    writing.subtitle = subtitle(draws && settings.subtitles);
+    if (!settings.subtitles || !draws) writing.subtitle.clear();
+
+    const auto& api = API::get();
+    if (writing.subtitle != last_) {
+        last_ = writing.subtitle;
+        api->log_info("[coc2018vr] subtitle: \"%ls\"", last_.c_str());
+    }
+    return writing;
+}
+
+} // namespace coc

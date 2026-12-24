@@ -35,6 +35,12 @@ struct Settings {
     float panel_curve = 60; // degrees of the circle that it covers. 0 is flat
     float panel_follow = 35; // degrees the head turns before it comes along. 0 is never
     float panel_background = 85; // how dark the world behind it is, in percent
+    // The subtitle that the mod draws in the room, see overlay.hpp.
+    bool subtitles = true; // off leaves the ones of the game
+    float subtitle_distance = 1.2f; // metres
+    float subtitle_angle = 20; // degrees below the horizon
+    float subtitle_size = 100; // percent
+    float subtitle_follow = 30; // degrees the head turns before it comes along. 0 is never
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;
     bool depth_of_field = false;
