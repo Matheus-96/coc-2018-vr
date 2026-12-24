@@ -56,6 +56,11 @@ Vec3 slide(Vec3 left, Vec3 normal) {
     return left - normal * dot(left, normal);
 }
 
+Vec3 turned_about_the_eyes(Vec3 head, Vec3 old_camera, Vec3 camera, float yaw, float turn) {
+    const Quat before = quat_from_rotator({0, yaw, 0}), after = quat_from_rotator({0, yaw + turn, 0});
+    return rotate(inverse(after), old_camera - camera + rotate(before, head));
+}
+
 Vec3 beyond_reach(Vec3 eyes) {
     eyes = flat(eyes);
     const float distance = length(eyes);
@@ -70,18 +75,15 @@ void Body::start(float camera_yaw, Rotator control, float head_yaw) {
     control_yaw_ = control.yaw;
 }
 
-Rotator Body::follow(Rotator control, Quat head, float stick, bool walking, float seconds) {
-    const float turned = shortest(control.yaw - control_yaw_);
-    if (following_) {
-        // Anything else that turns the character does not turn the player.
-        if (turned * stick > 0) room_yaw_ = shortest(room_yaw_ + turned);
-    } else if (std::fabs(turned) > kDeadZone && std::fabs(shortest(control.yaw - room_yaw_ - heading(head))) > kBehind) {
-        room_yaw_ = shortest(control.yaw - heading(head));
-    }
+Rotator Body::follow(Rotator control, Quat head, float turn, bool walking, float seconds) {
+    // What turns the character while it follows the head does not turn the player.
+    const bool taken = !following_ && std::fabs(shortest(control.yaw - control_yaw_)) > kDeadZone;
+    if (taken && std::fabs(shortest(control.yaw - room_yaw_ - heading(head))) > kBehind) room_yaw_ = shortest(control.yaw - heading(head));
     following_ = true;
+    room_yaw_ = shortest(room_yaw_ + turn);
 
     const float ahead = room_yaw_ + heading(head);
-    const float aside = shortest(control.yaw - ahead);
+    const float aside = shortest(control.yaw + turn - ahead);
     float kept = std::clamp(aside, -kDeadZone, kDeadZone);
     if (walking) kept -= std::clamp(kept, -kTurn * seconds, kTurn * seconds);
     if (align_) kept = 0;

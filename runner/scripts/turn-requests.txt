@@ -1,0 +1,120 @@
+# For turn.txt. Each sample is the view of each eye and the character. The times
+# are those of the script.
+
+46.80  view
+46.80  call pawn K2_GetActorLocation
+46.80  call pawn GetControlRotation
+47.10  view
+47.10  call pawn K2_GetActorLocation
+47.10  call pawn GetControlRotation
+47.20  view
+47.20  call pawn K2_GetActorLocation
+47.20  call pawn GetControlRotation
+47.30  view
+47.30  call pawn K2_GetActorLocation
+47.30  call pawn GetControlRotation
+47.40  view
+47.40  call pawn K2_GetActorLocation
+47.40  call pawn GetControlRotation
+47.50  view
+47.50  call pawn K2_GetActorLocation
+47.50  call pawn GetControlRotation
+47.60  view
+47.60  call pawn K2_GetActorLocation
+47.60  call pawn GetControlRotation
+47.70  view
+47.70  call pawn K2_GetActorLocation
+47.70  call pawn GetControlRotation
+47.80  view
+47.80  call pawn K2_GetActorLocation
+47.80  call pawn GetControlRotation
+47.90  view
+47.90  call pawn K2_GetActorLocation
+47.90  call pawn GetControlRotation
+48.00  view
+48.00  call pawn K2_GetActorLocation
+48.00  call pawn GetControlRotation
+48.10  view
+48.10  call pawn K2_GetActorLocation
+48.10  call pawn GetControlRotation
+48.50  view
+48.50  call pawn K2_GetActorLocation
+48.50  call pawn GetControlRotation
+49.00  config turn_speed = 60
+49.00  config vignette = on
+50.80  view
+50.80  call pawn K2_GetActorLocation
+50.80  call pawn GetControlRotation
+51.10  view
+51.10  call pawn K2_GetActorLocation
+51.10  call pawn GetControlRotation
+51.20  view
+51.20  call pawn K2_GetActorLocation
+51.20  call pawn GetControlRotation
+51.30  view
+51.30  call pawn K2_GetActorLocation
+51.30  call pawn GetControlRotation
+51.40  view
+51.40  call pawn K2_GetActorLocation
+51.40  call pawn GetControlRotation
+51.50  view
+51.50  call pawn K2_GetActorLocation
+51.50  call pawn GetControlRotation
+51.60  view
+51.60  call pawn K2_GetActorLocation
+51.60  call pawn GetControlRotation
+51.70  view
+51.70  call pawn K2_GetActorLocation
+51.70  call pawn GetControlRotation
+51.80  view
+51.80  call pawn K2_GetActorLocation
+51.80  call pawn GetControlRotation
+51.90  view
+51.90  call pawn K2_GetActorLocation
+51.90  call pawn GetControlRotation
+52.00  view
+52.00  call pawn K2_GetActorLocation
+52.00  call pawn GetControlRotation
+52.10  view
+52.10  call pawn K2_GetActorLocation
+52.10  call pawn GetControlRotation
+52.50  view
+52.50  call pawn K2_GetActorLocation
+52.50  call pawn GetControlRotation
+58.00  config turn = snap
+59.80  view
+59.80  call pawn K2_GetActorLocation
+59.80  call pawn GetControlRotation
+60.30  view
+60.30  call pawn K2_GetActorLocation
+60.30  call pawn GetControlRotation
+60.60  view
+60.60  call pawn K2_GetActorLocation
+60.60  call pawn GetControlRotation
+60.90  view
+60.90  call pawn K2_GetActorLocation
+60.90  call pawn GetControlRotation
+61.30  view
+61.30  call pawn K2_GetActorLocation
+61.30  call pawn GetControlRotation
+61.90  view
+61.90  call pawn K2_GetActorLocation
+61.90  call pawn GetControlRotation
+62.50  view
+62.50  call pawn K2_GetActorLocation
+62.50  call pawn GetControlRotation
+63.00  config turn_angle = 30
+63.50  view
+63.50  call pawn K2_GetActorLocation
+63.50  call pawn GetControlRotation
+65.50  values CyaStateGame StateStack
+67.30  view
+67.30  call pawn K2_GetActorLocation
+67.30  call pawn GetControlRotation
+67.80  view
+67.80  call pawn K2_GetActorLocation
+67.80  call pawn GetControlRotation
+68.50  view
+68.50  call pawn K2_GetActorLocation
+68.50  call pawn GetControlRotation
+68.50  values CyaStateGame StateStack

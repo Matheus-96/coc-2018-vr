@@ -5,3 +5,4 @@ VR_AimMethod=0
 VR_DecoupledPitch=false
 VR_MovementOrientation=0
 VR_RoomscaleMovement=false
+VR_SnapTurn=false

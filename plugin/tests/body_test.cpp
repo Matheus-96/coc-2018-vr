@@ -85,26 +85,35 @@ void only_the_stick_turns_the_world() {
     Body body;
     body.start(0, {0, 0, 0}, 0);
     Rotator control = body.follow({0, 0, 0}, turned(10), 0, false, kFrame);
-    control.yaw += 3;
-    control.pitch += 5;
-    control = body.follow(control, turned(10), 1, false, kFrame);
+    control = body.follow({5, 0, 0}, turned(10), 3, false, kFrame);
     CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 3));
+    CHECK(same_angle(control.yaw, 3)); // the body turns as much, inside the dead zone too
     CHECK(::close_to(control.pitch, 0, 0.05f));
 
-    // The game pushes the character, or stops it from turning further.
+    // The game pushes the character, also while the player turns.
     control.yaw -= 20;
     control = body.follow(control, turned(10), 0, false, kFrame);
     CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 3));
-    control.yaw -= 5;
-    control = body.follow(control, turned(10), 1, false, kFrame);
-    CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 3));
+    control.yaw += 5;
+    control = body.follow(control, turned(10), 2, false, kFrame);
+    CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 5));
 
-    // Across the angle where the sign changes.
-    for (int i = 0; i < 100; ++i) {
-        control.yaw = shortest(control.yaw + 2.1f);
-        control = body.follow(control, turned(10), 1, false, kFrame);
-    }
-    CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 213, 0.1f));
+    // Across the angle where the sign changes, and a whole step at once.
+    for (int i = 0; i < 100; ++i) control = body.follow(control, turned(10), 2.1f, false, kFrame);
+    CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 215, 0.1f));
+    const float before = control.yaw;
+    control = body.follow(control, turned(10), -45, false, kFrame);
+    CHECK(same_angle(body.view_yaw(Play::free, control.yaw), 170, 0.1f));
+    CHECK(same_angle(control.yaw, before - 45));
+}
+
+void turns_about_the_eyes() {
+    // In the world, from the character: the camera of the game and then the head.
+    const Vec3 head{30, -20, 5}, old_camera{1, 2, 60};
+    const Vec3 camera = rotate(turned(45), old_camera);
+    const Vec3 now = turned_about_the_eyes(head, old_camera, camera, 100, 45);
+    CHECK(near(camera + rotate(turned(145), now), old_camera + rotate(turned(100), head)));
+    CHECK(!near(now, head, 10)); // it is not the centre of the room
 }
 
 void keeps_the_view_while_the_game_moves_the_character() {
@@ -191,6 +200,7 @@ int main() {
     turns_the_body_after_the_dead_zone();
     walks_to_where_the_head_looks();
     only_the_stick_turns_the_world();
+    turns_about_the_eyes();
     keeps_the_view_while_the_game_moves_the_character();
     a_scene_that_ends_does_not_take_the_view();
     follows_the_cameras_of_a_dialogue();

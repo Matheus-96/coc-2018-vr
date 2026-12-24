@@ -9,13 +9,13 @@
 
 namespace coc {
 
-enum class Verb { classes, describe, objects, values, components, cvars, view, call, run };
+enum class Verb { classes, describe, objects, values, components, cvars, view, call, run, config };
 
 // "12.5 values pawn *Light*"
 struct Request {
     double time{}; // seconds
     Verb verb{};
-    std::string subject; // class, path of an object or, in run, the whole command
+    std::string subject; // class, path of an object or, in run and config, the rest of the line
     std::string filter = "*"; // of names or, in call, the function
     std::vector<std::string> arguments; // of call
     int line{};

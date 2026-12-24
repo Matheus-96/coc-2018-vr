@@ -40,6 +40,14 @@ void parsing() {
     CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
     CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
     CHECK(Settings{}.follow_head && !parse_settings("follow_head = off").settings.follow_head);
+    CHECK((parse_settings("vignette = on").settings == Settings{.vignette = true}));
+
+    CHECK(Settings{}.turn == Turn::smooth && Settings{}.turn_angle == 45 && !Settings{}.vignette);
+    CHECK((parse_settings("turn = Snap\nturn_angle = 30\nturn_speed = 97.5\nvignette_angle=70").settings == Settings{.turn = Turn::snap, .turn_speed = 97.5f, .turn_angle = 30, .vignette_angle = 70}));
+    CHECK(warnings("turn = snap\nturn_angle = 30\nturn_speed = 97.5\nvignette_angle=70") == 0);
+    for (const char* bad : {"turn = fast", "turn_speed = 0", "turn_speed = 9999", "turn_speed = nan", "turn_speed = 90 degrees", "turn_speed =", "turn_angle = -45", "turn_angle = 180", "vignette_angle = 5"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 

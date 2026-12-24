@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     g_directory = fs::temp_directory_path() / ("coc2018vr-plugin-" + std::to_string(GetCurrentProcessId()));
     fs::create_directories(g_directory);
     if (explore) {
-        std::ofstream(g_directory / "requests.txt") << "0 run first command\n9999 run too late\n";
+        std::ofstream(g_directory / "requests.txt") << "0 run first command\n0 config turn = snap\n9999 run too late\n";
         SetEnvironmentVariableW(L"COC2018VR_EXPLORE", (g_directory / "requests.txt").c_str());
     }
     SetEnvironmentVariableW(L"COC2018VR_EXPLORE_OUT", g_directory.c_str());
@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
     CHECK(logged("file not found"));
     CHECK(logged("main_hand=right"));
     CHECK(g_tick != nullptr);
-    CHECK(logged("explore: on, 2 requests") == explore);
+    CHECK(logged("explore: on, 3 requests") == explore);
 
     // Without a file the effects are off, also when the game turns one on again.
     for (int i = 0; g_tick && i < 2; ++i) {
@@ -132,6 +132,14 @@ int main(int argc, char** argv) {
     if (g_tick) g_tick(nullptr, 0.1f);
     CHECK(g_motion_blur == 0);
 
+    // The tool can change the settings in the middle of a run.
+    CHECK(fs::exists(g_directory / "coc2018vr.ini") == explore);
+    if (explore) {
+        std::ifstream stream(g_directory / "coc2018vr.ini");
+        const std::string text{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+        CHECK(text == "\nturn = snap\n");
+    }
+
     // Changing the file while the game runs changes the settings.
     std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\nmotion_blur = on\n";
     g_log.clear();
@@ -139,7 +147,7 @@ int main(int argc, char** argv) {
         Sleep(100);
         g_tick(nullptr, 0.1f);
     }
-    CHECK(logged("main_hand=left follow_head=on motion_blur=on depth_of_field=off"));
+    CHECK(logged("main_hand=left follow_head=on turn=smooth turn_speed=150 turn_angle=45 vignette=off vignette_angle=60 motion_blur=on depth_of_field=off"));
     if (g_tick) g_tick(nullptr, 0.1f);
     CHECK(g_motion_blur == 4); // what it was before the plugin
     g_motion_blur = 1;

@@ -9,6 +9,7 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Assunto | Comportamento |
 |---|---|
 | Visão | Só a cabeça e o analógico que gira mudam a direção. O horizonte fica sempre nivelado |
+| Girar com o analógico | Contínuo, a 150° por segundo, ou em passos de 45°, em torno da cabeça. Ver "Giro" |
 | Olhar para cima e para baixo com o analógico | Não faz nada |
 | Tronco | Fica parado até a cabeça passar de 30° para um lado; daí em diante vai junto |
 | Andar | O tronco vira para onde a cabeça olha, a 360° por segundo, e o personagem anda nessa direção |
@@ -19,7 +20,20 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Pausa, inventário e diálogo | O personagem não é movido. Se o jogo troca de câmera, a visão vai para a câmera nova, nivelada. Em diálogo, não foi visto no jogo [hip] |
 | Cena com outra câmera | O mod não mexe nela |
 
-A chave `follow_head`, em `coc2018vr.ini`, desliga tudo isso e deixa a visão como o UEVR a faz. Recentrar funciona nos dois casos.
+A chave `follow_head`, em `coc2018vr.ini`, desliga tudo isso, inclusive as opções de giro, e deixa a visão como o UEVR a faz. Recentrar funciona nos dois casos.
+
+## Giro
+
+| Opção | Padrão | Efeito |
+|---|---|---|
+| `turn` | `smooth` | `smooth` gira enquanto o analógico está para o lado. `snap` gira um passo por empurrão, e ele precisa voltar ao centro para o próximo |
+| `turn_speed` | 150 | Graus por segundo com o analógico até o fim. É a velocidade do próprio jogo, usada na sessão aprovada. Menos analógico, mais devagar |
+| `turn_angle` | 45 | Graus de cada passo |
+
+- **O jogo não recebe mais o analógico direito para os lados enquanto o jogador anda livre.** O mod gira o quarto, o personagem vai junto, e a origem do UEVR se ajusta para os olhos ficarem no mesmo ponto do mundo. Em menus, diálogos e cenas, o jogo recebe o analógico como antes.
+- Os primeiros 25% do analógico não fazem nada, por causa da folga dos gamepads.
+- Um analógico que já estava empurrado ao sair de um menu não dá um passo.
+- Em um esconderijo, o limite de giro do jogo não segura a visão, como já não segurava a cabeça [hip].
 
 ## Botão Menu
 
@@ -39,12 +53,12 @@ O mod também acerta a posição sozinho cada vez que um personagem aparece, e a
 
 O UEVR soma a cabeça à câmera que recebe. O mod entrega a ele uma câmera nivelada, com uma direção que é do mod e não do jogo.
 
-- A cada quadro, antes do jogo, o mod lê o `ControlRotation`, separa o que veio do analógico, e o escreve de novo com a direção do tronco e a inclinação da cabeça. Qualquer outro giro não chega à visão.
+- A cada quadro, antes do jogo, o mod lê o `ControlRotation` e o escreve de novo com a direção do tronco, o giro pedido no analógico e a inclinação da cabeça. Qualquer outro giro não chega à visão.
 - O personagem é movido por `K2_AddActorWorldOffset`, com colisão, e a origem do UEVR recua o mesmo tanto. Os olhos não saem do lugar.
 - O limite de 15 cm é conferido de novo na hora de desenhar, com a posição da cabeça daquele quadro.
 - `profile\config.txt` desliga as opções do UEVR que fariam o mesmo: `VR_AimMethod`, `VR_MovementOrientation`, `VR_RoomscaleMovement` e `VR_DecoupledPitch`.
 
-O cálculo está em `plugin/src/body.*` e `menu_button.*`, com testes sem o jogo. `player.*` fala com o jogo.
+O cálculo está em `plugin/src/body.*`, `turning.*` e `menu_button.*`, com testes sem o jogo. `player.*` fala com o jogo.
 
 ## O que foi medido
 
@@ -62,6 +76,18 @@ Roteiro `body.txt`, na caverna do sonho, conferido por `scripts\check-body.ps1`:
 | 50 cm de volta | Os olhos voltaram 50,0 cm na hora |
 | Cabeça 15 cm mais alta, e Menu por 1,3 s | Os olhos voltaram à altura inicial, com 0,3 cm de diferença. O corpo virou para a cabeça, e a pausa não abriu |
 | Toque em Menu | A pausa abriu |
+
+Roteiro `turn.txt`, na mesma caverna, conferido por `scripts\check-turn.ps1`, com o jogador 40 cm para o lado, contra a grade [obs]:
+
+| Conferência | Resultado |
+|---|---|
+| 1 s de analógico para a direita, com as opções de fábrica | Girou 150,0° |
+| Olhos durante esse giro | Saíram 0,00 cm do lugar. O corpo andou 15,5 cm em volta deles |
+| 1 s para a esquerda, com `turn_speed = 60` | Girou 60,0°, com os olhos parados |
+| `turn = snap`, analógico segurado por 1 s | Um só passo, de 45,0°, com os olhos parados |
+| Dois empurrões para a esquerda | 45,0° cada |
+| Analógico empurrado durante a pausa e solto depois dela | Não girou |
+| `turn_angle = 30` | 30,0° |
 
 Medido à parte, na mesma caverna e fora do roteiro [obs]:
 
@@ -89,6 +115,7 @@ Com `follow_head = off`, a visão voltou a ser a do UEVR, com a inclinação do 
 - Se o corpo parado até 30° parece natural, e se o giro ao começar a andar incomoda.
 - Se a parada dos olhos na parede incomoda.
 - Se a altura depois de recentrar parece certa.
+- Se 150° por segundo é uma boa velocidade de giro, e se os passos de 45° orientam bem.
 
 ## O que se soube do jogo
 

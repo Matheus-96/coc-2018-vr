@@ -116,6 +116,17 @@ powershell -ExecutionPolicy Bypass -File scripts\check-body.ps1 -Result out\game
 
 O segundo comando lê as posições em `explore.txt`, mostra cada conferência com o valor medido e o aceito, e falha se alguma não bater. O que se mede está em [`corpo.md`](corpo.md).
 
+## Roteiro `turn.txt`
+
+Prova o giro contínuo, em passos e a vinheta, mudando as opções no meio. Leva cerca de 2 min com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, como o de `M01_S05` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\turn.txt -Explore runner\scripts\turn-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M01_S05 -Out out\game\giro
+powershell -ExecutionPolicy Bypass -File scripts\check-turn.ps1 -Result out\game\giro
+```
+
+O segundo comando confere os ângulos, quanto os olhos saíram do lugar e a luz nas bordas das capturas.
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

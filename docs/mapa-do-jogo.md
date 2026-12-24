@@ -28,6 +28,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | `view` | De onde a imagem de cada olho foi feita, depois do UEVR e do plugin |
 | `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
 | `run <comando>` | Comando do console da Unreal |
+| `config turn = snap` | Acrescenta a linha ao `coc2018vr.ini` do perfil, que o plugin relê em cerca de 1 s. Serve para testar várias opções na mesma execução |
 
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
 - O filtro aceita `*` e ignora maiúsculas.

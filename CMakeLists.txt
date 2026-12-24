@@ -30,6 +30,18 @@ endif()
 set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
 
 # Logic that needs neither the game nor UEVR.
+find_program(FXC fxc REQUIRED)
+foreach(shader IN ITEMS "cover vs_4_0" "darken ps_4_0")
+  separate_arguments(shader)
+  list(GET shader 0 entry)
+  list(GET shader 1 model)
+  add_custom_command(
+    OUTPUT "${CMAKE_BINARY_DIR}/shaders/vignette_${entry}.h"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory shaders
+    COMMAND "${FXC}" /nologo /WX /T ${model} /E ${entry} /Fh shaders/vignette_${entry}.h "${CMAKE_SOURCE_DIR}/plugin/src/vignette.hlsl"
+    DEPENDS plugin/src/vignette.hlsl VERBATIM)
+endforeach()
+
 add_library(core STATIC
   plugin/src/body.cpp
   plugin/src/config.cpp
@@ -37,8 +49,12 @@ add_library(core STATIC
   plugin/src/math.cpp
   plugin/src/menu_button.cpp
   plugin/src/requests.cpp
-  plugin/src/steady.cpp)
-target_include_directories(core PUBLIC plugin/src)
+  plugin/src/steady.cpp
+  plugin/src/turning.cpp
+  plugin/src/vignette.cpp
+  "${CMAKE_BINARY_DIR}/shaders/vignette_cover.h"
+  "${CMAKE_BINARY_DIR}/shaders/vignette_darken.h")
+target_include_directories(core PUBLIC plugin/src PRIVATE "${CMAKE_BINARY_DIR}/shaders")
 
 add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/player.cpp plugin/src/plugin.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
@@ -104,6 +120,14 @@ add_test(NAME body COMMAND body_test)
 add_executable(menu_button_test plugin/tests/menu_button_test.cpp)
 target_link_libraries(menu_button_test PRIVATE core)
 add_test(NAME menu_button COMMAND menu_button_test)
+
+add_executable(turning_test plugin/tests/turning_test.cpp)
+target_link_libraries(turning_test PRIVATE core)
+add_test(NAME turning COMMAND turning_test)
+
+add_executable(vignette_test plugin/tests/vignette_test.cpp)
+target_link_libraries(vignette_test PRIVATE core d3d11)
+add_test(NAME vignette COMMAND vignette_test)
 
 # Loads the real DLL the way UEVR does, with a fake UEVR.
 add_executable(plugin_test plugin/tests/plugin_test.cpp)

@@ -1,6 +1,7 @@
 #include "config.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <fstream>
 #include <iterator>
 #include <system_error>
@@ -29,10 +30,24 @@ std::string lower(std::string_view text) {
 // Settings that are only on or off.
 constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"follow_head", &Settings::follow_head},
+    {"vignette", &Settings::vignette},
     {"motion_blur", &Settings::motion_blur},
     {"depth_of_field", &Settings::depth_of_field},
     {"chromatic_aberration", &Settings::chromatic_aberration},
     {"camera_shake", &Settings::camera_shake},
+};
+
+struct Number {
+    std::string_view name;
+    float Settings::*member;
+    float least, most;
+    const char* problem;
+};
+
+constexpr Number kNumbers[] = {
+    {"turn_speed", &Settings::turn_speed, 30, 360, "turn_speed must be a number from 30 to 360"},
+    {"turn_angle", &Settings::turn_angle, 10, 90, "turn_angle must be a number from 10 to 90"},
+    {"vignette_angle", &Settings::vignette_angle, 30, 100, "vignette_angle must be a number from 30 to 100"},
 };
 
 // Returns what is wrong with the line, or null. The text of the line stays out
@@ -47,6 +62,21 @@ const char* apply(std::string_view line, Settings& settings) {
         if (value == "left") settings.main_hand = Hand::left;
         else if (value == "right") settings.main_hand = Hand::right;
         else return "main_hand must be left or right";
+        return nullptr;
+    }
+    if (name == "turn") {
+        if (value == "smooth") settings.turn = Turn::smooth;
+        else if (value == "snap") settings.turn = Turn::snap;
+        else return "turn must be smooth or snap";
+        return nullptr;
+    }
+    for (const Number& known : kNumbers) {
+        if (name != known.name) continue;
+        float number{};
+        const char* const end = value.data() + value.size();
+        const auto [stop, error] = std::from_chars(value.data(), end, number);
+        if (error != std::errc{} || stop != end || !(number >= known.least && number <= known.most)) return known.problem;
+        settings.*known.member = number;
         return nullptr;
     }
     for (const auto& [known, member] : kSwitches) {

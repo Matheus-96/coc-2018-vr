@@ -38,6 +38,9 @@ Vec3 neck_of(Pose head, float units_per_meter);
 
 // What is left of a movement after hitting something, along its surface.
 Vec3 slide(Vec3 left, Vec3 normal);
+// The room turned by this much, and the camera with the character. Moves the head
+// in the room so that the eyes stay where they were in the world.
+Vec3 turned_about_the_eyes(Vec3 head, Vec3 old_camera, Vec3 camera, float yaw, float turn);
 // How much further than the reach the eyes are, horizontally from the body.
 Vec3 beyond_reach(Vec3 eyes);
 
@@ -55,8 +58,9 @@ public:
     bool started() const { return started_; }
 
     // The direction the character has to have, given the one the game left it
-    // with. The stick is the one that turns, positive to the right.
-    Rotator follow(Rotator control, Quat head, float stick, bool walking, float seconds);
+    // with. The turn is what the player asked for with the stick, in degrees
+    // and positive to the right. The room turns by as much.
+    Rotator follow(Rotator control, Quat head, float turn, bool walking, float seconds);
     // To be called instead, when the character is not to be turned.
     void rest() { following_ = false; }
     // The game shows something else than what the character sees.

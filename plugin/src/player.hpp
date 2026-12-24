@@ -6,6 +6,8 @@
 #include "config.hpp"
 #include "menu_button.hpp"
 #include "steady.hpp"
+#include "turning.hpp"
+#include "vignette.hpp"
 
 #include <uevr/API.hpp>
 
@@ -22,6 +24,8 @@ public:
     // Both on the game thread. The first once per frame, before the game. The
     // second for each eye, before UEVR adds the head to the camera of the game.
     void tick(const Settings& settings, float seconds);
+    // How dark the edges of the view have to be now, from 0 to 1.
+    float vignette() const { return vignette_; }
     void move_camera(Vec3& position, Rotator& rotation, float units_per_meter);
     // What the game is about to read, after UEVR put the Touch in it.
     void read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_STATE& state);
@@ -36,7 +40,10 @@ private:
 
     Tracking tracking() const;
     Play find_play(Object* pawn);
-    float turning(float seconds);
+    // Both say whether the player moves with the stick.
+    bool move(const Settings& settings, float seconds);
+    bool walk_and_turn(Object* pawn, Object* controller, float seconds);
+    void turn_about_eyes(float yaw, float turn, float body_turn);
     void recentre();
     void settle(bool height);
     void step_under_head(Object* pawn);
@@ -56,12 +63,15 @@ private:
     Vec3 reach_from_; // what the eyes stay close to, from the character
     Vec3 place_; // of the character, in the last frame
     bool settled_ = false, height_set_ = false;
-    float turn_ = 0, turn_left_ = 0; // of the stick, and seconds that it still counts
+    Turning turning_;
+    VignetteFade fade_;
+    float vignette_ = 0;
     bool state_missing_ = false, sweep_missing_ = false; // already in the log
 
     MenuButton menu_;
     std::atomic<bool> recentre_ = false;
-    std::atomic<float> stick_ = 0;
+    std::atomic<float> stick_ = 0; // that turns, positive to the right
+    std::atomic<bool> turns_ = false; // with the stick, instead of the game
 };
 
 } // namespace coc

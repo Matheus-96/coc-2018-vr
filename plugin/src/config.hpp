@@ -11,11 +11,21 @@
 namespace coc {
 
 enum class Hand { left, right };
+enum class Turn { smooth, snap };
+
+inline constexpr wchar_t kSettingsFile[] = L"coc2018vr.ini"; // in the profile of UEVR
 
 // What the mod uses. The initial values are the defaults for anything missing.
 struct Settings {
     Hand main_hand = Hand::right;
     bool follow_head = true; // the character, see body.hpp
+    // With the stick, see turning.hpp.
+    Turn turn = Turn::smooth;
+    float turn_speed = 150; // degrees per second, with the stick at its end
+    float turn_angle = 45; // degrees, of a step
+    // Dark edges while the player moves with the stick, see vignette.hpp.
+    bool vignette = false;
+    float vignette_angle = 60; // degrees that stay clear
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;
     bool depth_of_field = false;

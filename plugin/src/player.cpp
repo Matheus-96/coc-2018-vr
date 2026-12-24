@@ -16,8 +16,6 @@ using Object = API::UObject;
 constexpr float kStill = 0.2f; // units that are not worth moving the character
 constexpr float kLost = 100.0f; // units in one frame that neither the player nor the character walks
 constexpr float kSettled = 0.15f; // seconds until the state is trusted
-constexpr float kStickCentre = 0.1f;
-constexpr float kStickMemory = 0.2f; // seconds that the game may go on turning
 constexpr int kTicksBetweenScales = 72; // UEVR looks for it by name
 constexpr std::uint8_t kWalking = 1; // EMovementMode
 
@@ -84,19 +82,6 @@ Play Player::find_play(Object* pawn) {
     // is in it, and looks around.
     const bool using_object = property<Object*>(property<Object*>(pawn, L"InteractiveObjectComponent"), L"InteractiveObject") != nullptr;
     return using_object && !ask(pawn, L"IsInHideout") ? Play::held : Play::free;
-}
-
-// Where the stick that turns points, or pointed a moment ago.
-float Player::turning(float seconds) {
-    float stick = VR::get_joystick_axis(VR::get_right_joystick_source()).x;
-    if (std::fabs(stick) < kStickCentre) stick = stick_;
-    if (std::fabs(stick) >= kStickCentre) {
-        turn_ = stick;
-        turn_left_ = kStickMemory;
-    } else if ((turn_left_ -= seconds) <= 0) {
-        turn_ = 0;
-    }
-    return turn_;
 }
 
 void Player::recentre() {
@@ -171,7 +156,47 @@ void Player::step_under_head(Object* pawn) {
     if (length(back) > 0) set_origin(room.origin + origin_shift(rotate(inverse(world), back * -1.0f), room));
 }
 
+// The room turned around its centre, and the player may be away from it.
+void Player::turn_about_eyes(float yaw, float turn, float body_turn) {
+    const Tracking room = tracking();
+    const Vec3 head = room_from_headset(headset(), room).position;
+    const Vec3 old_camera = camera_;
+    camera_ = rotate(turn_of(body_turn), camera_);
+    set_origin(room.origin + origin_shift(turned_about_the_eyes(head, old_camera, camera_, yaw, turn) - head, room));
+}
+
+// Only while the player moves the character.
+bool Player::walk_and_turn(Object* pawn, Object* controller, float seconds) {
+    Vec3 walk;
+    pawn->call_function(L"GetLastMovementInputVector", &walk);
+    const bool walking = length(walk) > 0;
+    const bool looking = !ask(pawn, L"IsLookLocked");
+    if (!body_.started()) return walking || (looking && std::fabs(stick_) > kStickCentre);
+
+    turns_ = looking;
+    float turn = 0;
+    if (looking) {
+        turn = turning_.update(stick_, settings_, seconds);
+        const float yaw = body_.room_yaw();
+        const Quat head = room_from_headset(headset(), tracking()).rotation;
+        const Rotator control = property<Rotator>(controller, L"ControlRotation");
+        Rotator wanted = body_.follow(control, head, turn, walking, seconds);
+        controller->call_function(L"SetControlRotation", &wanted);
+        if (turn != 0) turn_about_eyes(yaw, shortest(body_.room_yaw() - yaw), shortest(wanted.yaw - control.yaw));
+    } else {
+        turning_.wait();
+        body_.rest();
+    }
+    step_under_head(pawn);
+    return walking || turn != 0;
+}
+
 void Player::tick(const Settings& settings, float seconds) {
+    const bool moving = move(settings, seconds);
+    vignette_ = fade_.update(settings.vignette && moving, seconds);
+}
+
+bool Player::move(const Settings& settings, float seconds) {
     settings_ = settings;
     if (!settings.follow_head) body_.stop();
 
@@ -188,32 +213,26 @@ void Player::tick(const Settings& settings, float seconds) {
     free_for_ = play_ == Play::free ? free_for_ + seconds : 0;
     if (play_ == Play::free && free_for_ < kSettled) play_ = Play::held;
     if (recentre_.exchange(false)) recentre();
-    if (!ours) return;
+    if (play_ != Play::free || !body_.started()) {
+        turns_ = false;
+        turning_.wait();
+    }
+    if (!ours) return false;
     if (ticks_++ % kTicksBetweenScales == 0) {
         const std::string scale = VR::get_mod_value<std::string>("VR_WorldScale");
         const float value = std::strtof(scale.c_str(), nullptr);
         scale_ = value > 0 ? value : 1;
     }
-    if (!body_.started()) return;
-    if (!settled_) settle(false);
-
-    // Taken somewhere else, it may have to look somewhere else.
-    const Vec3 place = location_of(pawn);
-    if (length(place - place_) > kLost) body_.rest();
-    place_ = place;
-
-    const float stick = turning(seconds);
-    if (play_ != Play::free) return body_.rest();
-    if (ask(pawn, L"IsLookLocked")) {
-        body_.rest();
-    } else {
-        Vec3 walk;
-        pawn->call_function(L"GetLastMovementInputVector", &walk);
-        const Quat head = room_from_headset(headset(), tracking()).rotation;
-        Rotator control = body_.follow(property<Rotator>(controller, L"ControlRotation"), head, stick, length(walk) > 0, seconds);
-        controller->call_function(L"SetControlRotation", &control);
+    if (body_.started()) {
+        if (!settled_) settle(false);
+        // Taken somewhere else, it may have to look somewhere else.
+        const Vec3 place = location_of(pawn);
+        if (length(place - place_) > kLost) body_.rest();
+        place_ = place;
     }
-    step_under_head(pawn);
+    if (play_ == Play::free) return walk_and_turn(pawn, controller, seconds);
+    body_.rest();
+    return false;
 }
 
 void Player::move_camera(Vec3& position, Rotator& rotation, float units_per_meter) {
@@ -250,13 +269,15 @@ void Player::move_camera(Vec3& position, Rotator& rotation, float units_per_mete
 }
 
 void Player::read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_STATE& state) {
-    if (result != ERROR_SUCCESS || index != VR::get_lowest_xinput_index()) return;
-    stick_ = static_cast<float>(state.Gamepad.sThumbRX) / 32768;
-    // The menu of UEVR keeps the buttons for itself.
-    if (API::get()->param()->functions->is_drawing_ui()) {
+    if (index != VR::get_lowest_xinput_index()) return;
+    // The menu of UEVR keeps the controllers for itself.
+    const bool ours = result == ERROR_SUCCESS && !API::get()->param()->functions->is_drawing_ui();
+    stick_ = ours ? static_cast<float>(state.Gamepad.sThumbRX) / 32767 : 0.0f;
+    if (!ours) {
         menu_ = {};
         return;
     }
+    if (turns_) state.Gamepad.sThumbRX = 0;
     static const auto touch_button = VR::get_action_handle("/actions/default/in/SystemButton");
     const bool touch = VR::is_action_active_any_joystick(touch_button);
     WORD& buttons = state.Gamepad.wButtons;

@@ -15,6 +15,7 @@ Em `profile\config.txt`. O teste troca só estas linhas no `config.txt` do jogad
 | `VR_WorldScale` | `1.000000` | 100 unidades do jogo são 1 m. Ver "Escala" |
 | `VR_AimMethod`, `VR_MovementOrientation` | `0` | O plugin cuida da direção. Ver [`corpo.md`](corpo.md) |
 | `VR_RoomscaleMovement`, `VR_DecoupledPitch` | `false` | O mesmo, para os passos e o horizonte |
+| `VR_SnapTurn` | `false` | O giro em passos é o do plugin, em torno da cabeça. Ver [`corpo.md`](corpo.md) |
 
 ## Escala
 
@@ -65,6 +66,17 @@ O plugin prende a câmera ao personagem e só a move quando ela se afasta mais d
 
 `Bp_CamShake_Nervous_C`, disparado pela ferramenta de exploração, balança a câmera em cerca de ±0,4°. Com o plugin, 0,0° [obs]. Tremores gravados dentro da animação de uma cena não passam por ali e continuam [hip].
 
+## Vinheta
+
+`vignette = on` escurece as bordas enquanto o jogador anda ou gira **com o analógico**. Passos no quarto e virar a cabeça não a mostram. Vem desligada.
+
+- Dentro de `vignette_angle` (60° de lado a lado) nada muda. Dali, vai a preto em 15° para cada lado. Conta a partir de onde o olho aponta em frente, então a borda fica na mesma direção nos dois olhos.
+- Aparece em 0,12 s, espera 0,2 s depois do movimento e some em 0,4 s. Por isso um passo do giro também a mostra.
+- Em menus, diálogos e cenas não aparece.
+- Medido na caverna, nos dois olhos [obs]: girando, andando e em um passo do giro, tudo a mais de 47° do centro ficou preto (0,00 de 255). Parado, depois de um passo de 30 cm no quarto e com a opção desligada, a luz ali foi de 9 a 29.
+
+**Onde é desenhada.** O UEVR envia a imagem ao headset antes de avisar os plugins do `on_present`, então ali é tarde [obs, no código público do UEVR 1.05]. O plugin desenha antes, em `on_pre_slate_draw_window`, sobre a textura dos dois olhos, e devolve o estado do D3D11 com `SwapDeviceContextState`. A interface fica por cima, em sua própria camada. Só foi feito para o Native Stereo: no Synchronized Sequential, que desenha um olho por quadro, não foi testado.
+
 ## Comparação dos dois olhos
 
 Como: capturas dos dois olhos do mesmo quadro, olhadas lado a lado e com brilho aumentado, e um script que procura cada bloco de um olho no outro. O que sobra sem par deve ser só o que um objeto próximo esconde de um dos olhos.
@@ -112,3 +124,4 @@ O roteiro `scenes.txt`, em [`testes-no-jogo.md`](testes-no-jogo.md), refaz a cav
 - Se a escala parece certa: altura das portas e do próprio corpo.
 - Se andar está confortável e se a parada da câmera não incomoda.
 - Se a coluna na emenda aparece.
+- Se a vinheta ajuda, e se 60° é um bom tamanho para o que fica limpo.

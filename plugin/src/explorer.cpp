@@ -1,5 +1,7 @@
 #include "explorer.hpp"
 
+#include "config.hpp"
+
 #include <uevr/API.hpp>
 
 #include <windows.h>
@@ -442,6 +444,12 @@ void answer(const Request& request, Lines& out) {
         API::get()->execute_command(widen(request.subject));
         out.push_back("done");
         break;
+    case Verb::config: { // the last line wins, and the plugin rereads the file by itself
+        std::ofstream file(API::get()->get_persistent_dir(kSettingsFile), std::ios::app);
+        file << "\n" << request.subject << "\n";
+        out.push_back(file.flush() ? "done" : "ERROR not written");
+        break;
+    }
     }
 }
 
@@ -467,6 +475,7 @@ const char* verb_name(Verb verb) {
     case Verb::view: return "view";
     case Verb::call: return "call";
     case Verb::run: return "run";
+    case Verb::config: return "config";
     }
     return "";
 }

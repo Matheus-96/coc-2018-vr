@@ -15,10 +15,11 @@ void reads_requests() {
                                        "14 run open Some_Map?a=1 b\n"
                                        "15 call pawn  AddItem ItemSheet_Lamp_C 1 true\n"
                                        "16 cvars r.*Blur*\n"
-                                       "17 view\n");
+                                       "17 view\n"
+                                       "18 config turn = snap\n");
     CHECK(parsed.errors.empty());
-    CHECK(parsed.requests.size() == 7);
-    if (parsed.requests.size() != 7) return;
+    CHECK(parsed.requests.size() == 8);
+    if (parsed.requests.size() != 8) return;
     CHECK(parsed.requests[0].verb == Verb::classes && parsed.requests[0].subject == "*Player*" && parsed.requests[0].line == 3);
     const Request& values = parsed.requests[1];
     CHECK(values.time == 12.5 && values.verb == Verb::values && values.subject == "pawn.Mesh" && values.filter == "*Light*");
@@ -29,10 +30,11 @@ void reads_requests() {
     CHECK((call.arguments == std::vector<std::string>{"ItemSheet_Lamp_C", "1", "true"}));
     CHECK(parsed.requests[5].verb == Verb::cvars && parsed.requests[5].subject == "r.*Blur*");
     CHECK(parsed.requests[6].verb == Verb::view && parsed.requests[6].subject.empty());
+    CHECK(parsed.requests[7].verb == Verb::config && parsed.requests[7].subject == "turn = snap");
 }
 
 void tells_what_is_wrong() {
-    for (const char* line : {"classes *", "-1 classes *", "nan classes *", "1 list *", "1 values", "1 run", "1 class A b c", "1 call pawn", "1 view a", "1"}) {
+    for (const char* line : {"classes *", "-1 classes *", "nan classes *", "1 list *", "1 values", "1 run", "1 config", "1 class A b c", "1 call pawn", "1 view a", "1"}) {
         const auto parsed = parse_requests(std::string("\n") + line);
         CHECK(parsed.requests.empty());
         CHECK(parsed.errors.size() == 1 && parsed.errors[0].starts_with("line 2: "));
