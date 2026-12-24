@@ -6,7 +6,7 @@ Mod de realidade virtual para **Call of Cthulhu** (Cyanide Studio, 2018).
 
 Objetivo: jogar a campanha inteira em VR no PC, do menu aos créditos.
 
-O jogo alvo é o de 2018 (Steam appid `399810`). Não confundir com *Dark Corners of the Earth* (2005, appid `22340`), que ocupa a pasta `steamapps/common/Call of Cthulhu` nesta máquina. Confira o appid antes de analisar qualquer binário.
+O jogo alvo é o de 2018, versão GOG, em `C:\GOG Games\Call of Cthulhu` (executável `Cya\Binaries\Win64\CallOfCthulhu.exe`). Não confundir com *Dark Corners of the Earth* (2005), que nesta máquina ocupa `steamapps/common/Call of Cthulhu` e as pastas `C:\GOG Games\Call of Cthulhu - DCotE*`. Confira o executável antes de analisar qualquer binário.
 
 Áreas do mod:
 
@@ -24,30 +24,36 @@ Fora do escopo: consoles, multiplayer, burlar DRM ou ativação, e redistribuir 
 
 | Item | Valor | Origem |
 | --- | --- | --- |
-| Plataforma | Windows 64-bit | Página da Steam |
-| Engine | Unreal Engine 4, provavelmente 4.15 | Tabela do UE Viewer (gildor.org); confirmar no executável |
+| Plataforma | Windows 64-bit | Executável |
+| Engine | Unreal Engine 4.15 | Texto de versão no executável |
+| API gráfica | Importa D3D11; confirmar a que roda | Executável |
+| Entrada | XInput 1.3 | Executável |
+| Nome interno do projeto | `Cya` | Executável e pastas |
 | Configuração | `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config\WindowsNoEditor\` | PCGamingWiki; confirmar no disco |
 | UEVR | Suporta UE 4.8 a 5.4 e tem sistema de plugins C++ | README de praydog/UEVR |
 | UEVR neste jogo | Um relato de injeção e jogo com UEVR 1.05 e OpenXR, em Linux/Proton | Respuit/VRDB, issue 379 |
 
-## Decisões em aberto
+## Decisões
 
-Não trate estes pontos como resolvidos. Registre a decisão aqui quando ela for tomada.
+`docs/decisoes.md` registra o que foi acordado com o usuário: produto, telas, mãos, objetos e processo. Leia antes de implementar ou mudar um comportamento. Não reabra o que está lá sem um fato novo.
 
-- **Base técnica**: a hipótese inicial é usar o UEVR (perfil e plugin próprio) em vez de escrever um injetor do zero. Falta testar no Windows.
-- **Linguagem e build do plugin**: dependem da decisão acima.
-- **Versão exata da engine e API gráfica**: verificar no jogo instalado.
-- **Headset e runtime de referência** (SteamVR ou outro OpenXR).
-- **Licença do projeto**.
+Ainda em aberto:
 
-## Ordem de trabalho
+- **O UEVR serve neste jogo?** Falta a primeira sessão no headset, sem modificações. Todo o trabalho do mod espera por ela.
+- **API gráfica em uso**: verificar com o jogo aberto.
 
-1. Instalar o jogo de 2018 e registrar versão, executável, engine e API gráfica.
-2. Testar o UEVR sem modificações e anotar o que funciona e o que quebra.
-3. Fechar a base técnica e montar o build.
-4. Fazer uma fatia mínima: primeiro capítulo jogável, com gamepad e interface legível.
-5. Cobrir o restante das áreas do escopo.
-6. Jogar a campanha completa em VR e empacotar.
+## Lotes de trabalho
+
+Cada lote é um milestone no GitHub, uma branch e um pull request. No fim, o usuário faz o QA no headset.
+
+1. **Imagem e conforto** (`lote-1`): build, headset simulado, estéreo, câmera, giro e desempenho.
+2. **Menus e legendas** (`lote-2`): painel curvo, diálogos, cenas, legendas e documentos.
+3. **Mãos e interação** (`lote-3`): mãos visíveis, proximidade com o grip, canhoto, agachar e inspeção.
+4. **Braços e objetos físicos** (`lote-4`): cotovelo calculado, objetos de segurar, coldres, chaves, sequências especiais e pacote.
+
+## Aprendizados dos mods anteriores
+
+`docs/aprendizados/` compila o que os mods de Dark Corners of the Earth, Sherlock Holmes e Land of the Dead ensinaram. Leia o `README.md` de lá antes de planejar uma fase ou decidir como um recurso deve se comportar, e abra só o arquivo do assunto.
 
 ## Repositório e contas
 
@@ -63,15 +69,18 @@ Não trate estes pontos como resolvidos. Registre a decisão aqui quando ela for
 
 ## Sandcastle
 
-O Sandcastle executa as atividades em sequência: implementa uma issue, revisa, junta à branch atual e passa para a próxima.
+Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os agentes usam o login do `claude` instalado, em modo de permissão `auto`, e alcançam tudo que o usuário alcança.
 
-- Entram na fila as issues abertas com a label `Sandcastle`, da menor para a maior numeração. Só aplique a label depois de ler a issue: o texto dela vira instrução para o agente.
-- Rodar: `npm run sandcastle`, com o Docker Desktop aberto e `.sandcastle/.env` preenchido.
-- Refazer a imagem depois de mudar o Dockerfile: `npx sandcastle docker build-image --image-name sandcastle:coc-2018-vr`.
-- O merge é local e só por fast-forward. O Sandcastle não faz push.
-- Os agentes rodam em um container Linux, sem o jogo, sem headset e sem MSVC.
+- Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`. O PC fica reservado enquanto isso.
+- Entram na fila as issues com a label `Sandcastle` no milestone do lote atual, da menor para a maior numeração. Issues com `correcao` passam na frente. `Depende de: #n` no texto segura a issue até a outra fechar.
+- Só aplique a label depois de ler a issue: o texto dela vira instrução para um agente com acesso a este PC. Issues e comentários de quem não tem acesso de escrita são ignorados.
+- Para cada issue: um agente implementa, outro revisa, e o script roda `scripts/verify.ps1`, junta à branch do lote por fast-forward, faz push e fecha a issue.
+- Após três tentativas sem sucesso, a issue recebe `bloqueada` e a fila segue. Três seguidas param a execução. O limite é de 30 tarefas por execução.
+- Fim do lote: o script abre o PR para a `master` e marca a issue de QA com `pronta-para-testar`. O merge é do usuário, com **merge commit**.
+- As regras da fila estão em `.sandcastle/queue.ts`, com testes em `npm test`.
 
 ## Validação
 
-- Nunca diga que algo funciona no jogo sem que uma pessoa tenha testado no Windows.
-- Se a issue depende de teste no jogo, comente nela os passos exatos e o resultado esperado, e deixe-a aberta.
+- Relate só o que foi executado e observado, dizendo como: teste automático, jogo com headset simulado ou pessoa no headset.
+- O headset simulado não prova conforto, escala nem nitidez. Isso fica para o QA do usuário.
+- Se a tarefa pede uma conferência no headset, descreva os passos e o resultado esperado no relatório dela. Isso não impede fechar a tarefa.

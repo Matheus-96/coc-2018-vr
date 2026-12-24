@@ -1,119 +1,329 @@
-// Sequential Reviewer — implement-then-review loop
+// Runs the issue queue without a person present.
 //
-// This template drives a two-phase workflow per issue:
-//   Phase 1 (Implement): A sonnet agent picks an open issue, works on it
-//                        on a dedicated branch, commits the changes, and signals
-//                        completion.
-//   Phase 2 (Review):    A second sonnet agent reviews the branch diff and either
-//                        approves it or makes corrections directly on the branch.
+// For each issue: implement, review, verify, merge into the batch branch, push
+// and close. When a batch has nothing left to do, it opens the pull request,
+// marks the batch's QA issue as ready, and goes on to the next batch.
 //
-// Both phases share a single sandbox created via createSandbox(), so the
-// implementer and reviewer work on the same explicit branch.
+// The agents run directly on Windows, with no container, because the game and
+// the Visual Studio tools are here.
 //
-// The outer loop repeats up to MAX_ITERATIONS times, processing one issue per
-// iteration and stopping early once the backlog is exhausted (an implement
-// phase that produces no commits). This is a middle-complexity option between
-// the simple-loop (no review gate) and the parallel-planner (concurrent
-// execution with a planning phase).
-//
-// Usage:
-//   npx tsx .sandcastle/main.ts
-// Or add to package.json:
-//   "scripts": { "sandcastle": "npx tsx .sandcastle/main.ts" }
+//   npm run sandcastle              run the queue
+//   npm run sandcastle -- --plan    show the next step and change nothing
 
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import * as sandcastle from "@ai-hero/sandcastle";
-import { docker } from "@ai-hero/sandcastle/sandboxes/docker";
+import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
+import * as github from "./github.ts";
+import { publicProblem } from "./guard.ts";
+import { LABEL, next, type Issue } from "./queue.ts";
+
+const MAX_TASKS = 30;
+const MAX_BLOCKED_IN_A_ROW = 3;
+const IDLE_TIMEOUT_SECONDS = 30 * 60; // A game test can stay silent for a while.
+const VERIFY_TIMEOUT_MS = 45 * 60 * 1000;
+
+const DONE = "<promise>COMPLETE</promise>";
+const BLOCKED = "<promise>BLOCKED</promise>";
+
+const BATCHES = [
+  { branch: "lote-1", milestone: "Lote 1: imagem e conforto" },
+  { branch: "lote-2", milestone: "Lote 2: menus e legendas" },
+  { branch: "lote-3", milestone: "Lote 3: mãos e interação" },
+  { branch: "lote-4", milestone: "Lote 4: braços e objetos físicos" },
+];
+type Batch = (typeof BATCHES)[number];
 
 // ---------------------------------------------------------------------------
-// Configuration
+// Git
 // ---------------------------------------------------------------------------
 
-// Maximum number of implement→review cycles to run before stopping.
-// Each cycle works on one issue. Raise this to process more issues per run.
-const MAX_ITERATIONS = 10;
+const git = (args: string[], cwd = process.cwd()) =>
+  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trim();
 
-// No install hook and no copied node_modules: the npm packages in this repo only
-// run Sandcastle on the Windows host. The mod itself does not use them.
+function gitOk(args: string[]): boolean {
+  try {
+    execFileSync("git", args, { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const branchExists = (branch: string) => gitOk(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+const contains = (branch: string, ref: string) => gitOk(["merge-base", "--is-ancestor", ref, branch]);
+
+/** Creates the batch branch from the previous batch, or updates it from GitHub. */
+function prepareBatch(batch: Batch) {
+  const remote = `refs/remotes/origin/${batch.branch}`;
+  const onRemote = gitOk(["rev-parse", "--verify", "--quiet", remote]);
+
+  if (!branchExists(batch.branch)) {
+    const previous = BATCHES[BATCHES.indexOf(batch) - 1];
+    const stacked = previous && branchExists(previous.branch) && !contains("origin/master", previous.branch);
+    git(["branch", "--no-track", batch.branch, onRemote ? remote : stacked ? previous.branch : "origin/master"]);
+  } else if (onRemote && !contains(batch.branch, remote)) {
+    git(["fetch", ".", `${remote}:${batch.branch}`]); // Fast-forward only.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Checks before anything reaches the public repository
+// ---------------------------------------------------------------------------
+
+/** Returns why the finished work cannot be merged, or null when it can. */
+function problemWith(worktree: string, base: string): string | null {
+  const dirty = git(["status", "--porcelain"], worktree);
+  if (dirty) return `Sobraram arquivos fora do commit:\n\n\`\`\`\n${dirty}\n\`\`\``;
+
+  const range = `${base}..HEAD`;
+  const files = git(["-c", "core.quotepath=off", "log", "--name-only", "--format=", range], worktree).split("\n");
+  const problem = publicProblem(files, git(["log", "-p", "--format=%an%n%ae%n%B", range], worktree), homedir());
+  if (problem) return problem;
+
+  const verify = join(worktree, "scripts", "verify.ps1");
+  if (existsSync(verify)) {
+    try {
+      execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", verify], {
+        cwd: worktree,
+        encoding: "utf8",
+        timeout: VERIFY_TIMEOUT_MS,
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch (error: any) {
+      const output = `${error.stdout ?? ""}\n${error.stderr ?? ""}`.trim().slice(-3000);
+      return `\`scripts/verify.ps1\` falhou:\n\n\`\`\`\n${output || error.message}\n\`\`\``;
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// One issue
+// ---------------------------------------------------------------------------
+
+type Outcome = { kind: "done"; report: string } | { kind: "blocked"; report: string };
+
+class StopRun extends Error {}
+
+const agent = () => sandcastle.claudeCode("opus", { permissionMode: "auto" });
+
+const lastBlock = (text: string, tag: string) =>
+  [...text.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].at(-1)?.[1]?.trim() ?? "";
+
+async function work(issue: Issue, batch: Batch): Promise<Outcome> {
+  const branch = `tarefa/${issue.number}`;
+
+  // Continue an interrupted run. If the batch moved on since, start again.
+  if (branchExists(branch) && !contains(branch, batch.branch)) {
+    git(["branch", "-m", branch, `antiga/${issue.number}-${Date.now()}`]);
+  }
+
+  const sandbox = await sandcastle.createSandbox({ branch, baseBranch: batch.branch, sandbox: noSandbox() });
+  const promptArgs = {
+    NUMBER: String(issue.number),
+    TITLE: issue.title,
+    BODY: issue.body,
+    COMMENTS: github.comments(issue.number).join("\n\n---\n\n") || "(nenhum)",
+    BASE: batch.branch,
+  };
+
+  try {
+    // One iteration normally finishes the issue. The others continue the work
+    // if a session ends without saying whether it is done or blocked.
+    const implement = await sandbox.run({
+      name: `implementar-${issue.number}`,
+      agent: agent(),
+      maxIterations: 3,
+      completionSignal: [DONE, BLOCKED],
+      idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
+      promptFile: "./.sandcastle/implement-prompt.md",
+      promptArgs,
+    });
+    const report = lastBlock(implement.stdout, "resultado");
+    if (implement.completionSignal !== DONE) {
+      return { kind: "blocked", report: report || "O agente terminou sem concluir e sem explicar o motivo." };
+    }
+
+    const review = await sandbox.run({
+      name: `revisar-${issue.number}`,
+      agent: agent(),
+      completionSignal: [DONE, BLOCKED],
+      idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
+      promptFile: "./.sandcastle/review-prompt.md",
+      promptArgs: { ...promptArgs, REPORT: report || "(sem relatório)" },
+    });
+    const reviewed = lastBlock(review.stdout, "resultado");
+    if (review.completionSignal !== DONE) {
+      return { kind: "blocked", report: `${report}\n\n**Revisão:** ${reviewed || "terminou sem aprovar."}` };
+    }
+
+    const problem = problemWith(sandbox.worktreePath, batch.branch);
+    if (problem) return { kind: "blocked", report: `${report}\n\n**Verificação final:** ${problem}` };
+
+    return { kind: "done", report: reviewed || report };
+  } catch (error: any) {
+    // Usage limits and logins affect every issue, so they stop the run instead
+    // of marking this one as blocked.
+    const message = String(error?.message ?? error);
+    if (/limit|log ?in|auth|credit|billing|overloaded|\b(401|403|429|529)\b/i.test(message)) throw new StopRun(message);
+    return { kind: "blocked", report: `A execução falhou: ${message.slice(0, 2000)}` };
+  } finally {
+    // Keep unfinished work in a commit, so the worktree can be removed.
+    if (git(["status", "--porcelain"], sandbox.worktreePath)) {
+      git(["add", "-A"], sandbox.worktreePath);
+      git(["commit", "-m", `WIP: unfinished work on #${issue.number}`], sandbox.worktreePath);
+    }
+    await sandbox.close();
+  }
+}
+
+/** Merges a finished issue into the batch, publishes the batch and closes the issue. */
+function deliver(issue: Issue, batch: Batch, report: string) {
+  const branch = `tarefa/${issue.number}`;
+  const changed = git(["rev-parse", branch]) !== git(["rev-parse", batch.branch]);
+  if (changed) {
+    git(["fetch", ".", `${branch}:${batch.branch}`]); // Fast-forward only.
+    git(["push", "origin", batch.branch]);
+  }
+  git(["branch", "-D", branch]);
+  github.comment(issue.number, `${report || "Concluída."}\n\nEntregue na branch \`${batch.branch}\`.`);
+  github.close(issue.number);
+}
+
+function block(issue: Issue, report: string) {
+  const branch = `tarefa/${issue.number}`;
+  const kept = `bloqueada/${issue.number}-${Date.now()}`;
+  if (branchExists(branch)) git(["branch", "-m", branch, kept]);
+  github.comment(
+    issue.number,
+    `**Bloqueada.**\n\n${report}\n\nO trabalho parcial está neste PC, na branch \`${kept}\`. ` +
+      `Para tentar de novo, responda aqui e retire a label \`${LABEL.blocked}\`.`,
+  );
+  github.addLabel(issue.number, LABEL.blocked);
+}
+
+// ---------------------------------------------------------------------------
+// End of a batch
+// ---------------------------------------------------------------------------
+
+const bullets = (issues: Issue[]) => issues.map((i) => `- #${i.number} ${i.title}`).join("\n") || "- nenhuma";
+
+function finish(batch: Batch, blocked: Issue[], qa: Issue) {
+  const done = github
+    .issues("closed")
+    .filter((i) => i.milestone === batch.milestone && i.labels.includes(LABEL.queue))
+    .sort((a, b) => a.number - b.number);
+
+  if (contains("origin/master", batch.branch)) {
+    throw new StopRun(`O lote "${batch.milestone}" terminou sem nenhum commit. Veja as issues bloqueadas.`);
+  }
+
+  const url = github.pullRequest(
+    batch.branch,
+    batch.milestone,
+    `## Feito\n${bullets(done)}\n\n## Bloqueado\n${bullets(blocked)}\n\n` +
+      `## Antes do merge\nFaça o QA da issue #${qa.number}. Use **merge commit**, não squash: ` +
+      `o lote seguinte parte desta branch.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)`,
+  );
+
+  const checks = done
+    .map((i) => {
+      const steps = github.comments(i.number).join("\n").split(/^### Testar no headset\s*$/m).at(1);
+      const text = steps?.split(/^(?:### |Entregue na branch )/m)[0]?.trim();
+      return text && `#### #${i.number} ${i.title}\n${text}`;
+    })
+    .filter(Boolean)
+    .join("\n\n");
+
+  github.comment(
+    qa.number,
+    `**Pronto para testar:** ${url}\n\nBranch \`${batch.branch}\`.\n\n` +
+      `### O que cada tarefa pede para conferir\n${checks || "Siga o roteiro desta issue."}\n\n` +
+      `### Ficou bloqueado\n${bullets(blocked)}`,
+  );
+  github.addLabel(qa.number, LABEL.ready);
+  console.log(`\nLote pronto para QA: ${url}`);
+}
 
 // ---------------------------------------------------------------------------
 // Main loop
 // ---------------------------------------------------------------------------
 
-for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
-  console.log(`\n=== Iteration ${iteration}/${MAX_ITERATIONS} ===\n`);
+const planOnly = process.argv.includes("--plan");
+let blockedInARow = 0;
+let tasks = 0;
 
-  // Generate a unique branch name for this iteration.
-  let approved = false;
-  const branch = `sandcastle/sequential-reviewer/${Date.now()}`;
+while (tasks < MAX_TASKS) {
+  const open = github.issues("open");
+  const qaOf = (batch: Batch) => open.find((i) => i.labels.includes(LABEL.qa) && i.milestone === batch.milestone);
 
-  // Create a single sandbox that both the implementer and reviewer share.
-  // This gives both agents a real, named branch that persists across phases.
-  const sandbox = await sandcastle.createSandbox({
-    branch,
-    sandbox: docker({ imageName: "sandcastle:coc-2018-vr" }),
+  // A batch is current until its QA issue is marked as ready or closed.
+  const current = BATCHES.find((batch) => {
+    const qa = qaOf(batch);
+    return qa && !qa.labels.includes(LABEL.ready);
   });
+  const batch = current ?? BATCHES.at(-1)!; // Late fixes go to the last batch.
+  const step = next(open, current?.milestone ?? null);
 
-  try {
-    // -----------------------------------------------------------------------
-    // Phase 1: Implement
-    //
-    // A sonnet agent picks the next open issue, writes the
-    // implementation (using RGR: Red → Green → Repeat → Refactor), and
-    // commits the result.
-    //
-    // The agent signals completion via <promise>COMPLETE</promise> when done.
-    // -----------------------------------------------------------------------
-    // One iteration so each outer pass implements a single issue on its own
-    // branch, then hands it to the reviewer. A higher value lets the agent
-    // drain the whole backlog onto this one branch in a single pass, which
-    // defeats the per-issue review.
-    const implement = await sandbox.run({
-      name: "implementer",
-      maxIterations: 1,
-      agent: sandcastle.claudeCode("opus"),
-      promptFile: "./.sandcastle/implement-prompt.md",
-    });
-
-    if (implement.commits.length === 0) {
-      // No commits means the backlog is empty or every remaining issue is
-      // blocked — there is nothing left to implement or review, so stop.
-      console.log("Implementation agent made no commits. Stopping.");
-      break;
-    }
-
-    console.log(`\nImplementation complete on branch: ${branch}`);
-    console.log(`Commits: ${implement.commits.length}`);
-
-    // -----------------------------------------------------------------------
-    // Phase 2: Review
-    //
-    // A second sonnet agent reviews the diff of the branch produced by
-    // Phase 1. It uses the {{BRANCH}} prompt argument to inspect the right
-    // branch, and either approves or makes corrections directly on the branch.
-    // -----------------------------------------------------------------------
-    await sandbox.run({
-      name: "reviewer",
-      maxIterations: 1,
-      agent: sandcastle.claudeCode("opus"),
-      promptFile: "./.sandcastle/review-prompt.md",
-      promptArgs: {
-        BRANCH: branch,
-      },
-    });
-
-    console.log("\nReview complete.");
-    approved = true;
-  } finally {
-    await sandbox.close();
+  if (step.kind === "wait") {
+    console.log(`\nNada a fazer agora em "${batch.milestone}".`);
+    console.log(`Tarefas esperando: ${step.issues.map((i) => `#${i.number}`).join(", ")}`);
+    console.log(`Falta fechar: ${step.on.map((n) => `#${n}`).join(", ")}`);
+    break;
+  }
+  if (planOnly) {
+    console.log(
+      step.kind === "task"
+        ? `Próxima: #${step.issue.number} ${step.issue.title} (${batch.branch})`
+        : current
+          ? `Próximo passo: fechar "${batch.milestone}" e abrir o PR.`
+          : "Todos os lotes terminaram e não há correções na fila.",
+    );
+    break;
+  }
+  if (step.kind === "finish" && !current) {
+    console.log("\nTodos os lotes terminaram e não há correções na fila.");
+    break;
   }
 
-  // Bring the finished issue into the checked-out branch, so the next issue
-  // builds on it. Fast-forward only: if the branch moved or local edits are in
-  // the way, git refuses, this throws, and the work stays on its own branch.
-  if (approved) {
-    execFileSync("git", ["merge", "--ff-only", branch], { stdio: "inherit" });
+  git(["fetch", "origin"]);
+  prepareBatch(batch);
+
+  try {
+    if (step.kind === "finish") {
+      finish(batch, step.blocked, qaOf(batch)!);
+      continue;
+    }
+
+    tasks++;
+    console.log(`\n=== ${tasks}/${MAX_TASKS}: #${step.issue.number} ${step.issue.title} ===\n`);
+    const outcome = await work(step.issue, batch);
+
+    if (outcome.kind === "done") {
+      deliver(step.issue, batch, outcome.report);
+      // A fix after the last batch needs its pull request to exist again.
+      if (!current && !contains("origin/master", batch.branch)) {
+        github.pullRequest(batch.branch, `${batch.milestone} (correções)`, "Correções do QA.");
+      }
+      blockedInARow = 0;
+      console.log(`Concluída: #${step.issue.number}`);
+    } else {
+      block(step.issue, outcome.report);
+      console.log(`Bloqueada: #${step.issue.number}`);
+      if (++blockedInARow === MAX_BLOCKED_IN_A_ROW) {
+        console.log(`\n${MAX_BLOCKED_IN_A_ROW} tarefas bloqueadas seguidas. Parando.`);
+        break;
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof StopRun)) throw error;
+    console.log(`\nParando: ${error.message}\nO trabalho em andamento continua na próxima execução.`);
+    process.exitCode = 1;
+    break;
   }
 }
 
-console.log("\nAll done.");
+console.log("\nFim da execução.");

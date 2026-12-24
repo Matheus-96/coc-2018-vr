@@ -1,55 +1,49 @@
-# TASK
+# Task
 
-Review the code changes on branch `{{BRANCH}}` and improve code clarity, consistency, and maintainability while preserving exact functionality.
+You are an autonomous reviewer. Nobody is watching, so do not ask questions. Review the work done for this issue, fix what is wrong, and decide whether it can be merged.
 
-# CONTEXT
+**#{{NUMBER}}: {{TITLE}}**
 
-## Branch diff
+{{BODY}}
 
-!`git diff {{TARGET_BRANCH}}...{{BRANCH}}`
+## Comments on the issue
 
-## Commits on this branch
+{{COMMENTS}}
 
-!`git log {{TARGET_BRANCH}}..{{BRANCH}} --oneline`
+## Report from the implementer
 
-# REVIEW PROCESS
+{{REPORT}}
 
-1. **Understand the change**: Read the diff and commits above to understand the intent.
+# Review
 
-2. **Analyze for improvements**: Look for opportunities to:
-   - Reduce unnecessary complexity and nesting
-   - Eliminate redundant code and abstractions
-   - Improve readability through clear variable and function names
-   - Consolidate related logic
-   - Remove unnecessary comments that describe obvious code
-   - Avoid nested ternary operators - prefer switch statements or if/else chains
-   - Choose clarity over brevity - explicit code is often better than overly compact code
+Read the change with `git log -p {{BASE}}..HEAD`, and `AGENTS.md`, `docs/decisoes.md` and `.sandcastle/CODING_STANDARDS.md`. Then check, in this order:
 
-3. **Check correctness**:
-   - Does the implementation match the intent? Are edge cases handled?
-   - Are new/changed behaviours covered by tests?
-   - Are there unsafe casts, `any` types, or unchecked assumptions?
-   - Does the change introduce injection vulnerabilities, credential leaks, or other security issues?
+1. **Criteria**: is each acceptance criterion met, with evidence? Repeat the check that proves it, in the game with the simulated headset when the change affects the game. Do not rely on the report.
+2. **Bugs**: wrong behaviour, crashes, leaks, work done every frame that should not be, state left behind when a menu or a scene opens.
+3. **Decisions**: does it respect `docs/decisoes.md`, including left-handed support and a switch for anything that lowers quality?
+4. **Public repository**: no game files, decompiled code, captures, tokens, personal data or paths with the user's name, in any commit.
+5. **Simplicity**: remove what the issue does not need. Do not rewrite code only for taste.
 
-4. **Maintain balance**: Avoid over-simplification that could:
-   - Reduce code clarity or maintainability
-   - Create overly clever solutions that are hard to understand
-   - Combine too many concerns into single functions or components
-   - Remove helpful abstractions that improve code organization
-   - Make the code harder to debug or extend
+Fix the problems you find and commit them. Then run `scripts/verify.ps1` if it exists. Everything must be committed at the end.
 
-5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/CODING_STANDARDS.md
+# Limits
 
-6. **Preserve functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
+- Change files only in this worktree. Outside it you may write only what the mod needs to run: the game folder, the game's folder in `%LOCALAPPDATA%`, and the game's UEVR profile folder in `%APPDATA%\UnrealVRMod`. Never delete a save or a game file.
+- Stop only processes that you started, by their process id. Never leave the game running.
+- Do not use the user's mouse or keyboard, do not use `gh`, do not push, do not switch branches and do not edit `.sandcastle/`.
 
-# EXECUTION
+# Report
 
-If you find improvements to make:
+Finish with the final version of the implementer's report, in Portuguese, corrected with what you saw and changed. It is posted on the issue, which is public.
 
-1. Make the changes directly on this branch
-2. Run tests and type checking to ensure nothing is broken
-3. Commit describing the refinements
+<resultado>
+What was done, how it was checked and the result, and decisions worth knowing.
 
-If the code is already clean and well-structured, do nothing.
+### Testar no headset
+Short steps for the user, with the expected result. Leave the section out if there is nothing to see.
+</resultado>
 
-Once complete, output <promise>COMPLETE</promise>.
+Then output exactly one signal on its own line:
+
+- `<promise>COMPLETE</promise>` if the work can be merged.
+- `<promise>BLOCKED</promise>` if a criterion is not met and you could not fix it. Say which one in the report.
