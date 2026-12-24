@@ -1,0 +1,82 @@
+# Runs a script of the simulated headset in the real game, with UEVR and the
+# plugin, on a hidden desktop and without sound. See docs/testes-no-jogo.md.
+param(
+    [Parameter(Mandatory, ParameterSetName = 'Run')][string]$Script,
+    # Undoes what a test that did not end left behind, and nothing else.
+    [Parameter(Mandatory, ParameterSetName = 'Restore')][switch]$Restore,
+    [string]$Game = 'C:\GOG Games\Call of Cthulhu\Cya\Binaries\Win64\CallOfCthulhu.exe',
+    [string]$Uevr = (Join-Path $env:USERPROFILE 'Tools\UEVR-1.05\app'),
+    [string]$Out,
+    # Seconds between the window of the game and UEVR.
+    [int]$Settle = 15
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot
+$build = Join-Path $root 'build'
+$task = 'coc2018vr-game'
+
+function Resolve-FullPath([string]$path) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path) }
+
+function Get-SystemRuntime {
+    foreach ($key in 'HKLM:\SOFTWARE\Khronos\OpenXR\1', 'HKCU:\SOFTWARE\Khronos\OpenXR\1') {
+        (Get-ItemProperty $key -ErrorAction SilentlyContinue).ActiveRuntime
+    }
+}
+
+$name = 'restore'
+if (-not $Restore) {
+    $Script = Resolve-FullPath $Script
+    foreach ($path in $Script, $Game, $Uevr) { if (-not (Test-Path -LiteralPath $path)) { throw "Not found: $path" } }
+    $name = [IO.Path]::GetFileNameWithoutExtension($Script)
+}
+# So that no test runs with an old plugin.
+& (Join-Path $PSScriptRoot 'build.ps1') | Out-Null
+
+if (-not $Out) { $Out = Join-Path $root "out\game\$(Get-Date -Format 'yyyyMMdd-HHmmss')-$name" }
+$Out = Resolve-FullPath $Out
+$log = Join-Path $Out 'runner.log'
+if (Test-Path -LiteralPath $log) { throw "$Out already has the result of a test." }
+
+$local = Join-Path $env:LOCALAPPDATA 'CallOfCthulhu'
+$options = [ordered]@{
+    game = $Game; uevr = $Uevr; plugin = Join-Path $build 'coc2018vr.dll'; headset = Join-Path $build 'coc2018vr_headset.json'
+    script = $Script; out = $Out; settle = $Settle
+    saved = Join-Path $local 'Saved'; backup = Join-Path $local 'coc2018vr-backup'
+    profile = Join-Path $env:APPDATA 'UnrealVRMod\CallOfCthulhu'
+}
+if ($Restore) { $options.restore = 1 }
+$arguments = ($options.GetEnumerator() | ForEach-Object { "--$($_.Key) `"$($_.Value)`"" }) -join ' '
+
+# The game needs the session of the user, which an agent may not be in, and a
+# process that is not elevated, or OpenXR would start the runtime of the system.
+# The runner does the whole test by itself: if this script is interrupted, the
+# game still closes and the files are still put back.
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+$settings = New-ScheduledTaskSettingsSet -Priority 6 -ExecutionTimeLimit (New-TimeSpan -Hours 3) `
+    -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$runtime = Get-SystemRuntime
+Register-ScheduledTask $task -Force -Settings $settings `
+    -Action (New-ScheduledTaskAction -Execute (Join-Path $build 'coc2018vr_runner.exe') -Argument $arguments) `
+    -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited) | Out-Null
+try {
+    Start-ScheduledTask $task
+    $shown = 0
+    $result = $null
+    $silent = Get-Date
+    while (-not $result) {
+        Start-Sleep -Milliseconds 500
+        $lines = @(if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 })
+        for (; $shown -lt $lines.Count; $shown++) { Write-Output $lines[$shown] }
+        $result = $lines | Where-Object { $_ -match '^\S+ result: ' }
+        if ((Get-ScheduledTask $task).State -eq 'Running') { $silent = Get-Date }
+        elseif (-not $result -and ((Get-Date) - $silent).TotalSeconds -gt 15) {
+            throw "The runner stopped without a result, code $((Get-ScheduledTaskInfo $task).LastTaskResult). Is $user logged on?"
+        }
+    }
+} finally {
+    Unregister-ScheduledTask $task -Confirm:$false
+}
+
+Write-Output "Output: $Out"
+if ("$(Get-SystemRuntime)" -ne "$runtime") { throw 'The OpenXR runtime of the system changed during the test.' }
+if ($result -notmatch 'result: ok$') { throw "The test failed: $result" }

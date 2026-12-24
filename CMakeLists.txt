@@ -58,6 +58,18 @@ target_link_libraries(coc2018vr_headset PRIVATE headset d3d11 dxgi)
 target_link_options(coc2018vr_headset PRIVATE /INCREMENTAL:NO /PDBALTPATH:%_PDB%)
 configure_file(simulator/coc2018vr_headset.json coc2018vr_headset.json COPYONLY)
 
+# Opens the game for a test and closes it. Not part of what players install.
+# See docs/testes-no-jogo.md.
+add_library(runner STATIC
+  runner/src/audio.cpp
+  runner/src/backup.cpp
+  runner/src/game.cpp)
+target_include_directories(runner PUBLIC runner/src)
+target_link_libraries(runner PUBLIC ole32 user32)
+
+add_executable(coc2018vr_runner WIN32 runner/src/main.cpp)
+target_link_libraries(coc2018vr_runner PRIVATE runner headset shell32)
+
 enable_testing()
 
 add_executable(math_test plugin/tests/math_test.cpp)
@@ -86,3 +98,15 @@ add_executable(runtime_test simulator/tests/runtime_test.cpp)
 target_link_libraries(runtime_test PRIVATE headset d3d11)
 add_dependencies(runtime_test coc2018vr_headset)
 add_test(NAME headset_runtime COMMAND runtime_test ${CMAKE_BINARY_DIR}/coc2018vr_headset.json ${CMAKE_SOURCE_DIR}/out/headset-test)
+
+add_executable(backup_test runner/tests/backup_test.cpp)
+target_link_libraries(backup_test PRIVATE runner)
+add_test(NAME runner_backup COMMAND backup_test ${CMAKE_SOURCE_DIR}/out/backup-test)
+
+# Runs the real runner with stand-ins for the game and for UEVR.
+add_executable(fake_game WIN32 runner/tests/fake_game.cpp)
+add_library(fake_uevr SHARED runner/tests/fake_uevr.cpp)
+add_executable(runner_test runner/tests/runner_test.cpp)
+target_link_libraries(runner_test PRIVATE runner)
+add_dependencies(runner_test coc2018vr_runner fake_game fake_uevr)
+add_test(NAME runner COMMAND runner_test $<TARGET_FILE:coc2018vr_runner> $<TARGET_FILE:fake_game> $<TARGET_FILE:fake_uevr> ${CMAKE_SOURCE_DIR}/out/runner-test)

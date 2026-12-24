@@ -36,6 +36,7 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | `plugin/src/config.*` | Arquivo de configuração |
 | `plugin/tests/` | Testes. `plugin_test` carrega a DLL de verdade com um UEVR falso |
 | `simulator/` | Headset simulado, só para testes. Ver [`headset-simulado.md`](headset-simulado.md) |
+| `runner/` | Abre e fecha o jogo para os testes, e os roteiros. Ver [`testes-no-jogo.md`](testes-no-jogo.md) |
 | `simulator/third_party/openxr/` | Cabeçalhos do OpenXR 1.1.65, da Khronos, sob a licença MIT |
 | `plugin/third_party/uevr/` | Cabeçalhos do UEVR 1.05 (API de plugins 2.34.0), com a licença MIT deles |
 

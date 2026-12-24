@@ -80,4 +80,16 @@ Testado em 2026-12-23, três vezes, na área de trabalho oculta, com 1056 × 115
 - Nenhuma vibração foi pedida nos menus. O registro de vibrações só foi provado pelo teste sem o jogo.
 - Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
 
-**Ainda falta provar:** a imagem durante o jogo, fora dos menus.
+### Um jogo novo, até andar
+
+Testado em 2026-12-24 com `scripts\game.ps1`, que reúne tudo o que está acima. Uso em [`testes-no-jogo.md`](testes-no-jogo.md).
+
+- **O roteiro sai do título, começa um jogo novo em um lugar vazio, passa pelo vídeo e chega à caverna do primeiro sonho.** Lá, o analógico esquerdo andou até a escada, o direito girou a visão e mover a cabeça 0,3 m para o lado mudou o ponto de vista.
+- **A cena sai nos dois olhos, com perspectiva.** Com 1056 px por olho, o painel do menu aparece deslocado em 89 px em todos os pontos; na caverna, o deslocamento vai de 78 a 117 px, conforme o ponto da cena.
+- Com o nosso plugin instalado, o log do UEVR mostra que ele foi carregado e que `UGameEngine::Tick` foi interceptado.
+- A janela surgiu 8 a 9 s depois de abrir o jogo. O headset simulado começou 23 a 25 s depois de `UEVRBackend.dll` ser carregada.
+- Com o vídeo ou a tela de carregamento em um painel, o cenário 3D já carregado aparece em volta dele. No lote 2, isso precisa ser tratado.
+- Uma sonda na área de trabalho do usuário, a cada 0,1 s durante dois testes, não viu janela do jogo, nem foco nele, nem mudança de foco, nem o cursor preso a uma área.
+- **O Windows guarda o mudo do jogo mesmo que o processo seja morto.** Quem silencia tem de devolver o som com o jogo aberto; senão, ele abre mudo na próxima vez.
+- Fechado à força o jogo, o som ainda pôde ser devolvido depois, pela sessão de áudio que já estava em mãos.
+- Fechado à força o jogo, o `game.ps1` ou o runner, o jogo não ficou aberto, e os arquivos voltaram (no caso do runner, com `-Restore`).

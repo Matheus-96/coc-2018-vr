@@ -1,0 +1,46 @@
+# From a new game to the first scene where the player walks: the cave of the
+# first dream. Uses the last of the four save slots. See docs/testes-no-jogo.md.
+size 1056 1152
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+20       right a 1            # title
+20.3     right a 0
+24       capture menu
+25       right a 1            # New Game
+25.3     right a 0
+28       left stick 0 1       # up from the first slot goes to the last one
+28.2     left stick 0 0
+30       capture slot
+31       right a 1
+31.3     right a 0
+
+# Loading takes from 20 to 30 seconds, and then waits for a button. During the
+# video that follows, the same button does nothing.
+52       right a 1
+52.3     right a 0
+58       right a 1
+58.3     right a 0
+64       right a 1
+64.3     right a 0
+70       right a 1
+70.3     right a 0
+76       right a 1
+76.3     right a 0
+80       capture video
+
+# The video takes some 45 seconds, and the hands opening the grate some 10.
+145      capture scene
+146      head pos 0.3 1.6 0   # to the right, without the controllers
+147      capture scene-moved
+148      head pos 0 1.6 0
+149..149.2 left stick 0 1     # walks ahead
+151..151.2 left stick 0 0
+152      capture scene-walked
+153..153.2 right stick 1 0    # turns to the right
+154..154.2 right stick 0 0
+155      capture scene-turned

@@ -6,6 +6,8 @@ Ele não prova conforto, escala nem nitidez.
 
 ## Usar
 
+Para um teste no jogo, use `scripts\game.ps1`, que cuida do que está nesta seção: ver [`testes-no-jogo.md`](testes-no-jogo.md).
+
 `scripts\build.ps1` gera `build\coc2018vr_headset.dll` e `build\coc2018vr_headset.json`. Defina as variáveis só no processo que abre o jogo:
 
 | Variável | Valor |
@@ -62,6 +64,7 @@ Os arquivos são refeitos a cada processo, e as imagens que o roteiro pede são 
 | `haptics.csv` | Por vibração: momento, mão, força (0 a 1), duração em ms (`min` é a menor possível) e frequência. Força 0 e duração 0 é um pedido de parar |
 | `<nome>-left.png`, `<nome>-right.png` | O que cada olho vê, com todas as camadas |
 
+- Depois da última instrução, e com as imagens gravadas, sai no log a linha `script finished`. É o sinal de que o jogo pode ser fechado.
 - A captura espera o primeiro quadro com imagem depois do momento pedido. O log diz o momento real.
 - Capturas do jogo não vão para o repositório.
 - Transparências saem um pouco mais escuras que no headset, porque a mistura é feita sobre as cores já codificadas.

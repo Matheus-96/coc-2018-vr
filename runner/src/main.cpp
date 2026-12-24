@@ -1,0 +1,253 @@
+// Opens the game with UEVR, the plugin and the simulated headset, follows a
+// script and closes it. Started by scripts/game.ps1. See docs/testes-no-jogo.md.
+#include "backup.hpp"
+#include "game.hpp"
+#include "script.hpp"
+
+#include <windows.h>
+#include <shellapi.h>
+#include <tlhelp32.h>
+
+#include <chrono>
+#include <cstdio>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <share.h>
+#include <stdexcept>
+
+namespace fs = std::filesystem;
+using namespace coc::run;
+
+namespace {
+
+constexpr wchar_t kGameArguments[] = L"-windowed -ResX=1280 -ResY=720";
+constexpr double kWindowSeconds = 90;
+constexpr double kHeadsetSeconds = 60;
+// What a script may take beyond its own length: the first frame is late, and
+// some frames take long while a level loads.
+constexpr double kSpareSeconds = 60;
+constexpr int kRestoreAttempts = 10;
+
+class Log {
+public:
+    explicit Log(const fs::path& path) : file_(_wfsopen(path.c_str(), L"w", _SH_DENYWR)) {
+        if (!file_) throw std::runtime_error("could not write " + path.string());
+    }
+    ~Log() { std::fclose(file_); }
+    Log(const Log&) = delete;
+    Log& operator=(const Log&) = delete;
+
+    void operator()(const std::string& text) const {
+        SYSTEMTIME now;
+        GetLocalTime(&now);
+        std::fprintf(file_, "%02d:%02d:%02d.%03d %s\n", now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, text.c_str());
+        std::fflush(file_);
+    }
+
+private:
+    std::FILE* file_;
+};
+
+class Options {
+public:
+    Options() {
+        int count{};
+        LPWSTR* const words = CommandLineToArgvW(GetCommandLineW(), &count);
+        for (int i = 1; i + 1 < count; i += 2) values_[words[i]] = words[i + 1];
+        LocalFree(words);
+    }
+    const std::wstring& operator[](const std::wstring& name) const {
+        const auto found = values_.find(name);
+        if (found == values_.end()) throw std::runtime_error("missing option " + fs::path(name).string());
+        return found->second;
+    }
+    bool has(const std::wstring& name) const { return values_.contains(name); }
+
+private:
+    std::map<std::wstring, std::wstring> values_;
+};
+
+std::string read_text(const fs::path& path) {
+    std::ifstream stream(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+}
+
+bool is_running(const std::wstring& program) {
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) throw std::runtime_error("could not list the processes");
+    PROCESSENTRY32W entry{sizeof(entry)};
+    bool found = false;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more && !found; more = Process32NextW(snapshot, &entry)) {
+        found = _wcsicmp(entry.szExeFile, program.c_str()) == 0;
+    }
+    CloseHandle(snapshot);
+    return found;
+}
+
+double script_length(const fs::path& path) {
+    if (!fs::exists(path)) throw std::runtime_error("there is no script " + path.string());
+    const auto parsed = coc::sim::parse_script(read_text(path));
+    if (!parsed.errors.empty()) throw std::runtime_error("script, " + parsed.errors[0]);
+    return parsed.script.end;
+}
+
+// Replaces the lines of these options and keeps the others.
+void set_options(const fs::path& path, const std::map<std::string, std::string>& options) {
+    std::ifstream input(path);
+    std::string text;
+    for (std::string line; std::getline(input, line);) {
+        if (!options.contains(line.substr(0, line.find('=')))) text += line + "\n";
+    }
+    input.close();
+    for (const auto& [name, value] : options) text += name + "=" + value + "\n";
+    std::ofstream output(path, std::ios::trunc);
+    output << text;
+    if (!output.flush()) throw std::runtime_error("could not write " + path.string());
+}
+
+fs::path sound_note(const Options& options) { return fs::path(options[L"--backup"]).replace_filename(L"coc2018vr-muted"); }
+
+void play(const Options& options, const fs::path& out, double length, const Log& log) {
+    const fs::path profile = options[L"--profile"], uevr = options[L"--uevr"], headset_log = out / L"headset.log";
+    fs::create_directories(profile / L"plugins");
+    fs::copy_file(options[L"--plugin"], profile / L"plugins" / fs::path(options[L"--plugin"]).filename(), fs::copy_options::overwrite_existing);
+    fs::remove(profile / L"log.txt"); // the one collected has to be of this run
+    set_options(profile / L"config.txt", {{"Frontend_RequestedRuntime", "openxr_loader.dll"}, {"VR_RenderingMethod", "0"}});
+
+    // Only this process and the game see them: the runtime of the system stays.
+    SetEnvironmentVariableW(L"XR_RUNTIME_JSON", options[L"--headset"].c_str());
+    SetEnvironmentVariableW(L"COC2018VR_SIM_SCRIPT", options[L"--script"].c_str());
+    SetEnvironmentVariableW(L"COC2018VR_SIM_OUT", out.c_str());
+
+    Game game(options[L"--game"], kGameArguments, sound_note(options), std::ref(log));
+    game.wait_until("the window of the game did not open", kWindowSeconds, [&] { return game.has_window(); });
+    log("the window is open, on the hidden desktop");
+    game.wait(std::stod(options[L"--settle"]));
+
+    // UEVR looks for the loader among the libraries already in the process.
+    game.load_library(uevr / L"openxr_loader.dll");
+    game.load_library(uevr / L"UEVRBackend.dll");
+    game.wait_until("the simulated headset did not start. An elevated process does not see it", kHeadsetSeconds, [&] { return fs::exists(headset_log); });
+    log("the simulated headset started");
+    game.wait_until("the script did not finish", length + kSpareSeconds,
+                    [&] { return read_text(headset_log).find(" script finished") != std::string::npos; });
+    log("the script finished");
+    game.close();
+}
+
+void collect(const Options& options, const fs::path& out, fs::file_time_type started) {
+    const fs::path profile = options[L"--profile"], reports = fs::path(options[L"--saved"]) / L"Logs";
+    for (const wchar_t* name : {L"log.txt", L"config.txt"}) {
+        if (fs::exists(profile / name)) fs::copy_file(profile / name, out / (std::wstring(L"uevr-") + name), fs::copy_options::overwrite_existing);
+    }
+    if (!fs::exists(reports)) return;
+    for (const auto& entry : fs::directory_iterator(reports)) {
+        if (entry.last_write_time() < started) continue;
+        fs::copy(entry.path(), out / L"crash" / entry.path().filename(), fs::copy_options::recursive | fs::copy_options::overwrite_existing);
+    }
+}
+
+// The files of a process that was just closed may stay locked for a moment.
+void restore(const Backup& backup, const Log& log) {
+    for (int attempt = 1;; ++attempt) {
+        try {
+            backup.restore();
+            log("saves, configuration and UEVR profile are as before");
+            return;
+        } catch (const std::exception& error) {
+            if (attempt == kRestoreAttempts) throw;
+            log(std::string("not restored yet: ") + error.what());
+            Sleep(1000);
+        }
+    }
+}
+
+// Windows only lets the sound of an open program be changed.
+void give_sound_back(const Options& options, const Log& log) {
+    Game game(options[L"--game"], kGameArguments, sound_note(options), std::ref(log));
+    game.wait_until("the game did not use the sound", kWindowSeconds, [&] { return game.has_sound(); });
+    game.close();
+}
+
+// Undoes what a test that died left behind.
+void recover(const Options& options, const fs::path& out, const std::vector<Folder>& folders, const Backup& backup, const Log& log) {
+    const bool muted = fs::exists(sound_note(options));
+    if (backup.exists()) {
+        // The live files may be newer than the test, if someone played since.
+        Backup(out / L"replaced", folders).take();
+        log("the files that were there are now in the folder \"replaced\"");
+    } else if (muted) {
+        backup.take(); // the game is about to open
+    } else {
+        throw std::runtime_error("there is nothing to restore");
+    }
+    std::string failure;
+    try {
+        if (muted) give_sound_back(options, log);
+    } catch (const std::exception& error) {
+        failure = std::string("the game may still be muted in the volume mixer: ") + error.what();
+    }
+    restore(backup, log);
+    if (!failure.empty()) throw std::runtime_error(failure);
+}
+
+void run(const Options& options, const fs::path& out, const Log& log) {
+    const HANDLE single = CreateMutexW(nullptr, TRUE, L"coc2018vr-game");
+    if (!single || GetLastError() == ERROR_ALREADY_EXISTS) throw std::runtime_error("another test is running");
+    if (is_running(fs::path(options[L"--game"]).filename())) throw std::runtime_error("the game is already open, and it is not this test's to close");
+
+    const fs::path saved = options[L"--saved"];
+    const std::vector<Folder> folders{{L"SaveGames", saved / L"SaveGames"}, {L"Config", saved / L"Config"}, {L"UEVR", options[L"--profile"]}};
+    const Backup backup(options[L"--backup"], folders);
+    if (options.has(L"--restore")) {
+        recover(options, out, folders, backup, log);
+        return;
+    }
+    if (backup.exists()) throw std::runtime_error(
+        "an earlier test did not end, and its backup is in " + fs::path(options[L"--backup"]).string() + ". Use -Restore");
+
+    const double length = script_length(options[L"--script"]);
+    backup.take();
+    log("copied saves, configuration and UEVR profile");
+    const auto started = fs::file_time_type::clock::now();
+    std::string failure;
+    try {
+        play(options, out, length, log);
+    } catch (const std::exception& error) {
+        failure = error.what();
+        log("ERROR " + failure);
+    }
+    // Writing over the files of an open game would mix the two.
+    if (is_running(fs::path(options[L"--game"]).filename())) throw std::runtime_error("the game is still open. The backup is in " + fs::path(options[L"--backup"]).string());
+    try {
+        collect(options, out, started);
+    } catch (const std::exception& error) {
+        log(std::string("ERROR not every log was copied: ") + error.what());
+    }
+    restore(backup, log);
+    if (!failure.empty()) throw std::runtime_error(failure);
+}
+
+} // namespace
+
+int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int) {
+    try {
+        const Options options;
+        const fs::path out = options[L"--out"];
+        fs::create_directories(out);
+        const Log log(out / L"runner.log");
+        if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) log("ERROR no COM: the sound cannot be muted");
+        // scripts/game.ps1 waits for a line that starts with "result".
+        try {
+            run(options, out, log);
+            log("result: ok");
+            return 0;
+        } catch (const std::exception& error) {
+            log(std::string("result: failed, ") + error.what());
+            return 1;
+        }
+    } catch (const std::exception&) {
+        return 2; // there is nowhere to write
+    }
+}
