@@ -53,6 +53,7 @@ void Player::recentre() {
     room_.set_offset(fresh.offset);
     room_.set_origin(fresh.origin);
     height_set_ = recentred_ = true;
+    facing_ = 0;
     API::get()->log_info("[coc2018vr] body: recentred");
 }
 
@@ -152,8 +153,16 @@ bool Player::walk_and_turn(Object* pawn, Object* controller, float seconds) {
     return walking || turn != 0;
 }
 
-void Player::tick(const Settings& settings, const GameScreen& screen, float seconds) {
+void Player::tick(const Settings& settings, const GameScreen& screen, Show show, float seconds) {
     recentred_ = false;
+    show_ = show;
+    const auto shown = screen.stable();
+    const bool cut = shown == Screen::dialogue || shown == Screen::scene || shown == Screen::video;
+    if (cut && !cut_) {
+        body_.keep_view();
+        facing_ = heading(room_from_headset(headset(), tracking()).rotation);
+    }
+    cut_ = cut;
     const bool moving = move(settings, screen, seconds);
     vignette_ = fade_.update(settings.vignette && moving, seconds);
 }
@@ -189,7 +198,10 @@ bool Player::move(const Settings& settings, const GameScreen& screen, float seco
         if (!settled_) settle(false);
         // Taken somewhere else, it may have to look somewhere else.
         const Vec3 place = location_of(pawn);
-        if (length(place - place_) > kLost) body_.rest();
+        if (length(place - place_) > kLost) {
+            body_.rest();
+            body_.let_go();
+        }
         place_ = place;
     }
     if (play_ == Play::free) return walk_and_turn(pawn, controller, seconds);
@@ -198,6 +210,16 @@ bool Player::move(const Settings& settings, const GameScreen& screen, float seco
 }
 
 void Player::move_camera(Vec3& position, Rotator& rotation, float units_per_meter) {
+    // Flat on the panel, the image is the one of the game, whole.
+    const bool flat_image = show_ == Show::flat;
+    // Around the player, what the camera of the scene faces is put where the head
+    // was facing, level, and only the head moves it from there.
+    if (flat_image || (cut_ && show_ == Show::world && settings_.follow_head)) {
+        steady_.reset();
+        body_.leave();
+        if (!flat_image) rotation = {0, shortest(rotation.yaw - facing_), 0};
+        return;
+    }
     Object* const pawn = API::get()->get_local_pawn(0);
     Object* const controller = API::get()->get_player_controller(0);
     if (!sees_through(pawn, controller) || pawn != pawn_) {

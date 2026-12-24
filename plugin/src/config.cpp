@@ -30,6 +30,8 @@ std::string lower(std::string_view text) {
 // Settings that are only on or off.
 constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"follow_head", &Settings::follow_head},
+    {"dialogue_3d", &Settings::dialogue_3d},
+    {"scene_3d", &Settings::scene_3d},
     {"vignette", &Settings::vignette},
     {"motion_blur", &Settings::motion_blur},
     {"depth_of_field", &Settings::depth_of_field},
@@ -51,6 +53,7 @@ constexpr Number kNumbers[] = {
     {"panel_distance", &Settings::panel_distance, 0.5f, 10, "panel_distance must be a number from 0.5 to 10"},
     {"panel_height", &Settings::panel_height, 0.5f, 10, "panel_height must be a number from 0.5 to 10"},
     {"panel_curve", &Settings::panel_curve, 0, 180, "panel_curve must be a number from 0 to 180"},
+    {"panel_follow", &Settings::panel_follow, 0, 90, "panel_follow must be a number from 0 to 90"},
     {"panel_background", &Settings::panel_background, 0, 100, "panel_background must be a number from 0 to 100"},
 };
 

@@ -175,7 +175,7 @@ Detalhes que mudam a implementação:
 
 ## Botões vistos
 
-Com o mapeamento padrão do UEVR [obs]:
+Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de hoje estão em [`controles.md`](controles.md):
 
 - O B do jogo, que volta e pula falas, é o **X** do Touch esquerdo. O B do direito não volta.
 - O mesmo X agacha e levanta. `Request_Crouch`, chamado pela ferramenta, não fez nada.

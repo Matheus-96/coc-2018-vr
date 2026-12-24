@@ -47,9 +47,46 @@ void the_background() {
     CHECK(background.update(false, 0.5f, 1) == 0);
 }
 
+void waits_for_the_head_to_go_far() {
+    PanelFollow follow;
+    for (const float angle : {0.0f, 20.0f, -34.0f}) CHECK(follow.update(angle, 35, 0.01f) == 0);
+    CHECK(follow.update(40, 35, 0.01f) > 0);
+    CHECK(follow.update(20, 35, 0.01f) > 0); // on its way, it goes on to the front
+    CHECK(follow.update(0.5f, 35, 0.01f) == 0);
+    CHECK(follow.update(20, 35, 0.01f) == 0); // and waits again
+    CHECK(follow.update(-40, 35, 0.01f) < 0);
+    CHECK(follow.update(-40, 0, 0.01f) == 0); // off
+    // It does not jump after a long frame.
+    CHECK(follow.update(170, 35, 5) <= 6.01f);
+}
+
+void comes_to_the_front() {
+    const Tracking room{{0.3f, 1.6f, -0.2f}, openxr({0, 35, 0}), 100};
+    const Pose opening{{0.5f, 1.7f, 0.4f}, openxr({-20, 130, 5})};
+    for (const float turned : {200.0f, 60.0f}) { // to the right, and to the left
+        Tracking panel = recentred(opening, room);
+        const Pose now{{0.9f, 1.3f, 0.1f}, openxr({10, turned, 0})};
+        PanelFollow follow;
+        float last = std::fabs(heading(room_from_headset(now, panel).rotation));
+        CHECK(close_to(last, 70, 0.1f));
+        for (int frame = 0; frame < 72 * 3; ++frame) {
+            const float angle = heading(room_from_headset(now, panel).rotation);
+            CHECK(std::fabs(angle) <= last + 0.01f);
+            last = std::fabs(angle);
+            panel = turned_to(now, panel, angle, follow.update(angle, 35, 1.0f / 72));
+        }
+        CHECK(last <= 1);
+        const Tracking front = recentred(now, room);
+        CHECK(close_to(panel.origin.y, opening.position.y)); // the height it opened at
+        CHECK(std::hypot(panel.origin.x - front.origin.x, panel.origin.z - front.origin.z) < 0.05f);
+    }
+}
+
 } // namespace
 
 int main() {
+    waits_for_the_head_to_go_far();
+    comes_to_the_front();
     the_world_stays();
     the_background();
     return test_result();

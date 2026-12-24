@@ -9,7 +9,7 @@
 
 namespace coc {
 
-enum class Screen { game, menu, inventory, document, dialogue, scene, inspection, sequence, loading };
+enum class Screen { game, menu, inventory, document, dialogue, scene, video, inspection, sequence, loading };
 
 const char* name_of(Screen screen);
 
@@ -27,8 +27,17 @@ bool is_document(std::string_view sheet);
 // Empty when there are no states. One that is not known counts as a menu.
 std::optional<Screen> find_screen(const GameFacts& facts);
 
-// The screens that are read on the panel, in place of the world.
-bool on_panel(Screen screen);
+// How a screen is seen: the world around the player, the world behind the panel
+// that has the interface, or the whole image of the game flat on the panel.
+enum class Show { world, panel, flat };
+
+// A conversation and a scene that takes the camera go to the panel unless the
+// player wants them in 3D.
+Show show_of(Screen screen, bool dialogue_3d, bool scene_3d);
+// Whether the interface of the game is brought in front of the player.
+bool opens_panel(Screen screen);
+// The menus, where the main hand points.
+bool takes_pointer(Screen screen);
 
 // Believes in another screen only after it lasts: while the game changes from
 // one to the other, it shows some that are not there.

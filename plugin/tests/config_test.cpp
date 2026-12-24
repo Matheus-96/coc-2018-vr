@@ -71,6 +71,17 @@ void parsing() {
     CHECK(warnings(binary) > 0 && warnings(binary) <= 10);
 }
 
+void following() {
+    CHECK(parse_settings("panel_follow = 0").settings.panel_follow == 0);
+    CHECK(parse_settings("panel_follow = 91").warnings.size() == 1);
+}
+
+void views() {
+    const LoadedSettings loaded = parse_settings("dialogue_3d = on\nscene_3d = on\n");
+    CHECK(loaded.warnings.empty() && loaded.settings.dialogue_3d && loaded.settings.scene_3d);
+    CHECK(!Settings{}.dialogue_3d && !Settings{}.scene_3d);
+}
+
 void file(const fs::path& directory) {
     const fs::path path = directory / L"configuração.ini";
     ConfigFile config(path);
@@ -126,6 +137,8 @@ int main() {
     const fs::path directory = fs::temp_directory_path() / ("coc2018vr-config-" + std::to_string(GetCurrentProcessId()));
     fs::create_directories(directory);
     parsing();
+    views();
+    following();
     file(directory);
     fs::remove_all(directory);
     return test_result();

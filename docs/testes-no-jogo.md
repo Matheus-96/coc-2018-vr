@@ -131,6 +131,10 @@ O segundo comando confere os ângulos, quanto os olhos saíram do lugar e a luz 
 
 Passa por menu, cena, diálogo, jogo, inventário, documento e pausa, e confere a ordem das telas e o painel. Leva cerca de 3 min. O primeiro lugar precisa de um save da chegada ao porto, como o de `M02_S08` nos saves de teste. Comandos e conferências em [`painel.md`](painel.md).
 
+## Roteiro `touch.txt`
+
+Todos os botões dos Touch, o ponteiro no menu, vídeo, diálogos no painel e em 3D, e a mão esquerda. Usa o mesmo save de `screens.txt` e `-Explore runner\scripts\touch-requests.txt`. Com `-Explore`, o plugin escreve no log cada mudança do que o jogo recebe, em linhas `[coc2018vr] pad:`. **A versão atual ainda não rodou no jogo**: ver [`controles.md`](controles.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

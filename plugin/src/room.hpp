@@ -18,13 +18,18 @@ public:
     // In front of the head. Again if it is already open.
     void open_panel();
     void close_panel();
+    // Once per frame. Brings it along when the head turns more than the angle.
+    void follow_panel(float allowed, float seconds);
     bool panel_open() const { return open_; }
+    // The room of the panel, which is ahead at its -z.
+    const Tracking& panel_room() const { return panel_; }
     // Makes up for the room of the panel in the camera of the game.
     void move_camera(Vec3& position, Rotator& rotation, float units_per_meter) const;
 
 private:
     bool open_ = false;
     Tracking game_, panel_;
+    PanelFollow follow_;
 };
 
 // The head, as OpenXR gives it.

@@ -188,6 +188,36 @@ void recentring_turns_the_body_and_not_the_view() {
     CHECK(same_angle(paused.view_yaw(Play::other, 10), before));
 }
 
+// A conversation or a scene may turn the character to who speaks.
+void a_conversation_does_not_turn_the_player() {
+    Body body;
+    body.start(0, {0, 0, 0}, 0);
+    body.view_yaw(Play::free, 0);
+    body.follow({0, 0, 0}, turned(0), 0, false, 0.01f);
+    body.keep_view();
+    body.rest();
+    body.view_yaw(Play::other, 0);
+    // The game turned the character around, and hands it back in some frames.
+    CHECK(same_angle(body.view_yaw(Play::held, 160), 0));
+    CHECK(same_angle(body.view_yaw(Play::free, 160), 0));
+    const Rotator control = body.follow({0, 160, 0}, turned(0), 0, false, 0.01f);
+    CHECK(same_angle(body.room_yaw(), 0));
+    CHECK(std::fabs(shortest(control.yaw)) <= 30.1f);
+}
+
+// But one that takes the character somewhere else does.
+void a_scene_that_moves_the_character_may_turn_it() {
+    Body body;
+    body.start(0, {0, 0, 0}, 0);
+    body.view_yaw(Play::free, 0);
+    body.follow({0, 0, 0}, turned(0), 0, false, 0.01f);
+    body.keep_view();
+    body.let_go();
+    body.rest();
+    body.follow({0, 160, 0}, turned(0), 0, false, 0.01f);
+    CHECK(same_angle(body.room_yaw(), 160));
+}
+
 void stays_close_to_the_body() {
     CHECK(near(beyond_reach({9, -9, 60}), {}));
     CHECK(near(beyond_reach({30, 40, 60}), {21, 28, 0})); // 50 away, 35 too many
@@ -202,6 +232,8 @@ void stays_close_to_the_body() {
 } // namespace
 
 int main() {
+    a_conversation_does_not_turn_the_player();
+    a_scene_that_moves_the_character_may_turn_it();
     finds_the_head_in_the_room();
     recentres();
     knows_where_the_head_faces();

@@ -19,6 +19,9 @@ inline constexpr wchar_t kSettingsFile[] = L"coc2018vr.ini"; // in the profile o
 struct Settings {
     Hand main_hand = Hand::right;
     bool follow_head = true; // the character, see body.hpp
+    // Around the player, instead of flat on the panel. See docs/painel.md.
+    bool dialogue_3d = false;
+    bool scene_3d = false; // those that take the camera
     // With the stick, see turning.hpp.
     Turn turn = Turn::smooth;
     float turn_speed = 150; // degrees per second, with the stick at its end
@@ -30,6 +33,7 @@ struct Settings {
     float panel_distance = 2; // metres, from the eyes to its middle
     float panel_height = 1.5f; // metres. The width follows the image of the game
     float panel_curve = 60; // degrees of the circle that it covers. 0 is flat
+    float panel_follow = 35; // degrees the head turns before it comes along. 0 is never
     float panel_background = 85; // how dark the world behind it is, in percent
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;

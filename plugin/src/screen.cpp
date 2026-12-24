@@ -26,6 +26,7 @@ const char* name_of(Screen screen) {
     case Screen::document: return "document";
     case Screen::dialogue: return "dialogue";
     case Screen::scene: return "scene";
+    case Screen::video: return "video";
     case Screen::inspection: return "inspection";
     case Screen::sequence: return "sequence";
     case Screen::loading: return "loading";
@@ -46,6 +47,8 @@ std::optional<Screen> find_screen(const GameFacts& facts) {
     if (top.starts_with("CyaStateInspect")) return facts.reading ? Screen::document : Screen::inspection;
     if (top.starts_with("CyaStateDB")) return Screen::inventory;
     const auto is_scene = [](std::string_view state) { return state == "CyaStateCinematic" || state == "CyaStateCutscene"; };
+    // A video, and the lines that run with it.
+    if ((is_scene(top) || top.starts_with("CyaStateDialogue")) && std::ranges::find(facts.states, "CyaStateCinematic") != facts.states.end()) return Screen::video;
     if (is_scene(top)) return Screen::scene;
     if (top.starts_with("CyaStateDialogue")) {
         // The lines of a scene are a dialogue on top of it.
@@ -56,15 +59,20 @@ std::optional<Screen> find_screen(const GameFacts& facts) {
     return facts.input_locked ? Screen::sequence : Screen::game;
 }
 
-bool on_panel(Screen screen) {
+Show show_of(Screen screen, bool dialogue_3d, bool scene_3d) {
     switch (screen) {
-    case Screen::menu:
-    case Screen::inventory:
-    case Screen::document:
-    case Screen::inspection:
-    case Screen::loading: return true;
-    default: return false;
+    case Screen::game:
+    case Screen::sequence: return Show::world;
+    case Screen::dialogue: return dialogue_3d ? Show::world : Show::flat;
+    case Screen::scene: return scene_3d ? Show::world : Show::flat;
+    default: return Show::panel;
     }
+}
+
+bool opens_panel(Screen screen) { return screen != Screen::game && screen != Screen::sequence; }
+
+bool takes_pointer(Screen screen) {
+    return screen == Screen::menu || screen == Screen::inventory || screen == Screen::document || screen == Screen::inspection;
 }
 
 bool ScreenWatch::update(std::optional<Screen> seen, float seconds) {

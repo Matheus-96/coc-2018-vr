@@ -1,0 +1,20 @@
+# For touch.txt: skips the video, turns the conversations 3D for a moment, gives
+# a document and opens the file of the investigation, makes the main hand the
+# left one, and writes down the view around each change.
+
+57.00  call CyaCinematic Skip
+62.00  view
+62.00  objects CameraActor
+88.00  view
+88.20  config dialogue_3d = on
+90.00  view
+92.00  view
+92.20  config dialogue_3d = off
+94.00  view
+95.00  view
+110.00 view
+111.00 call pawn AddItem M02S08_HawkinsDocument_C 1 true
+115.40 view
+115.50 call controller Request_InvestigationFile
+117.80 view
+137.00 config main_hand = left

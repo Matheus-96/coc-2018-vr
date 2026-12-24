@@ -77,9 +77,10 @@ void Body::start(float camera_yaw, Rotator control, float head_yaw) {
 
 Rotator Body::follow(Rotator control, Quat head, float turn, bool walking, float seconds) {
     // What turns the character while it follows the head does not turn the player.
-    const bool taken = !following_ && std::fabs(shortest(control.yaw - control_yaw_)) > kDeadZone;
+    const bool taken = !following_ && !keep_ && std::fabs(shortest(control.yaw - control_yaw_)) > kDeadZone;
     if (taken && std::fabs(shortest(control.yaw - room_yaw_ - heading(head))) > kBehind) room_yaw_ = shortest(control.yaw - heading(head));
     following_ = true;
+    keep_ = false;
     room_yaw_ = shortest(room_yaw_ + turn);
 
     const float ahead = room_yaw_ + heading(head);
@@ -94,7 +95,7 @@ Rotator Body::follow(Rotator control, Quat head, float turn, bool walking, float
 
 float Body::view_yaw(Play play, float camera_yaw) {
     const float turned = shortest(camera_yaw - camera_yaw_);
-    const bool taken = play == Play::held && play_ == Play::other && std::fabs(turned) > kDeadZone;
+    const bool taken = !keep_ && play == Play::held && play_ == Play::other && std::fabs(turned) > kDeadZone;
     if (taken) room_yaw_ = shortest(room_yaw_ + turned);
     if (taken || play == Play::free) camera_yaw_ = camera_yaw;
     play_ = play;

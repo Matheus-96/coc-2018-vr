@@ -23,7 +23,9 @@ void finding() {
     CHECK(find_screen({.states = {"CyaStateInGame", "CyaStateInspect_Default"}, .reading = true}) == Screen::document);
     CHECK(find({"CyaStateInGame", "CyaStateDialogue"}) == Screen::dialogue);
     CHECK(find({"CyaStateInGame", "CyaStateDialogue", "CyaStateDialogueChoice"}) == Screen::dialogue);
-    CHECK(find({"CyaStateInGame", "CyaStateCinematic"}) == Screen::scene);
+    CHECK(find({"CyaStateInGame", "CyaStateCinematic"}) == Screen::video);
+    CHECK(find({"CyaStateInGame", "CyaStateCinematic", "CyaStateDialogue"}) == Screen::video);
+    CHECK(find({"CyaStateInGame", "CyaStateCutscene"}) == Screen::scene);
     CHECK(find({"CyaStateInGame", "CyaStateCutscene", "CyaStateDialogue"}) == Screen::scene);
     CHECK(find({"CyaStateInGame", "CyaStateCutscene", "CyaStatePause"}) == Screen::menu);
     CHECK(find_screen({.states = {"CyaStateInGame"}, .own_view = false}) == Screen::scene);
@@ -31,8 +33,26 @@ void finding() {
     // A menu locks the character too, and is still a menu.
     CHECK(find_screen({.states = {"CyaStateInGame", "CyaStatePause"}, .input_locked = true}) == Screen::menu);
 
-    for (const Screen screen : {Screen::menu, Screen::inventory, Screen::document, Screen::inspection, Screen::loading}) CHECK(on_panel(screen));
-    for (const Screen screen : {Screen::game, Screen::dialogue, Screen::scene, Screen::sequence}) CHECK(!on_panel(screen));
+    // Where each screen is seen, with the choices of the player.
+    for (const Screen screen : {Screen::menu, Screen::inventory, Screen::document, Screen::inspection, Screen::loading, Screen::video}) {
+        CHECK(show_of(screen, false, false) == Show::panel);
+        CHECK(show_of(screen, true, true) == Show::panel);
+        CHECK(opens_panel(screen));
+    }
+    for (const Screen screen : {Screen::game, Screen::sequence}) {
+        CHECK(show_of(screen, false, false) == Show::world);
+        CHECK(!opens_panel(screen));
+    }
+    CHECK(show_of(Screen::dialogue, false, true) == Show::flat);
+    CHECK(show_of(Screen::dialogue, true, false) == Show::world);
+    CHECK(show_of(Screen::scene, true, false) == Show::flat);
+    CHECK(show_of(Screen::scene, false, true) == Show::world);
+    // In 3D too, the lines and the choices are on a panel in front.
+    CHECK(opens_panel(Screen::dialogue));
+    CHECK(opens_panel(Screen::scene));
+    // Where the pointer of the hand works.
+    for (const Screen screen : {Screen::menu, Screen::inventory, Screen::document, Screen::inspection}) CHECK(takes_pointer(screen));
+    for (const Screen screen : {Screen::game, Screen::sequence, Screen::dialogue, Screen::scene, Screen::video, Screen::loading}) CHECK(!takes_pointer(screen));
 }
 
 void reading() {

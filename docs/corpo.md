@@ -17,8 +17,8 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Parede | O corpo para nela ou escorrega ao longo. Os olhos vão até 15 cm além do centro do corpo; o resto do passo é esquecido, e voltar conta na hora |
 | Porta e outras animações curtas | A visão não gira com a animação, e o corpo não é movido pelo mod. Se no fim o jogo virou o personagem para trás de onde a cabeça olha (mais de 90°), a visão passa de uma vez para a frente dele |
 | Esconderijo, e onde mais não dá para andar | O corpo não é movido. Os olhos vão até 15 cm de onde o jogo põe a câmera, e não do corpo, porque ela pode estar longe dele. Não foi visto no jogo [hip] |
-| Pausa, inventário e diálogo | O personagem não é movido. Se o jogo troca de câmera, a visão vai para a câmera nova, nivelada. Em diálogo, não foi visto no jogo [hip] |
-| Cena com outra câmera | O mod não mexe nela |
+| Pausa, inventário e diálogo | O personagem não é movido. Diálogos e cenas não viram o jogador, a menos que o levem a outro lugar. Ver [`painel.md`](painel.md) [hip] |
+| Cena com outra câmera | Vai para o painel. Com `scene_3d = on`, o mod nivela a câmera e só a cabeça a gira [hip] |
 
 A chave `follow_head`, em `coc2018vr.ini`, desliga tudo isso, inclusive as opções de giro, e deixa a visão como o UEVR a faz. Recentrar funciona nos dois casos.
 
@@ -94,7 +94,7 @@ Medido à parte, na mesma caverna e fora do roteiro [obs]:
 | Conferência | Resultado |
 |---|---|
 | Andar com a cabeça 60° para baixo | O corpo foi para onde a cabeça aponta, na mesma velocidade. A visão não girou, e os olhos ficaram a menos de 13 cm do corpo |
-| Agachar pelo botão (X do Touch esquerdo) e levantar | Os olhos desceram 94 cm e voltaram, com 1 cm de diferença. A visão ficou nivelada e não girou |
+| Agachar pelo botão (X do Touch esquerdo na época, hoje B do direito) e levantar | Os olhos desceram 94 cm e voltaram, com 1 cm de diferença. A visão ficou nivelada e não girou |
 | Agachado, virar a cabeça para os dois lados e andar | Como em pé: 30° de folga, e o passo na direção da cabeça |
 
 No despertar do começo do jogo, a câmera do jogo vai do chão até em pé, com 56° de inclinação e 24° de rolagem. A visão ficou nivelada e na direção da cabeça, virada 70° para o lado [obs]. Para repetir, use `new-game.txt` com `-Explore runner\scripts\opening-requests.txt`.

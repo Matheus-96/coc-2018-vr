@@ -1027,6 +1027,14 @@ void take_capture(const XrFrameEndInfo& info, const Capture& capture) {
             g.recorder->log("ERROR capture " + name + ": could not read the image");
             continue;
         }
+        for (const Layer& layer : seen->second) {
+            if (eye != 0 || layer.shape == Layer::Shape::projection) continue;
+            char where[200];
+            std::snprintf(where, sizeof(where), "%s at %.3f %.3f %.3f, turned %.3f %.3f %.3f %.3f, %.3f by %.3f m, radius %.3f", layer.shape == Layer::Shape::quad ? "quad" : "cylinder",
+                          layer.pose.position.x, layer.pose.position.y, layer.pose.position.z, layer.pose.orientation.x, layer.pose.orientation.y, layer.pose.orientation.z, layer.pose.orientation.w,
+                          layer.width, layer.height, layer.radius);
+            g.recorder->log(where);
+        }
         // Building and compressing the picture takes longer than a frame.
         g.writers.emplace_back([recorder = g.recorder.get(), name, seen = std::move(*seen)] {
             const Image image = compose(seen.first, seen.second);

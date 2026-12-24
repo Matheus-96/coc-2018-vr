@@ -50,9 +50,12 @@ O comando compila o mod e o copia para `%APPDATA%\UnrealVRMod\CallOfCthulhu`, a 
 | Analógico esquerdo | Anda para onde você olha |
 | Analógico direito, para os lados | Gira |
 | A | Usa e confirma |
-| X | Volta, pula falas e agacha |
+| B | Volta, pula falas e agacha |
+| Mão direita e gatilho, nos menus | Aponta e clica |
 | Menu, um toque | Pausa |
 | Menu, 1 segundo | Recentra |
+
+Todos os botões, e como jogar com a mão esquerda, estão em [`controles.md`](controles.md).
 
 ## 5. Ajustar o conforto
 
@@ -65,6 +68,8 @@ Abra `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini` no Bloco de Notas. Pode
 | `turn_angle` | 10 a 90 | Tamanho de cada passo, em graus. Padrão: 45 |
 | `vignette` | `on` ou `off` | Escurece as bordas enquanto você anda ou gira com o analógico. Padrão: `off` |
 | `vignette_angle` | 30 a 100 | Quanto do meio fica limpo, em graus. Menor escurece mais. Padrão: 60 |
+| `dialogue_3d` | `on` ou `off` | Diálogos em volta de você, e não no painel. Padrão: `off` |
+| `scene_3d` | `on` ou `off` | O mesmo para as cenas em que o jogo toma a câmera. Padrão: `off` |
 
 Se sentir enjoo, comece por `turn = snap` e `vignette = on`. As outras opções estão em [`build.md`](build.md).
 

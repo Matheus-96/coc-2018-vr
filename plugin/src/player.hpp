@@ -27,7 +27,7 @@ public:
 
     // Both on the game thread. The first once per frame, before the game. The
     // second for each eye, before UEVR adds the head to the camera of the game.
-    void tick(const Settings& settings, const GameScreen& screen, float seconds);
+    void tick(const Settings& settings, const GameScreen& screen, Show show, float seconds);
     // Whether the player asked for it in this frame.
     bool was_recentred() const { return recentred_; }
     // How dark the edges of the view have to be now, from 0 to 1.
@@ -75,6 +75,9 @@ private:
     VignetteFade fade_;
     float vignette_ = 0;
     bool recentred_ = false;
+    Show show_ = Show::world;
+    bool cut_ = false; // a conversation, a scene or a video
+    float facing_ = 0; // of the head in the room, when it started
     bool sweep_missing_ = false; // already in the log
 
     MenuButton menu_;

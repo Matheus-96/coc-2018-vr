@@ -63,6 +63,10 @@ public:
     Rotator follow(Rotator control, Quat head, float turn, bool walking, float seconds);
     // To be called instead, when the character is not to be turned.
     void rest() { following_ = false; }
+    // A conversation or a scene started: whatever it does to the character, the
+    // player looks the same way after it. Unless it took them somewhere else.
+    void keep_view() { keep_ = true; }
+    void let_go() { keep_ = false; }
     // The game shows something else than what the character sees.
     void leave() { following_ = false, play_ = Play::other; }
 
@@ -76,6 +80,7 @@ public:
 private:
     bool started_ = false;
     bool following_ = false;
+    bool keep_ = false;
     bool align_ = false; // the body with the head, at once
     Play play_ = Play::other;
     float room_yaw_ = 0;

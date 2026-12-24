@@ -38,6 +38,17 @@ void Room::open_panel() {
     game_ = tracking(kDefaultUnitsPerMeter);
     panel_ = recentred(headset(), game_);
     open_ = true;
+    follow_.stop();
+    give(panel_);
+}
+
+void Room::follow_panel(float allowed, float seconds) {
+    if (!open_) return;
+    const Pose head = headset();
+    const float angle = heading(room_from_headset(head, panel_).rotation);
+    const float turn = follow_.update(angle, allowed, seconds);
+    if (turn == 0) return;
+    panel_ = turned_to(head, panel_, angle, turn);
     give(panel_);
 }
 

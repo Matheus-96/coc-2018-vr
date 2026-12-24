@@ -16,7 +16,7 @@ function Get-Turned([double]$from, [double]$to) { Get-Shortest ((Get-View $to).Y
 # Each has to come after the one before it. There may be others between them.
 $seen = @(Get-Content -LiteralPath (Join-Path $Result 'uevr-log.txt') -Encoding UTF8 | ForEach-Object { if ($_ -match '\[coc2018vr\] screen: (\w+)$') { $Matches[1] } })
 $at = 0
-foreach ($screen in 'menu', 'loading', 'scene', 'dialogue', 'game', 'inventory', 'document', 'inventory', 'game', 'menu', 'game') {
+foreach ($screen in 'menu', 'loading', 'video', 'dialogue', 'game', 'inventory', 'document', 'inventory', 'game', 'menu', 'game') {
     $found = -1
     for ($i = $at; $i -lt $seen.Count; $i++) { if ($seen[$i] -eq $screen) { $found = $i; break } }
     if ($found -lt 0) { $script:failed++; Write-Output "FAILED  screen: $screen" } else { $at = $found + 1; Write-Output "ok      screen: $screen" }

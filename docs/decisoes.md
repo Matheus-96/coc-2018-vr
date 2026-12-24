@@ -26,6 +26,7 @@ Os cabeçalhos em `include/` do UEVR têm licença MIT própria e podem ficar no
 ## Telas
 
 - Menus, inventário, documentos, diálogos e cenas em que o jogo toma a câmera: **painel curvo**. Diálogos e cenas têm chave para ver em 3D.
+- O painel acompanha a cabeça para os lados, só depois de uma folga. Pedido pelo usuário em 2026-12-24, depois de testar o painel parado no headset.
 - Legendas soltas no mundo, fora do painel.
 - Sem mira central.
 
