@@ -68,6 +68,9 @@ struct Case {
         write(root / "profile/config.txt", "VR_RenderingMethod=1\nVR_WorldScale=1.0\n");
         write(root / "profile/log.txt", "an earlier session");
         write(root / "script.txt", "1 capture a\n");
+        write(root / "mod/config.txt", "VR_RenderingMethod=0\nVR_New=a=b\n");
+        write(root / "mod/coc2018vr.ini", "main_hand = left\n");
+        write(root / "profile/coc2018vr.ini", "of the player");
         write(root / "coc2018vr.dll", "plugin");
         fs::create_directories(root / "uevr");
         for (const char* library : {"openxr_loader.dll", "UEVRBackend.dll"}) fs::copy_file(g_uevr, root / "uevr" / library);
@@ -77,7 +80,8 @@ struct Case {
     std::wstring arguments(const std::wstring& more = {}) const {
         const auto option = [&](const wchar_t* name, const fs::path& value) { return std::wstring(L" --") + name + L" \"" + value.wstring() + L"\""; };
         return option(L"game", g_game) + option(L"uevr", root / "uevr") + option(L"plugin", root / "coc2018vr.dll") +
-               option(L"headset", root / "headset.json") + option(L"script", root / "script.txt") + option(L"out", root / "out") +
+               option(L"headset", root / "headset.json") + option(L"script", root / "script.txt") +
+               option(L"uevr-options", root / "mod/config.txt") + option(L"config", root / "mod/coc2018vr.ini") + option(L"out", root / "out") +
                option(L"saved", root / "Saved") + option(L"profile", root / "profile") + option(L"backup", root / "backup") + L" --settle 0" + more;
     }
 
@@ -106,7 +110,9 @@ void runs_a_script() {
     // The profile of the test, in place while the game was open.
     CHECK(contains(test.root / "out/uevr-config.txt", "VR_WorldScale=1.0"));
     CHECK(contains(test.root / "out/uevr-config.txt", "VR_RenderingMethod=0"));
+    CHECK(contains(test.root / "out/uevr-config.txt", "VR_New=a=b"));
     CHECK(read(test.root / "out/uevr-config.txt").find("VR_RenderingMethod=1") == std::string::npos);
+    CHECK(read(test.root / "out/coc2018vr.ini") == "main_hand = left\n");
     CHECK(!fs::exists(test.root / "out/uevr-log.txt"));
     test.check_left_as_found();
 }

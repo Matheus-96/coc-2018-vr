@@ -1,0 +1,131 @@
+# For scenes.txt. The times are those of the script.
+
+# The camera of the game, the view of each eye and the character, walking.
+50.00  view
+50.00  call controller.PlayerCameraManager GetCameraLocation
+50.00  call controller.PlayerCameraManager GetCameraRotation
+50.00  call pawn K2_GetActorLocation
+50.10  view
+50.10  call controller.PlayerCameraManager GetCameraLocation
+50.10  call controller.PlayerCameraManager GetCameraRotation
+50.10  call pawn K2_GetActorLocation
+50.20  view
+50.20  call controller.PlayerCameraManager GetCameraLocation
+50.20  call controller.PlayerCameraManager GetCameraRotation
+50.20  call pawn K2_GetActorLocation
+50.30  view
+50.30  call controller.PlayerCameraManager GetCameraLocation
+50.30  call controller.PlayerCameraManager GetCameraRotation
+50.30  call pawn K2_GetActorLocation
+50.40  view
+50.40  call controller.PlayerCameraManager GetCameraLocation
+50.40  call controller.PlayerCameraManager GetCameraRotation
+50.40  call pawn K2_GetActorLocation
+50.50  view
+50.50  call controller.PlayerCameraManager GetCameraLocation
+50.50  call controller.PlayerCameraManager GetCameraRotation
+50.50  call pawn K2_GetActorLocation
+50.60  view
+50.60  call controller.PlayerCameraManager GetCameraLocation
+50.60  call controller.PlayerCameraManager GetCameraRotation
+50.60  call pawn K2_GetActorLocation
+50.70  view
+50.70  call controller.PlayerCameraManager GetCameraLocation
+50.70  call controller.PlayerCameraManager GetCameraRotation
+50.70  call pawn K2_GetActorLocation
+50.80  view
+50.80  call controller.PlayerCameraManager GetCameraLocation
+50.80  call controller.PlayerCameraManager GetCameraRotation
+50.80  call pawn K2_GetActorLocation
+50.90  view
+50.90  call controller.PlayerCameraManager GetCameraLocation
+50.90  call controller.PlayerCameraManager GetCameraRotation
+50.90  call pawn K2_GetActorLocation
+51.00  view
+51.00  call controller.PlayerCameraManager GetCameraLocation
+51.00  call controller.PlayerCameraManager GetCameraRotation
+51.00  call pawn K2_GetActorLocation
+51.10  view
+51.10  call controller.PlayerCameraManager GetCameraLocation
+51.10  call controller.PlayerCameraManager GetCameraRotation
+51.10  call pawn K2_GetActorLocation
+51.20  view
+51.20  call controller.PlayerCameraManager GetCameraLocation
+51.20  call controller.PlayerCameraManager GetCameraRotation
+51.20  call pawn K2_GetActorLocation
+51.30  view
+51.30  call controller.PlayerCameraManager GetCameraLocation
+51.30  call controller.PlayerCameraManager GetCameraRotation
+51.30  call pawn K2_GetActorLocation
+51.40  view
+51.40  call controller.PlayerCameraManager GetCameraLocation
+51.40  call controller.PlayerCameraManager GetCameraRotation
+51.40  call pawn K2_GetActorLocation
+51.50  view
+51.50  call controller.PlayerCameraManager GetCameraLocation
+51.50  call controller.PlayerCameraManager GetCameraRotation
+51.50  call pawn K2_GetActorLocation
+51.60  view
+51.60  call controller.PlayerCameraManager GetCameraLocation
+51.60  call controller.PlayerCameraManager GetCameraRotation
+51.60  call pawn K2_GetActorLocation
+51.70  view
+51.70  call controller.PlayerCameraManager GetCameraLocation
+51.70  call controller.PlayerCameraManager GetCameraRotation
+51.70  call pawn K2_GetActorLocation
+51.80  view
+51.80  call controller.PlayerCameraManager GetCameraLocation
+51.80  call controller.PlayerCameraManager GetCameraRotation
+51.80  call pawn K2_GetActorLocation
+51.90  view
+51.90  call controller.PlayerCameraManager GetCameraLocation
+51.90  call controller.PlayerCameraManager GetCameraRotation
+51.90  call pawn K2_GetActorLocation
+52.00  view
+52.00  call controller.PlayerCameraManager GetCameraLocation
+52.00  call controller.PlayerCameraManager GetCameraRotation
+52.00  call pawn K2_GetActorLocation
+52.10  view
+52.10  call controller.PlayerCameraManager GetCameraLocation
+52.10  call controller.PlayerCameraManager GetCameraRotation
+52.10  call pawn K2_GetActorLocation
+52.20  view
+52.20  call controller.PlayerCameraManager GetCameraLocation
+52.20  call controller.PlayerCameraManager GetCameraRotation
+52.20  call pawn K2_GetActorLocation
+52.30  view
+52.30  call controller.PlayerCameraManager GetCameraLocation
+52.30  call controller.PlayerCameraManager GetCameraRotation
+52.30  call pawn K2_GetActorLocation
+52.40  view
+52.40  call controller.PlayerCameraManager GetCameraLocation
+52.40  call controller.PlayerCameraManager GetCameraRotation
+52.40  call pawn K2_GetActorLocation
+52.50  view
+52.50  call controller.PlayerCameraManager GetCameraLocation
+52.50  call controller.PlayerCameraManager GetCameraRotation
+52.50  call pawn K2_GetActorLocation
+52.60  view
+52.60  call controller.PlayerCameraManager GetCameraLocation
+52.60  call controller.PlayerCameraManager GetCameraRotation
+52.60  call pawn K2_GetActorLocation
+52.70  view
+52.70  call controller.PlayerCameraManager GetCameraLocation
+52.70  call controller.PlayerCameraManager GetCameraRotation
+52.70  call pawn K2_GetActorLocation
+52.80  view
+52.80  call controller.PlayerCameraManager GetCameraLocation
+52.80  call controller.PlayerCameraManager GetCameraRotation
+52.80  call pawn K2_GetActorLocation
+52.90  view
+52.90  call controller.PlayerCameraManager GetCameraLocation
+52.90  call controller.PlayerCameraManager GetCameraRotation
+52.90  call pawn K2_GetActorLocation
+
+54     cvars r.*Quality
+54     cvars r.AmbientOcclusion.Compute
+54     call controller.PlayerCameraManager.CachedCameraShakeMod IsDisabled
+56     call CyaLevelLoader LoadMap M06_S13_P
+
+# The size of a door.
+91.2   call KismetSystemLibrary GetComponentBounds IO_Actor_Door_C[0].Mesh

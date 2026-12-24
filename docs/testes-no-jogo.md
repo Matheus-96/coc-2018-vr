@@ -23,6 +23,8 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
 | `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
 | `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
+| `-Config <arquivo>` | Configuração do plugin no lugar de `profile\coc2018vr.ini` |
+| `-UevrOptions <arquivo>` | Opções do UEVR no lugar de `profile\config.txt` |
 | `-Explore <arquivo>` | Lista classes, objetos e valores do jogo em `explore.txt`. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md). Não funciona com `-Without` |
 | `-Restore` | Só desfaz o que um teste interrompido deixou. Ver abaixo |
 
@@ -34,6 +36,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `<nome>-left.png`, `<nome>-right.png` | As capturas do roteiro |
 | `headset.log`, `frames.csv`, `calls.csv`, `haptics.csv` | Ver [`headset-simulado.md`](headset-simulado.md) |
 | `uevr-log.txt`, `uevr-config.txt` | Log e configuração do UEVR nesta execução. As mensagens do plugin estão no log |
+| `coc2018vr.ini` | A configuração do plugin nesta execução |
 | `explore.txt` | A resposta aos pedidos do `-Explore` |
 | `saves\` | Os saves como o jogo os deixou, antes da restauração |
 | `crash\` | Relatórios de erro que o jogo gravou durante o teste, se houver |
@@ -52,7 +55,7 @@ As capturas do menu mostram o nome do usuário do Windows. Nada disso vai para o
 
 Os três são copiados e conferidos byte a byte antes de o jogo abrir. No fim, o que mudou volta, com a data original, o que o teste criou é apagado, tudo é conferido de novo e a cópia some. Isso acontece também se o jogo cair, se o tempo acabar ou se o `game.ps1` for interrompido.
 
-O teste usa os saves e o perfil do jogador como estão. No perfil, só durante o teste, ele instala o plugin compilado e força OpenXR e Native Stereo.
+O teste usa os saves e o perfil do jogador como estão. No perfil, só durante o teste, ele instala o plugin compilado e aplica o que está em `profile\`: troca as opções do `config.txt` do UEVR que o mod define e o `coc2018vr.ini` inteiro.
 
 **Se a pasta da cópia existir sem um teste rodando**, o teste foi cortado no meio, por queda de energia, por exemplo. O próximo se recusa a começar, porque alguém pode ter jogado depois. O jogo também pode ter ficado mudo no mixer do Windows, que guarda o volume de cada programa. Para devolver os arquivos e o som:
 
@@ -91,6 +94,16 @@ Do início do programa a uma cena em que se anda: a caverna do primeiro sonho. L
 O roteiro usa o último lugar, e o save do jogador não é escolhido. **Se um dia os quatro estiverem ocupados**, o A seguinte confirma a pergunta e o jogo grava por cima, até a restauração no fim do teste.
 
 Os tempos têm folga porque o roteiro não sabe em que tela o jogo está. Em um PC ocupado, confira nas capturas se ele se perdeu.
+
+## Roteiro `scenes.txt`
+
+Olha em volta em dois lugares, para comparar os olhos: a caverna do sonho e a mansão. Leva cerca de 2 min.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\scenes.txt -Explore runner\scripts\scenes-requests.txt
+```
+
+Carrega o primeiro lugar, que precisa ter um save de um trecho em que o jogador esteja livre. Os nomes das capturas da caverna só valem para um save do início do jogo. O número do lugar fica dentro do arquivo: renomear `SaveSlot_00.sav` não muda o lugar.
 
 ## Roteiros que saem pelo menu
 

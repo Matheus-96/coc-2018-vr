@@ -17,6 +17,10 @@ param(
     # Folder with the saves to use instead of the player's, like the "saves" of
     # an earlier test.
     [Parameter(ParameterSetName = 'Run')][string]$Saves,
+    # Settings of the mod to use instead of the ones in the folder "profile".
+    [Parameter(ParameterSetName = 'Run')][string]$Config,
+    # Options of UEVR to use instead of the ones in the folder "profile".
+    [Parameter(ParameterSetName = 'Run')][string]$UevrOptions,
     # What to list of the classes and objects of the game, in explore.txt. See
     # docs/mapa-do-jogo.md.
     [Parameter(ParameterSetName = 'Run')][string]$Explore
@@ -65,6 +69,13 @@ $options = [ordered]@{
     profile = Join-Path $env:APPDATA 'UnrealVRMod\CallOfCthulhu'
 }
 if ($Restore) { $options.restore = 1 }
+else {
+    if (-not $Config) { $Config = Join-Path $root 'profile\coc2018vr.ini' }
+    if (-not $UevrOptions) { $UevrOptions = Join-Path $root 'profile\config.txt' }
+    $options.config = Resolve-FullPath $Config
+    $options.'uevr-options' = Resolve-FullPath $UevrOptions
+    foreach ($path in $options.config, $options.'uevr-options') { if (-not (Test-Path -LiteralPath $path)) { throw "Not found: $path" } }
+}
 if ($Quit) { $options.quit = $Quit }
 if ($Without) { $options.without = $Without }
 if ($Saves) {

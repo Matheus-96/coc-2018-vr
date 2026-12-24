@@ -34,7 +34,7 @@ Fora do escopo: consoles, multiplayer, burlar DRM ou ativação, e redistribuir 
 | UEVR | Suporta UE 4.8 a 5.4 e tem sistema de plugins C++ | README de praydog/UEVR |
 | UEVR neste jogo | 1.05 funciona em Native Stereo com OpenXR | Sessão no headset, 2026-12-23 |
 
-Os objetos da Unreal que o mod usa, e como reconhecer cada estado do jogo, estão em `docs/mapa-do-jogo.md`.
+Os objetos da Unreal que o mod usa, e como reconhecer cada estado do jogo, estão em `docs/mapa-do-jogo.md`. O perfil do UEVR, a escala e os efeitos desligados, com o que foi medido, estão em `docs/perfil.md`.
 
 ## Decisões
 

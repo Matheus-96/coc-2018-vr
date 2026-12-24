@@ -32,6 +32,16 @@ void parsing() {
     CHECK(hand("\xEF\xBB\xBFmain_hand = left") == Hand::left);
     CHECK(hand("main_hand = left\nmain_hand = right") == Hand::right);
 
+    // Off unless asked for, each on its own.
+    CHECK(!Settings{}.motion_blur && !Settings{}.depth_of_field && !Settings{}.chromatic_aberration && !Settings{}.camera_shake);
+    CHECK((parse_settings("motion_blur = on").settings == Settings{.motion_blur = true}));
+    CHECK((parse_settings("depth_of_field = ON").settings == Settings{.depth_of_field = true}));
+    CHECK((parse_settings("chromatic_aberration = on").settings == Settings{.chromatic_aberration = true}));
+    CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
+    CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
+    CHECK(warnings("motion_blur = off") == 0);
+    CHECK(warnings("motion_blur = maybe") == 1);
+
     // Invalid content keeps the defaults, says so and does not stop the rest.
     CHECK(hand("main_hand = both") == Hand::right);
     CHECK(warnings("main_hand = both") == 1);

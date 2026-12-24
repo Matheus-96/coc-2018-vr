@@ -1,6 +1,7 @@
 // Entry point: everything here talks to UEVR. Logic that can be tested without
 // the game goes in the core library.
 #include "config.hpp"
+#include "effects.hpp"
 #include "engine_memory.hpp"
 #include "explorer.hpp"
 
@@ -33,8 +34,23 @@ public:
     void on_pre_engine_tick(uevr::API::UGameEngine* engine, float) override {
         fix_view_extensions(engine);
         if (explorer_) explorer_->tick();
+        effects_.tick(settings_);
         if (Clock::now() < next_poll_) return;
         guarded([&] { poll_config(); });
+    }
+
+    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
+        if (is_double || !position || !rotation) return; // not Unreal 4
+        coc::Vec3 place{position->x, position->y, position->z};
+        coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
+        effects_.move_camera(place, turn);
+        *position = {place.x, place.y, place.z};
+        *rotation = {turn.pitch, turn.yaw, turn.roll};
+    }
+
+    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int eye, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
+        if (!explorer_ || is_double || !position || !rotation) return;
+        explorer_->see(eye, {position->x, position->y, position->z}, {rotation->pitch, rotation->yaw, rotation->roll});
     }
 
 private:
@@ -74,11 +90,15 @@ private:
         for (const auto& warning : loaded->warnings) {
             api->log_warn("[coc2018vr] config: %s", warning.c_str());
         }
-        api->log_info("[coc2018vr] config: main_hand=%s", settings_.main_hand == coc::Hand::left ? "left" : "right");
+        const auto word = [](bool on) { return on ? "on" : "off"; };
+        api->log_info("[coc2018vr] config: main_hand=%s motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
+                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.motion_blur), word(settings_.depth_of_field),
+                      word(settings_.chromatic_aberration), word(settings_.camera_shake));
     }
 
     std::optional<coc::ConfigFile> config_;
     coc::Settings settings_;
+    coc::Effects effects_;
     coc::ViewExtensionsFix view_extensions_;
     std::unique_ptr<coc::Explorer> explorer_; // null unless a developer asks for it
     Clock::time_point next_poll_{};

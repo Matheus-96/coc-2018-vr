@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iterator>
 #include <system_error>
+#include <utility>
 
 namespace coc {
 namespace {
@@ -25,6 +26,14 @@ std::string lower(std::string_view text) {
     return result;
 }
 
+// Settings that are only on or off.
+constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
+    {"motion_blur", &Settings::motion_blur},
+    {"depth_of_field", &Settings::depth_of_field},
+    {"chromatic_aberration", &Settings::chromatic_aberration},
+    {"camera_shake", &Settings::camera_shake},
+};
+
 // Returns what is wrong with the line, or null. The text of the line stays out
 // of the message because the file may hold anything.
 const char* apply(std::string_view line, Settings& settings) {
@@ -37,6 +46,12 @@ const char* apply(std::string_view line, Settings& settings) {
         if (value == "left") settings.main_hand = Hand::left;
         else if (value == "right") settings.main_hand = Hand::right;
         else return "main_hand must be left or right";
+        return nullptr;
+    }
+    for (const auto& [known, member] : kSwitches) {
+        if (name != known) continue;
+        if (value != "on" && value != "off") return "expected on or off";
+        settings.*member = value == "on";
         return nullptr;
     }
     return "unknown setting";

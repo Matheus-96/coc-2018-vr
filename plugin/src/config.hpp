@@ -15,6 +15,11 @@ enum class Hand { left, right };
 // What the mod uses. The initial values are the defaults for anything missing.
 struct Settings {
     Hand main_hand = Hand::right;
+    // What the game does to the image and is bad for comfort in VR.
+    bool motion_blur = false;
+    bool depth_of_field = false;
+    bool chromatic_aberration = false;
+    bool camera_shake = false; // shakes, and the sway of walking
 
     bool operator==(const Settings&) const = default;
 };

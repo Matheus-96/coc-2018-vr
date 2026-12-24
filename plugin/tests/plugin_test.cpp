@@ -6,11 +6,13 @@
 #include <uevr/API.h>
 #include <windows.h>
 
+#include <algorithm>
 #include <cstdarg>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -48,7 +50,14 @@ bool keep_tick(UEVR_Engine_TickCb callback) {
 int g_malloc = 0;
 void* g_block[2]{};
 
-std::wstring g_command; // the last one given to the console of the game
+std::vector<std::wstring> g_commands; // given to the console of the game
+int g_motion_blur = 4, g_occlusion = 3; // the variables of this console
+
+void run_command(const wchar_t* command) {
+    g_commands.push_back(command);
+    if (g_commands.back().starts_with(L"r.MotionBlurQuality ")) g_motion_blur = std::stoi(g_commands.back().substr(20));
+    if (g_commands.back() == L"r.AmbientOcclusion.Compute 0") g_occlusion = 0;
+}
 
 bool logged(const std::string& text) { return g_log.find(text) != std::string::npos; }
 
@@ -94,7 +103,17 @@ int main(int argc, char** argv) {
     malloc_functions.malloc = [](UEVR_FMallocHandle, unsigned int size, unsigned int) -> void* { return size <= sizeof(g_block) ? g_block : nullptr; };
     sdk.malloc = &malloc_functions;
     UEVR_SDKFunctions sdk_functions{};
-    sdk_functions.execute_command = [](const wchar_t* command) { g_command = command; };
+    sdk_functions.execute_command = run_command;
+    sdk_functions.get_player_controller = [](int) -> UEVR_UObjectHandle { return nullptr; };
+    sdk_functions.get_local_pawn = [](int) -> UEVR_UObjectHandle { return nullptr; };
+    sdk_functions.get_console_manager = [] { return reinterpret_cast<UEVR_FConsoleManagerHandle>(&g_malloc); };
+    UEVR_ConsoleFunctions console{};
+    console.find_variable = [](UEVR_FConsoleManagerHandle, const wchar_t* name) {
+        int* const found = std::wstring(name) == L"r.MotionBlurQuality" ? &g_motion_blur : std::wstring(name) == L"r.AmbientOcclusion.Compute" ? &g_occlusion : nullptr;
+        return reinterpret_cast<UEVR_IConsoleVariableHandle>(found);
+    };
+    console.variable_get_int = [](UEVR_IConsoleVariableHandle variable) { return *reinterpret_cast<int*>(variable); };
+    sdk.console = &console;
     sdk.functions = &sdk_functions;
 
     CHECK(initialize(&param));
@@ -104,14 +123,29 @@ int main(int argc, char** argv) {
     CHECK(g_tick != nullptr);
     CHECK(logged("explore: on, 2 requests") == explore);
 
+    // Without a file the effects are off, also when the game turns one on again.
+    for (int i = 0; g_tick && i < 2; ++i) {
+        g_tick(nullptr, 0.1f);
+        CHECK(g_motion_blur == 0);
+        g_motion_blur = 3;
+    }
+    if (g_tick) g_tick(nullptr, 0.1f);
+    CHECK(g_motion_blur == 0);
+
     // Changing the file while the game runs changes the settings.
-    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\n";
+    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\nmotion_blur = on\n";
     g_log.clear();
     for (int i = 0; g_tick && i < 50 && g_log.empty(); ++i) {
         Sleep(100);
         g_tick(nullptr, 0.1f);
     }
-    CHECK(logged("main_hand=left"));
+    CHECK(logged("main_hand=left motion_blur=on depth_of_field=off"));
+    if (g_tick) g_tick(nullptr, 0.1f);
+    CHECK(g_motion_blur == 4); // what it was before the plugin
+    g_motion_blur = 1;
+    if (g_tick) g_tick(nullptr, 0.1f);
+    CHECK(g_motion_blur == 1);
+    CHECK(g_occlusion == 0); // a correction, with no setting
 
     // What UEVR puts in the engine moves to memory of the game.
     alignas(16) static std::byte engine[0x1000]{};
@@ -124,7 +158,7 @@ int main(int argc, char** argv) {
     CHECK(list == g_block && g_block[0] == &g_malloc);
     CHECK(logged("exit fix: view extensions moved"));
 
-    CHECK(g_command == (explore ? L"first command" : L""));
+    CHECK((std::ranges::count(g_commands, L"first command") == 1) == explore);
     CHECK(fs::exists(g_directory / "explore.txt") == explore);
     if (explore) {
         std::ifstream stream(g_directory / "explore.txt");

@@ -1,0 +1,46 @@
+# Looks around in two places, to compare the eyes: the cave of the first dream
+# and the mansion. Use it with -Explore runner\scripts\scenes-requests.txt, which
+# changes the place. Loads the first of the four slots, that has to have a save:
+# give one with -Saves. See docs/perfil.md.
+size 1056 1152
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+14       right a 1            # title
+14.3     right a 0
+17       left stick 0 -1      # Load Game
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1            # the first slot
+20.8     right a 0
+
+# Loading takes some 20 seconds, and then waits for a button.
+38       right a 1
+38.3     right a 0
+43       right a 1
+43.3     right a 0
+46       capture cave-grate
+47..47.1 right stick 1 0      # turns around
+48..48.1 right stick 0 0
+48.5     capture cave
+49..49.2 left stick 0 1       # walks, with the lamp
+52       capture cave-walking
+53..53.2 left stick 0 0
+
+# The mansion. A video starts, on a panel in front of the scene.
+80       right a 1
+80.3     right a 0
+86       right a 1
+86.3     right a 0
+92       capture mansion-0
+93       head rot 90 0 0
+93.5     capture mansion-90
+94       head rot 180 0 0
+94.5     capture mansion-180
+95       head rot 270 0 0
+95.5     capture mansion-270

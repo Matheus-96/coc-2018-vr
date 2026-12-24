@@ -34,10 +34,11 @@ add_library(core STATIC
   plugin/src/config.cpp
   plugin/src/engine_memory.cpp
   plugin/src/math.cpp
-  plugin/src/requests.cpp)
+  plugin/src/requests.cpp
+  plugin/src/steady.cpp)
 target_include_directories(core PUBLIC plugin/src)
 
-add_library(coc2018vr SHARED plugin/src/explorer.cpp plugin/src/plugin.cpp)
+add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/plugin.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -89,6 +90,10 @@ add_test(NAME engine_memory COMMAND engine_memory_test)
 add_executable(requests_test plugin/tests/requests_test.cpp)
 target_link_libraries(requests_test PRIVATE core)
 add_test(NAME requests COMMAND requests_test)
+
+add_executable(steady_test plugin/tests/steady_test.cpp)
+target_link_libraries(steady_test PRIVATE core)
+add_test(NAME steady COMMAND steady_test)
 
 # Loads the real DLL the way UEVR does, with a fake UEVR.
 add_executable(plugin_test plugin/tests/plugin_test.cpp)

@@ -345,6 +345,23 @@ void list_components(const Request& request, Lines& out) {
     }
 }
 
+// The variables of the console. A command has no value.
+void list_variables(const Request& request, Lines& out) {
+    auto* const console = API::get()->get_console_manager();
+    if (!console) return;
+    for (const auto& element : console->get_console_objects()) {
+        if (!element.key || !element.value) continue;
+        const std::string name = narrow(element.key);
+        if (!matches(request.subject, name)) continue;
+        if (element.value->as_command()) {
+            out.push_back("  " + name + " (command)");
+            continue;
+        }
+        const auto* const variable = static_cast<const API::IConsoleVariable*>(element.value);
+        out.push_back(std::format("  {} = {} ({})", name, variable->get_float(), variable->get_int()));
+    }
+}
+
 template <typename T> bool write_number(std::byte* address, const std::string& text) {
     T value{};
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -381,6 +398,7 @@ bool write_argument(const Property* property, std::byte* address, const std::str
         std::memcpy(address, &object, sizeof(object));
         return object || text == "null";
     }
+    if (type == "StructProperty") return text == "zero"; // the memory already is
     return false;
 }
 
@@ -417,6 +435,8 @@ void answer(const Request& request, Lines& out) {
     case Verb::objects: list_objects(request, out); break;
     case Verb::values: list_values(request, out); break;
     case Verb::components: list_components(request, out); break;
+    case Verb::cvars: list_variables(request, out); break;
+    case Verb::view: break; // answered by the explorer itself
     case Verb::call: call_function(request, out); break;
     case Verb::run:
         API::get()->execute_command(widen(request.subject));
@@ -443,6 +463,8 @@ const char* verb_name(Verb verb) {
     case Verb::objects: return "objects";
     case Verb::values: return "values";
     case Verb::components: return "components";
+    case Verb::cvars: return "cvars";
+    case Verb::view: return "view";
     case Verb::call: return "call";
     case Verb::run: return "run";
     }
@@ -484,12 +506,20 @@ double Explorer::time() const {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count();
 }
 
+void Explorer::see(int eye, Vec3 position, Rotator rotation) { eyes_[eye] = {position, rotation}; }
+
 void Explorer::tick() {
     if (next_ == requests_.size()) return;
     const double now = time();
     while (next_ < requests_.size() && requests_[next_].time <= now) {
         const Request& request = requests_[next_++];
         Lines lines;
+        if (request.verb == Verb::view) {
+            for (const auto& [eye, seen] : eyes_) {
+                lines.push_back(std::format("  eye {}: X={} Y={} Z={} Pitch={} Yaw={} Roll={}", eye, seen.position.x, seen.position.y, seen.position.z,
+                                            seen.rotation.pitch, seen.rotation.yaw, seen.rotation.roll));
+            }
+        }
         const bool complete = answer_guarded(request, lines);
         std::string asked = std::string(verb_name(request.verb)) + " " + request.subject;
         if (request.filter != "*") asked += " " + request.filter;

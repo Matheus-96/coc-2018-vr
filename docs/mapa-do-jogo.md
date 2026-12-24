@@ -24,12 +24,15 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | `objects CyaInteraction [filtro]` | Objetos vivos da classe |
 | `values pawn [filtro]` | Valores das propriedades |
 | `components pawn *Mesh*` | Componentes do ator: a quem estão presos, visibilidade, malha, intensidade da luz |
+| `cvars r.*Blur*` | Variáveis do console da Unreal e seus valores |
+| `view` | De onde a imagem de cada olho foi feita, depois do UEVR e do plugin |
 | `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
 | `run <comando>` | Comando do console da Unreal |
 
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
+- Um argumento de `call` que seja uma estrutura só pode ser `zero`.
 - `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
 - Só aparece o que está carregado. Uma classe de outro capítulo não existe para a ferramenta.
 
@@ -71,7 +74,8 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | Componente de câmera | **Não existe** no personagem | | [obs] |
 | Folha em uso | Uma `CyaCameraSheet`: osso, deslocamento, FOV e limites de giro | `TargetCamera` do gerente | [obs] |
 | De quem é a vista | `ViewTarget.Target` | Do gerente | [obs] |
-| Balanço | `CameraModifier_CameraShake` | Modificador do gerente | [obs] |
+| Tremores | `CameraModifier_CameraShake` | Modificador do gerente, em `CachedCameraShakeMod` | [obs] |
+| Balanço ao andar | O osso `Dummy_Camera`, que segue a animação | Diferença entre a câmera e o personagem. Medidas em [`perfil.md`](perfil.md) | [obs] |
 
 O gerente calcula a vista a partir da folha, do osso e do personagem. Quem quiser mudar a câmera mexe no resultado dele, não em um componente.
 
@@ -176,7 +180,7 @@ Com o mapeamento padrão do UEVR [obs]:
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogo em andamento; a partir do menu principal, o jogo caiu. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## O que não foi alcançado
 

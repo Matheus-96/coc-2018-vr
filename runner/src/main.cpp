@@ -93,8 +93,16 @@ coc::sim::Script read_script(const fs::path& path) {
     return parsed.script;
 }
 
-// Replaces the lines of these options and keeps the others.
-void set_options(const fs::path& path, const std::map<std::string, std::string>& options) {
+// Replaces the lines of the options that are in the profile of the mod and keeps
+// the others.
+void set_options(const fs::path& path, const fs::path& profile) {
+    std::map<std::string, std::string> options;
+    std::ifstream wanted(profile);
+    for (std::string line; std::getline(wanted, line);) {
+        const auto equals = line.find('=');
+        if (equals != std::string::npos) options[line.substr(0, equals)] = line.substr(equals + 1);
+    }
+    if (options.empty()) throw std::runtime_error("there are no options in " + profile.string());
     std::ifstream input(path);
     std::string text;
     for (std::string line; std::getline(input, line);) {
@@ -148,7 +156,8 @@ void play(const Options& options, const fs::path& out, const coc::sim::Script& s
         fs::copy(options[L"--saves"], saves, fs::copy_options::recursive);
     }
     fs::remove(profile / L"log.txt"); // the one collected has to be of this run
-    set_options(profile / L"config.txt", {{"Frontend_RequestedRuntime", "openxr_loader.dll"}, {"VR_RenderingMethod", "0"}});
+    set_options(profile / L"config.txt", options[L"--uevr-options"]);
+    fs::copy_file(options[L"--config"], profile / L"coc2018vr.ini", fs::copy_options::overwrite_existing);
 
     // Only this process and the game see them: the runtime of the system stays.
     SetEnvironmentVariableW(L"XR_RUNTIME_JSON", options[L"--headset"].c_str());
@@ -185,6 +194,7 @@ int collect(const Options& options, const fs::path& out, fs::file_time_type star
     for (const wchar_t* name : {L"log.txt", L"config.txt"}) {
         if (fs::exists(profile / name)) fs::copy_file(profile / name, out / (std::wstring(L"uevr-") + name), fs::copy_options::overwrite_existing);
     }
+    if (fs::exists(profile / L"coc2018vr.ini")) fs::copy_file(profile / L"coc2018vr.ini", out / L"coc2018vr.ini", fs::copy_options::overwrite_existing);
     int count = 0;
     if (!fs::exists(reports)) return count;
     for (const auto& entry : fs::directory_iterator(reports)) {

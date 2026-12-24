@@ -9,7 +9,7 @@
 
 namespace coc {
 
-enum class Verb { classes, describe, objects, values, components, call, run };
+enum class Verb { classes, describe, objects, values, components, cvars, view, call, run };
 
 // "12.5 values pawn *Light*"
 struct Request {
