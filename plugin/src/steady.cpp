@@ -1,7 +1,6 @@
 #include "steady.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 namespace coc {
 namespace {
@@ -11,9 +10,6 @@ constexpr float kSideways = 3.0f, kUpwards = 1.5f; // units
 constexpr float kAngle = 1.0f; // degrees
 
 float pull(float kept, float wanted, float leash) { return std::clamp(kept, wanted - leash, wanted + leash); }
-
-// The same angle, between -180 and 180 degrees.
-float shortest(float angle) { return std::remainder(angle, 360.0f); }
 
 float pull_angle(float kept, float wanted) {
     const float error = shortest(kept - wanted);

@@ -1,0 +1,103 @@
+# For new-game.txt: the view of each eye and the camera of the game while the
+# character wakes up, which the game plays by itself. See docs/corpo.md.
+
+96.00  view
+96.00  call controller.PlayerCameraManager GetCameraRotation
+96.00  call pawn IsInputLocked
+96.00  call pawn K2_GetActorLocation
+96.50  view
+96.50  call controller.PlayerCameraManager GetCameraRotation
+96.50  call pawn IsInputLocked
+96.50  call pawn K2_GetActorLocation
+97.00  view
+97.00  call controller.PlayerCameraManager GetCameraRotation
+97.00  call pawn IsInputLocked
+97.00  call pawn K2_GetActorLocation
+97.50  view
+97.50  call controller.PlayerCameraManager GetCameraRotation
+97.50  call pawn IsInputLocked
+97.50  call pawn K2_GetActorLocation
+98.00  view
+98.00  call controller.PlayerCameraManager GetCameraRotation
+98.00  call pawn IsInputLocked
+98.00  call pawn K2_GetActorLocation
+98.50  view
+98.50  call controller.PlayerCameraManager GetCameraRotation
+98.50  call pawn IsInputLocked
+98.50  call pawn K2_GetActorLocation
+99.00  view
+99.00  call controller.PlayerCameraManager GetCameraRotation
+99.00  call pawn IsInputLocked
+99.00  call pawn K2_GetActorLocation
+99.50  view
+99.50  call controller.PlayerCameraManager GetCameraRotation
+99.50  call pawn IsInputLocked
+99.50  call pawn K2_GetActorLocation
+100.00 view
+100.00 call controller.PlayerCameraManager GetCameraRotation
+100.00 call pawn IsInputLocked
+100.00 call pawn K2_GetActorLocation
+100.50 view
+100.50 call controller.PlayerCameraManager GetCameraRotation
+100.50 call pawn IsInputLocked
+100.50 call pawn K2_GetActorLocation
+101.00 view
+101.00 call controller.PlayerCameraManager GetCameraRotation
+101.00 call pawn IsInputLocked
+101.00 call pawn K2_GetActorLocation
+101.50 view
+101.50 call controller.PlayerCameraManager GetCameraRotation
+101.50 call pawn IsInputLocked
+101.50 call pawn K2_GetActorLocation
+102.00 view
+102.00 call controller.PlayerCameraManager GetCameraRotation
+102.00 call pawn IsInputLocked
+102.00 call pawn K2_GetActorLocation
+102.50 view
+102.50 call controller.PlayerCameraManager GetCameraRotation
+102.50 call pawn IsInputLocked
+102.50 call pawn K2_GetActorLocation
+103.00 view
+103.00 call controller.PlayerCameraManager GetCameraRotation
+103.00 call pawn IsInputLocked
+103.00 call pawn K2_GetActorLocation
+103.50 view
+103.50 call controller.PlayerCameraManager GetCameraRotation
+103.50 call pawn IsInputLocked
+103.50 call pawn K2_GetActorLocation
+104.00 view
+104.00 call controller.PlayerCameraManager GetCameraRotation
+104.00 call pawn IsInputLocked
+104.00 call pawn K2_GetActorLocation
+104.50 view
+104.50 call controller.PlayerCameraManager GetCameraRotation
+104.50 call pawn IsInputLocked
+104.50 call pawn K2_GetActorLocation
+105.00 view
+105.00 call controller.PlayerCameraManager GetCameraRotation
+105.00 call pawn IsInputLocked
+105.00 call pawn K2_GetActorLocation
+105.50 view
+105.50 call controller.PlayerCameraManager GetCameraRotation
+105.50 call pawn IsInputLocked
+105.50 call pawn K2_GetActorLocation
+106.00 view
+106.00 call controller.PlayerCameraManager GetCameraRotation
+106.00 call pawn IsInputLocked
+106.00 call pawn K2_GetActorLocation
+106.50 view
+106.50 call controller.PlayerCameraManager GetCameraRotation
+106.50 call pawn IsInputLocked
+106.50 call pawn K2_GetActorLocation
+107.00 view
+107.00 call controller.PlayerCameraManager GetCameraRotation
+107.00 call pawn IsInputLocked
+107.00 call pawn K2_GetActorLocation
+107.50 view
+107.50 call controller.PlayerCameraManager GetCameraRotation
+107.50 call pawn IsInputLocked
+107.50 call pawn K2_GetActorLocation
+108.00 view
+108.00 call controller.PlayerCameraManager GetCameraRotation
+108.00 call pawn IsInputLocked
+108.00 call pawn K2_GetActorLocation

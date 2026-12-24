@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
         Sleep(100);
         g_tick(nullptr, 0.1f);
     }
-    CHECK(logged("main_hand=left motion_blur=on depth_of_field=off"));
+    CHECK(logged("main_hand=left follow_head=on motion_blur=on depth_of_field=off"));
     if (g_tick) g_tick(nullptr, 0.1f);
     CHECK(g_motion_blur == 4); // what it was before the plugin
     g_motion_blur = 1;

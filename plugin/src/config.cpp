@@ -28,6 +28,7 @@ std::string lower(std::string_view text) {
 
 // Settings that are only on or off.
 constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
+    {"follow_head", &Settings::follow_head},
     {"motion_blur", &Settings::motion_blur},
     {"depth_of_field", &Settings::depth_of_field},
     {"chromatic_aberration", &Settings::chromatic_aberration},

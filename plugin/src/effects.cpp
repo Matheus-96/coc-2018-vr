@@ -102,26 +102,7 @@ void Effects::tick(const Settings& settings) {
     for (Quality& quality : qualities_) set_quality(quality, quality.wanted && settings.*quality.wanted);
     set_shakes(settings.camera_shake);
     hide_menu_fog();
-    steady_ = !settings.camera_shake;
     ++ticks_;
-}
-
-void Effects::move_camera(Vec3& position, Rotator& rotation) {
-    if (!steady_) return;
-    auto* const controller = API::get()->get_player_controller(0);
-    auto* const pawn = API::get()->get_local_pawn(0);
-    // In a scene the camera is another object. The first field of ViewTarget is its target.
-    if (!pawn || !controller || property<Object*>(camera_manager(), L"ViewTarget") != pawn) {
-        pawn_ = nullptr;
-        return;
-    }
-    if (pawn != pawn_) view_.reset();
-    pawn_ = pawn;
-    View anchor{{}, property<Rotator>(controller, L"ControlRotation")};
-    pawn->call_function(L"K2_GetActorLocation", &anchor.position);
-    const View steady = view_.steady({position, rotation}, anchor);
-    position = steady.position;
-    rotation = steady.rotation;
 }
 
 } // namespace coc

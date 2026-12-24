@@ -64,6 +64,8 @@ Rotator rotator_from_quat(Quat q) {
     return r;
 }
 
+float shortest(float angle) { return std::remainder(angle, 360.0f); }
+
 float meters_to_units(float meters, float units_per_meter) { return meters * units_per_meter; }
 float units_to_meters(float units, float units_per_meter) { return units / units_per_meter; }
 

@@ -39,6 +39,7 @@ void parsing() {
     CHECK((parse_settings("chromatic_aberration = on").settings == Settings{.chromatic_aberration = true}));
     CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
     CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
+    CHECK(Settings{}.follow_head && !parse_settings("follow_head = off").settings.follow_head);
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 

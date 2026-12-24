@@ -4,7 +4,6 @@
 #pragma once
 
 #include "config.hpp"
-#include "steady.hpp"
 
 #include <uevr/API.hpp>
 
@@ -14,10 +13,8 @@ namespace coc {
 
 class Effects {
 public:
-    // Both on the game thread. The first once per frame, the second for each
-    // eye, before UEVR adds the head to the camera of the game.
+    // On the game thread, once per frame.
     void tick(const Settings& settings);
-    void move_camera(Vec3& position, Rotator& rotation);
 
 private:
     struct Quality {
@@ -41,11 +38,7 @@ private:
     };
     int ticks_ = 0;
     bool shakes_off_ = false; // by us
-    bool steady_ = false;
-    SteadyView view_;
-    // Only to be compared.
-    const void* pawn_ = nullptr; // of the view above
-    const void* controller_ = nullptr;
+    const void* controller_ = nullptr; // only to be compared
     int map_ = 0; // the name of its map
 };
 

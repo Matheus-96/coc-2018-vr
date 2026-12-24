@@ -31,14 +31,16 @@ set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
 
 # Logic that needs neither the game nor UEVR.
 add_library(core STATIC
+  plugin/src/body.cpp
   plugin/src/config.cpp
   plugin/src/engine_memory.cpp
   plugin/src/math.cpp
+  plugin/src/menu_button.cpp
   plugin/src/requests.cpp
   plugin/src/steady.cpp)
 target_include_directories(core PUBLIC plugin/src)
 
-add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/plugin.cpp)
+add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/player.cpp plugin/src/plugin.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -94,6 +96,14 @@ add_test(NAME requests COMMAND requests_test)
 add_executable(steady_test plugin/tests/steady_test.cpp)
 target_link_libraries(steady_test PRIVATE core)
 add_test(NAME steady COMMAND steady_test)
+
+add_executable(body_test plugin/tests/body_test.cpp)
+target_link_libraries(body_test PRIVATE core)
+add_test(NAME body COMMAND body_test)
+
+add_executable(menu_button_test plugin/tests/menu_button_test.cpp)
+target_link_libraries(menu_button_test PRIVATE core)
+add_test(NAME menu_button COMMAND menu_button_test)
 
 # Loads the real DLL the way UEVR does, with a fake UEVR.
 add_executable(plugin_test plugin/tests/plugin_test.cpp)

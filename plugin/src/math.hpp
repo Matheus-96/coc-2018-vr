@@ -41,6 +41,9 @@ Quat quat_from_rotator(Rotator r);
 // returned as zero and yaw carries all of it.
 Rotator rotator_from_quat(Quat q);
 
+// The same angle in degrees, between -180 and 180.
+float shortest(float angle);
+
 float meters_to_units(float meters, float units_per_meter = kDefaultUnitsPerMeter);
 float units_to_meters(float units, float units_per_meter = kDefaultUnitsPerMeter);
 

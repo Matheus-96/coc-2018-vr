@@ -4,6 +4,7 @@
 #include "effects.hpp"
 #include "engine_memory.hpp"
 #include "explorer.hpp"
+#include "player.hpp"
 
 #include <uevr/Plugin.hpp>
 
@@ -31,19 +32,24 @@ public:
         });
     }
 
-    void on_pre_engine_tick(uevr::API::UGameEngine* engine, float) override {
+    void on_pre_engine_tick(uevr::API::UGameEngine* engine, float delta) override {
         fix_view_extensions(engine);
         if (explorer_) explorer_->tick();
         effects_.tick(settings_);
+        player_.tick(settings_, delta);
         if (Clock::now() < next_poll_) return;
         guarded([&] { poll_config(); });
     }
 
-    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
+    void on_xinput_get_state(uint32_t* result, uint32_t index, XINPUT_STATE* state) override {
+        if (result && state) player_.read_gamepad(*result, index, *state);
+    }
+
+    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float units_per_meter, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
         if (is_double || !position || !rotation) return; // not Unreal 4
         coc::Vec3 place{position->x, position->y, position->z};
         coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
-        effects_.move_camera(place, turn);
+        player_.move_camera(place, turn, units_per_meter);
         *position = {place.x, place.y, place.z};
         *rotation = {turn.pitch, turn.yaw, turn.roll};
     }
@@ -91,14 +97,15 @@ private:
             api->log_warn("[coc2018vr] config: %s", warning.c_str());
         }
         const auto word = [](bool on) { return on ? "on" : "off"; };
-        api->log_info("[coc2018vr] config: main_hand=%s motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
-                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.motion_blur), word(settings_.depth_of_field),
+        api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
+                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), word(settings_.motion_blur), word(settings_.depth_of_field),
                       word(settings_.chromatic_aberration), word(settings_.camera_shake));
     }
 
     std::optional<coc::ConfigFile> config_;
     coc::Settings settings_;
     coc::Effects effects_;
+    coc::Player player_;
     coc::ViewExtensionsFix view_extensions_;
     std::unique_ptr<coc::Explorer> explorer_; // null unless a developer asks for it
     Clock::time_point next_poll_{};

@@ -1,3 +1,7 @@
 Frontend_RequestedRuntime=openxr_loader.dll
 VR_RenderingMethod=0
 VR_WorldScale=1.000000
+VR_AimMethod=0
+VR_DecoupledPitch=false
+VR_MovementOrientation=0
+VR_RoomscaleMovement=false
