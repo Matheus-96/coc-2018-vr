@@ -22,6 +22,8 @@ struct Sign {
 // Once, from the game thread. False when there is no way to draw them: without
 // OpenXR, or without the hook. The interface of the game is then left alone.
 bool start_signs();
+// False after one could not be drawn, until the device is reset.
+bool signs_work();
 // What is seen from the next frame on.
 void show_signs(std::vector<Sign> signs);
 // The device of the game is going away.

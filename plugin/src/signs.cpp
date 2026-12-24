@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <mutex>
 
 namespace coc {
@@ -39,13 +40,14 @@ struct Slot {
 };
 
 struct State {
-    std::mutex mutex; // the game thread gives the signs, another one draws them
+    std::mutex giving; // of the signs only: the game thread never waits for a frame to be sent
     std::vector<Sign> signs;
+    std::mutex drawing; // of all the rest
     Functions xr;
     PFN_xrEndFrame end_frame{}; // the one of the runtime
     XrSession session = XR_NULL_HANDLE;
     std::array<Slot, kMostSigns> slots;
-    bool failed = false;
+    std::atomic<bool> failed = false;
     bool seen = false, drawn = false; // each told once in the log
 };
 
@@ -111,13 +113,18 @@ bool fill(State& s, Slot& slot, const std::shared_ptr<const Picture>& picture) {
 
 XrResult XRAPI_CALL end_frame(XrSession session, const XrFrameEndInfo* info) {
     State& s = state();
-    const std::scoped_lock lock(s.mutex);
+    const std::scoped_lock lock(s.drawing);
+    std::vector<Sign> signs;
+    {
+        const std::scoped_lock given(s.giving);
+        signs = s.signs;
+    }
     const auto* const openxr = API::get()->param()->openxr;
     if (!s.seen) {
         s.seen = true;
         API::get()->log_info("[coc2018vr] signs: frames of session %p, that of UEVR is %p", session, openxr->get_xr_session());
     }
-    if (!info || info->layerCount == 0 || s.signs.empty() || s.failed || session != reinterpret_cast<XrSession>(openxr->get_xr_session())) {
+    if (!info || info->layerCount == 0 || signs.empty() || s.failed || session != reinterpret_cast<XrSession>(openxr->get_xr_session())) {
         return s.end_frame(session, info);
     }
     if (session != s.session) {
@@ -126,8 +133,8 @@ XrResult XRAPI_CALL end_frame(XrSession session, const XrFrameEndInfo* info) {
     }
     std::array<XrCompositionLayerQuad, kMostSigns> quads{};
     std::vector<const XrCompositionLayerBaseHeader*> layers(info->layers, info->layers + info->layerCount);
-    for (std::size_t i = 0; i < std::min(s.signs.size(), kMostSigns); ++i) {
-        const Sign& sign = s.signs[i];
+    for (std::size_t i = 0; i < std::min(signs.size(), kMostSigns); ++i) {
+        const Sign& sign = signs[i];
         if (!sign.picture || sign.picture->width <= 0 || sign.width <= 0) continue;
         if (!fill(s, s.slots[i], sign.picture)) {
             s.failed = true;
@@ -203,7 +210,7 @@ bool start_signs() {
         api->log_warn("[coc2018vr] signs: off, there is no OpenXR to draw them with");
         return false;
     }
-    const std::scoped_lock lock(s.mutex); // the hook waits for the original
+    const std::scoped_lock lock(s.drawing); // the hook waits for the original
     if (api->param()->functions->register_inline_hook(reinterpret_cast<void*>(target), reinterpret_cast<void*>(&end_frame), reinterpret_cast<void**>(&s.end_frame)) < 0 || !s.end_frame) {
         api->log_warn("[coc2018vr] signs: off, the end of the frame could not be hooked");
         return false;
@@ -212,15 +219,17 @@ bool start_signs() {
     return true;
 }
 
+bool signs_work() { return !state().failed; }
+
 void show_signs(std::vector<Sign> signs) {
     State& s = state();
-    const std::scoped_lock lock(s.mutex);
+    const std::scoped_lock lock(s.giving);
     s.signs = std::move(signs);
 }
 
 void reset_signs() {
     State& s = state();
-    const std::scoped_lock lock(s.mutex);
+    const std::scoped_lock lock(s.drawing, s.giving);
     forget(s, true);
     s.signs.clear();
     s.failed = false;

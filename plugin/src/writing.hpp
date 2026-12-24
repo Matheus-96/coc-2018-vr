@@ -29,7 +29,7 @@ public:
 
     // On the game thread, once per frame. Draws says whether the mod can write
     // in the room, and playing whether the character is free in the world.
-    Writing read(const Settings& settings, bool draws, bool playing, float seconds);
+    Writing read(const Settings& settings, bool draws, bool playing);
 
 private:
     struct Found {
@@ -37,13 +37,13 @@ private:
         int index; // in the array of objects, to notice that it is gone
     };
 
-    void find_widgets();
+    void find_widgets(); // goes through some of the objects, and on from there in the next frame
     std::wstring subtitle(bool hide);
     std::vector<Prompt> prompts();
     void crosshair(bool shown);
 
     std::vector<Found> subtitles_, cinematics_, huds_;
-    float until_search_ = 0;
+    int next_ = 0; // object to look at
     bool hidden_ = false; // the subtitles of the game
     std::wstring last_; // subtitle, for the log
     std::size_t last_prompts_ = 0;

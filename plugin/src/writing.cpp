@@ -11,7 +11,7 @@ namespace {
 using uevr::API;
 using Object = API::UObject;
 
-constexpr float kSearchEvery = 1; // seconds: it goes through all the objects
+constexpr int kObjectsPerFrame = 4000; // all of them at once would delay the frame
 constexpr std::uint8_t kCollapsed = 1, kHidden = 2, kShown = 4; // ESlateVisibility; shown lets the pointer through
 
 struct String {
@@ -43,7 +43,7 @@ bool visible(const Object* widget) {
 // The colour of a user widget does not work for this: the game draws it the same.
 void hide(Object* widget, bool hidden) {
     std::uint8_t visibility = hidden ? kHidden : kShown;
-    if (widget) widget->call_function(L"SetVisibility", &visibility);
+    if (widget && property<std::uint8_t>(widget, L"Visibility") != visibility) widget->call_function(L"SetVisibility", &visibility);
 }
 
 // Of a block of text, which its opacity leaves.
@@ -60,8 +60,8 @@ void opacity(Object* widget, float alpha) {
 // Only the game can read a text of it, in the language it is in.
 std::wstring text(const Object* object, const wchar_t* name) {
     const auto* const data = object ? static_cast<const std::byte*>(object->get_property_data(name)) : nullptr;
-    auto* const type = API::get()->find_uobject<API::UClass>(L"Class /Script/Engine.KismetTextLibrary");
-    auto* const function = type ? type->find_function(L"Conv_TextToString") : nullptr;
+    static auto* const type = API::get()->find_uobject<API::UClass>(L"Class /Script/Engine.KismetTextLibrary");
+    static auto* const function = type ? type->find_function(L"Conv_TextToString") : nullptr;
     struct {
         std::byte text[24];
         String result;
@@ -77,20 +77,25 @@ std::wstring text(const Object* object, const wchar_t* name) {
 } // namespace
 
 void GameWriting::find_widgets() {
-    subtitles_.clear(), cinematics_.clear(), huds_.clear();
-    const int subtitle = API::FName(L"Subtitle_C").comparison_index;
-    const int cinematic = API::FName(L"Cinematic_C").comparison_index;
-    const int hud = API::FName(L"PlayerHud_C").comparison_index;
+    static const int subtitle = API::FName(L"Subtitle_C").comparison_index;
+    static const int cinematic = API::FName(L"Cinematic_C").comparison_index;
+    static const int hud = API::FName(L"PlayerHud_C").comparison_index;
     const auto* const array = API::FUObjectArray::get();
-    for (int i = 0; i < array->get_object_count(); ++i) {
+    const int count = array->get_object_count(), end = std::min(count, next_ + kObjectsPerFrame);
+    for (int i = next_; i < end; ++i) {
         const auto* const item = array->get_item(i);
         Object* const object = item ? reinterpret_cast<Object*>(item->object) : nullptr;
         const auto* const type = object ? object->get_class() : nullptr;
         if (!type) continue;
         const int name = type->get_fname()->comparison_index;
         auto* const list = name == subtitle ? &subtitles_ : name == cinematic ? &cinematics_ : name == hud ? &huds_ : nullptr;
-        if (list && type->get_class_default_object() != object) list->push_back({object, i});
+        if (!list || type->get_class_default_object() == object) continue;
+        if (std::ranges::none_of(*list, [&](const Found& known) { return known.object == object && known.index == i; })) list->push_back({object, i});
     }
+    next_ = end;
+    if (end < count) return;
+    next_ = 0;
+    for (auto* const list : {&subtitles_, &cinematics_, &huds_}) std::erase_if(*list, [](const Found& known) { return !alive(known.object, known.index); });
 }
 
 std::wstring GameWriting::subtitle(bool hidden) {
@@ -144,7 +149,8 @@ std::vector<Prompt> GameWriting::prompts() {
             const std::wstring description = text(interaction, L"Description");
             prompt.label = description.empty() ? L"Ⓐ" : L"Ⓐ " + description;
         }
-        result.push_back(std::move(prompt));
+        // First, because there is a limit to how many are drawn.
+        result.insert(focused ? result.begin() : result.end(), std::move(prompt));
     }
     return result;
 }
@@ -155,11 +161,8 @@ void GameWriting::crosshair(bool shown) {
     }
 }
 
-Writing GameWriting::read(const Settings& settings, bool draws, bool playing, float seconds) {
-    if ((until_search_ -= seconds) <= 0) {
-        until_search_ = kSearchEvery;
-        find_widgets();
-    }
+Writing GameWriting::read(const Settings& settings, bool draws, bool playing) {
+    find_widgets();
     crosshair(settings.crosshair);
     Writing writing;
     writing.subtitle = subtitle(draws && settings.subtitles);

@@ -116,7 +116,7 @@ public:
         const float scale = player_.units_per_meter(units_per_meter);
         if (!flat_) room_.move_camera(place, turn, scale);
         camera_ = {place, coc::quat_from_rotator(turn)};
-        units_per_meter_ = scale;
+        tracking_ = room_.current(scale);
         *position = {place.x, place.y, place.z};
         *rotation = {turn.pitch, turn.yaw, turn.roll};
     }
@@ -161,14 +161,15 @@ private:
 
     // The subtitle and the prompts, in the room.
     void write(std::optional<coc::Screen> shown, coc::Show show, float delta) {
-        if (!shown) return; // no screen yet, so nothing of the game is there to read or hide
+        if (!shown) return coc::show_signs({}); // nothing of the game is there to read or hide
         if (!draws_ && !signs_tried_) {
             signs_tried_ = true; // once: UEVR has its runtime by the first screen
             draws_ = coc::start_signs();
         }
         const bool spoken = *shown != coc::Screen::menu && *shown != coc::Screen::inventory && *shown != coc::Screen::document && *shown != coc::Screen::loading;
-        const auto writing = writing_.read(settings_, draws_, shown == coc::Screen::game && show == coc::Show::world, delta);
-        if (!draws_) return;
+        const bool draws = draws_ && coc::signs_work();
+        const auto writing = writing_.read(settings_, draws, shown == coc::Screen::game && show == coc::Show::world);
+        if (!draws) return;
 
         std::vector<coc::Sign> signs;
         const coc::Pose head = coc::headset();
@@ -182,19 +183,17 @@ private:
             const auto pose = subtitle_place_.update(head, settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_follow, delta);
             signs.push_back({picture, pose, metres * static_cast<float>(picture->width)});
         }
-        const coc::Tracking tracking = room_.current(units_per_meter_);
         std::size_t prompt = 0;
         for (const auto& [world, label] : writing.prompts) {
             if (signs.size() == coc::kMostSigns) break;
-            const coc::Vec3 place = coc::stage_from_world(camera_, world, tracking);
+            const coc::Vec3 place = coc::stage_from_world(camera_, world, tracking_);
             const float away = coc::length(place - head.position);
             std::shared_ptr<const coc::Picture> picture;
             float width = away * kDotAngle;
             if (label.empty()) picture = dot_;
             else {
-                picture = draw(prompt_, label);
+                picture = draw(prompts_[prompt++], label);
                 width = away * kLine * kPromptLine / kFont * static_cast<float>(picture->width);
-                ++prompt;
             }
             signs.push_back({picture, {place, coc::facing(place, head.position)}, width});
         }
@@ -281,12 +280,13 @@ private:
     bool was_panel_ = false;
     coc::GameWriting writing_;
     coc::SubtitlePlace subtitle_place_;
-    Drawn subtitle_, prompt_;
+    Drawn subtitle_;
+    std::array<Drawn, coc::kMostSigns> prompts_; // more than one object may be in focus
     const std::shared_ptr<const coc::Picture> dot_ = std::make_shared<const coc::Picture>(coc::draw_dot(kDot));
     float silent_ = 0;
     bool signs_tried_ = false, draws_ = false;
     coc::CameraPose camera_{}; // of the game, as UEVR receives it
-    float units_per_meter_ = coc::kDefaultUnitsPerMeter;
+    coc::Tracking tracking_{}; // of UEVR, at the time of that camera
     coc::Player player_{room_};
     coc::PanelBackground darkness_;
     coc::ViewExtensionsFix view_extensions_;
