@@ -1,0 +1,31 @@
+# The basis of docs/mapa-do-jogo.md, for -Explore. The times are those of
+# new-game.txt:
+#   scripts\game.ps1 -Script runner\scripts\new-game.txt -Explore runner\scripts\explore-requests.txt
+
+12     values CyaStateGame StateStack     # title
+24     values CyaStateGame StateStack     # main menu
+30     values CyaStateGame StateStack     # slots
+40     values CyaStateGame StateStack     # loading
+80     values CyaStateGame StateStack     # video
+140    values CyaStateGame StateStack     # the hands on the grate
+140.2  values CyaPlayerCameraManager ViewTarget
+
+# Playing.
+150    values CyaStateGame StateStack
+150.1  components pawn *Mesh*
+150.2  values controller PlayerCameraManager
+150.3  values CyaPlayerCameraManager *Camera*
+150.4  values controller.InteractionManager
+150.5  values pawn.InteractiveObjectComponent InteractiveObject
+150.6  values pawn.AnimSyncComponent Playing
+150.7  call pawn IsInHideout
+150.8  class CyaPlayerController Request*
+150.9  values Engine *FrameRate*
+151    values GameUserSettings FrameRateLimit
+151.1  classes *Torchlight*
+
+# The lighter in the left hand.
+151.2  call pawn AddItem ItemSheet_Lighter_C 1 true
+151.4  call controller Request_Item ItemSheet_Lighter_C
+154.5  values pawn.GetInventory() Slots
+154.6  components Item_Lighter_C *Light*

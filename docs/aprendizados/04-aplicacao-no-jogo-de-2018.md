@@ -11,7 +11,7 @@ Leitura estática, feita antes da primeira sessão. O que se viu com o jogo aber
 | SHA-1 | `0c0173d07c6bd649d7079cf641f34450f365fada` |
 | Nome interno do projeto | `Cya` |
 | Engine | **Unreal Engine 4.15** (`++UE4+Release-4.15`) |
-| API gráfica | Importa D3D11; D3D12 e Vulkan só com carga tardia. A que roda de fato: a confirmar |
+| API gráfica | Importa D3D11; D3D12 e Vulkan só com carga tardia. A que roda é D3D11 |
 | Entrada | XInput 1.3 |
 | Áudio | Wwise |
 | Pacotes | 27 `.pak`, formato versão 3; índice do `pakchunk0` legível, sem criptografia |
@@ -86,6 +86,6 @@ Lidos do índice dos 27 `.pak` (25.266 arquivos, nenhum criptografado). Nada foi
 
 ## Perguntas em aberto
 
-- A malha dos braços é separada do corpo, ou os braços fazem parte dele?
-- O lampião e o isqueiro são luz dinâmica presa ao jogador?
-- Há limite de fps, e o que quebra acima dele?
+Respondidas em [`../mapa-do-jogo.md`](../mapa-do-jogo.md): os braços fazem parte do corpo, as luzes são dinâmicas e presas ao item na mão, e não há limite de fps até 72.
+
+- O que quebra acima de 72 fps?

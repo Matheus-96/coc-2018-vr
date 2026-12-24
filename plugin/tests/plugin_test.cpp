@@ -1,5 +1,6 @@
 // Loads the DLL the way UEVR does and checks what it writes to the log.
-// Usage: plugin_test <dll> <expected version>
+// Usage: plugin_test <dll> <expected version> [explore]
+// The last word turns on the exploration tool, which is off for players.
 #include "check.hpp"
 
 #include <uevr/API.h>
@@ -8,6 +9,7 @@
 #include <cstdarg>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 namespace fs = std::filesystem;
@@ -46,14 +48,22 @@ bool keep_tick(UEVR_Engine_TickCb callback) {
 int g_malloc = 0;
 void* g_block[2]{};
 
+std::wstring g_command; // the last one given to the console of the game
+
 bool logged(const std::string& text) { return g_log.find(text) != std::string::npos; }
 
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 3) return 2;
+    if (argc != 3 && argc != 4) return 2;
+    const bool explore = argc == 4;
     g_directory = fs::temp_directory_path() / ("coc2018vr-plugin-" + std::to_string(GetCurrentProcessId()));
     fs::create_directories(g_directory);
+    if (explore) {
+        std::ofstream(g_directory / "requests.txt") << "0 run first command\n9999 run too late\n";
+        SetEnvironmentVariableW(L"COC2018VR_EXPLORE", (g_directory / "requests.txt").c_str());
+    }
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE_OUT", g_directory.c_str());
 
     const HMODULE dll = LoadLibraryA(argv[1]);
     CHECK(dll != nullptr);
@@ -83,12 +93,16 @@ int main(int argc, char** argv) {
     malloc_functions.get = [] { return reinterpret_cast<UEVR_FMallocHandle>(&g_malloc); };
     malloc_functions.malloc = [](UEVR_FMallocHandle, unsigned int size, unsigned int) -> void* { return size <= sizeof(g_block) ? g_block : nullptr; };
     sdk.malloc = &malloc_functions;
+    UEVR_SDKFunctions sdk_functions{};
+    sdk_functions.execute_command = [](const wchar_t* command) { g_command = command; };
+    sdk.functions = &sdk_functions;
 
     CHECK(initialize(&param));
     CHECK(logged(std::string("[coc2018vr] version ") + argv[2] + " loaded"));
     CHECK(logged("file not found"));
     CHECK(logged("main_hand=right"));
     CHECK(g_tick != nullptr);
+    CHECK(logged("explore: on, 2 requests") == explore);
 
     // Changing the file while the game runs changes the settings.
     std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\n";
@@ -110,7 +124,18 @@ int main(int argc, char** argv) {
     CHECK(list == g_block && g_block[0] == &g_malloc);
     CHECK(logged("exit fix: view extensions moved"));
 
-    fs::remove_all(g_directory);
+    CHECK(g_command == (explore ? L"first command" : L""));
+    CHECK(fs::exists(g_directory / "explore.txt") == explore);
+    if (explore) {
+        std::ifstream stream(g_directory / "explore.txt");
+        const std::string text{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+        CHECK(text.starts_with("== "));
+        CHECK(text.find("line 1: run first command\ndone\n") != std::string::npos);
+        CHECK(text.find("too late") == std::string::npos);
+    }
+
+    std::error_code in_use; // explore.txt is open until the process ends
+    fs::remove_all(g_directory, in_use);
     if (g_failures > 0) std::printf("log:\n%s", g_log.c_str());
     return test_result();
 }

@@ -31,7 +31,9 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | Caminho | Conteúdo |
 |---|---|
 | `CMakeLists.txt` | Alvos, testes e a versão do plugin (`project(... VERSION ...)`) |
-| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui se fala com o UEVR |
+| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui e no `explorer.cpp` se fala com o UEVR |
+| `plugin/src/explorer.*` | Ferramenta que lista os objetos do jogo, desligada por padrão. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md) |
+| `plugin/src/requests.*` | Leitura dos pedidos dessa ferramenta |
 | `plugin/src/math.*` | Posição, rotação, metros e unidades, eixos do OpenXR e da Unreal |
 | `plugin/src/config.*` | Arquivo de configuração |
 | `plugin/src/engine_memory.*` | Correção do erro ao sair. Ver [`saida-do-jogo.md`](saida-do-jogo.md) |

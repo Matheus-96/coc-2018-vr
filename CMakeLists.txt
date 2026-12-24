@@ -94,6 +94,7 @@ add_test(NAME requests COMMAND requests_test)
 add_executable(plugin_test plugin/tests/plugin_test.cpp)
 target_include_directories(plugin_test SYSTEM PRIVATE plugin/third_party/uevr)
 add_test(NAME plugin COMMAND plugin_test $<TARGET_FILE:coc2018vr> ${PROJECT_VERSION})
+add_test(NAME plugin_explore COMMAND plugin_test $<TARGET_FILE:coc2018vr> ${PROJECT_VERSION} explore)
 
 add_executable(script_test simulator/tests/script_test.cpp)
 target_link_libraries(script_test PRIVATE headset)

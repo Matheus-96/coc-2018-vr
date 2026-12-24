@@ -1,0 +1,187 @@
+# Mapa do jogo
+
+Que objetos da Unreal o mod vai usar, e como chegar a cada um. Só nomes: nada aqui é código do jogo.
+
+Visto em 2026-12-24, na versão GOG, com o jogo aberto em segundo plano, UEVR 1.05 e o [headset simulado](headset-simulado.md). Os trechos foram a caverna do sonho (`M01_S05`), o porto (`M02_S08`), o hospital (`M04_S09`) e a galeria (`M06_S13`).
+
+- **[obs]**: visto no jogo, pela ferramenta abaixo ou nas capturas.
+- **[hip]**: deduzido de nomes ou de um caso parecido. Confirme antes de usar.
+
+## A ferramenta
+
+O plugin lista classes, propriedades e funções do jogo. **Vem desligada**: só funciona com a variável de ambiente `COC2018VR_EXPLORE`, que o `game.ps1` define com `-Explore`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\new-game.txt -Explore runner\scripts\explore-requests.txt
+```
+
+A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada linha do pedido é `<segundos> <verbo> <assunto> [filtro]`, no relógio do roteiro. `#` começa um comentário.
+
+| Verbo | O que lista |
+|---|---|
+| `classes Cya*Player*` | Classes carregadas com esse nome, e de quem herdam |
+| `class CyaInventory [filtro]` | Propriedades e funções da classe e das que ela herda |
+| `objects CyaInteraction [filtro]` | Objetos vivos da classe |
+| `values pawn [filtro]` | Valores das propriedades |
+| `components pawn *Mesh*` | Componentes do ator: a quem estão presos, visibilidade, malha, intensidade da luz |
+| `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
+| `run <comando>` | Comando do console da Unreal |
+
+- O assunto é `pawn`, `controller`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
+- O filtro aceita `*` e ignora maiúsculas.
+- Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
+- `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
+- Só aparece o que está carregado. Uma classe de outro capítulo não existe para a ferramenta.
+
+## Jogador
+
+| Item | Nome | Como achar | |
+|---|---|---|---|
+| Personagem | `Character_Player_Base_C`, de `CyaPlayerCharacter` < `CyaCharacter` | `get_local_pawn(0)` do UEVR | [obs] |
+| Outro personagem | `Character_Player_Nurse_C`, no hospital | O mesmo caminho | [obs] |
+| Outros | `Character_Player_Artist`, `Character_Player_Thief` | Só o nome nos pacotes | [hip] |
+| Controlador | `PlayerController_C`, de `CyaPlayerController` | `get_player_controller(0)` | [obs] |
+| Inventário | `Inventory_Player_C`, de `CyaInventory` | Função `GetInventory()` do personagem | [obs] |
+
+- **Compare com `CyaPlayerCharacter`, nunca com `Character_Player_Base_C`.** O jogador troca de personagem.
+- **Pergunte de novo a cada carga.** Objetos da carga anterior continuam vivos por um tempo, e "o primeiro da classe" pode ser um deles. Parta sempre do personagem ou do controlador.
+- A propriedade `Inventory` do personagem é nula. Só a função serve.
+- O controlador tem uma função para cada ação: `Request_Lights`, `Request_Item(classe)`, `Request_Crouch`, `Request_Run`, `Request_Fire`, `Request_Aim`, `Request_Skip`, `Request_Pause`, `Request_InvestigationFile`. Vistas funcionando: `Request_Lights`, `Request_Item` e `Request_InvestigationFile`. `Request_Diary` não fez nada no porto.
+- O personagem diz o que está preso: `IsMoveLocked()`, `IsLookLocked()`, `IsInputLocked()`.
+
+## Corpo e braços
+
+| Item | Nome | Como achar | |
+|---|---|---|---|
+| Corpo visível, com os braços | `FirstPersonMesh` (`SkeletalMeshComponent`) | Componente do personagem, preso a `BodyAwareness`; também em `BodyAwarenessMeshes[0]` | [obs] |
+| Corpo escondido | `CharacterMesh0` (`Character.Mesh`) | `bVisible=false` em jogo | [obs] |
+| Encaixe da mão esquerda | `Bip001-PropL` | Em `FirstPersonMesh` | [obs] |
+| Encaixe da mão direita | `Bip001-PropR` | Em `FirstPersonMesh` | [obs] |
+
+- **Os braços não são uma malha separada.** Fazem parte do corpo, com um material próprio para as mãos.
+- A malha muda com a roupa: `SKM_private` no sonho (156 ossos), `SKM_private_coat` no porto e na galeria. Não guarde o nome dela.
+- A referência do corpo à câmera é o osso `Dummy_Camera`.
+- Para esconder só os braços há `HideBoneByName`, da engine. Não foi testado [hip].
+
+## Câmera
+
+| Item | Nome | Como achar | |
+|---|---|---|---|
+| Gerente | `PlayerCameraManager_C`, de `CyaPlayerCameraManager` | `PlayerCameraManager` do controlador | [obs] |
+| Componente de câmera | **Não existe** no personagem | | [obs] |
+| Folha em uso | Uma `CyaCameraSheet`: osso, deslocamento, FOV e limites de giro | `TargetCamera` do gerente | [obs] |
+| De quem é a vista | `ViewTarget.Target` | Do gerente | [obs] |
+| Balanço | `CameraModifier_CameraShake` | Modificador do gerente | [obs] |
+
+O gerente calcula a vista a partir da folha, do osso e do personagem. Quem quiser mudar a câmera mexe no resultado dele, não em um componente.
+
+| Folha | Quando | FOV |
+|---|---|---|
+| `Camera_Idle_C`, `Camera_Walk_C` | Em jogo | 80 |
+| `Camera_Hideout_C` | Dentro de um esconderijo | 85 |
+| `Camera_MediumShot_C` | Diálogo no hospital | não anotado |
+
+## Item na mão
+
+`GetInventory()` tem `Slots`: **0 é a mão esquerda, 1 é a direita** [obs]. Cada um traz a ficha (`ID`), o ator (`Item`) e se está escondido (`Hidden`). Vazio, os dois primeiros são nulos.
+
+| Item | Ficha | Ator | Mão | |
+|---|---|---|---|---|
+| Lampião | `ItemSheet_Lamp_C`, `ItemSheet_Lamp_Infinite_C` | `Item_Lamp_C` | Esquerda | [obs] |
+| Isqueiro | `ItemSheet_Lighter_C` | `Item_Lighter_C` | Esquerda | [obs] |
+| Colt | `WeaponSheet_Colt_C` | `Item_Colt_C`, de `CyaItem_Gun` | Direita | [obs] |
+| Lampião de outro tipo | `ItemSheet_LampHuman_C` | `Item_LampHuman_C` | Esquerda | [hip] |
+| Lanterna | `ItemSheet_Torchlight` | `Item_Torchlight` | | [hip] |
+| Gancho, adaga, remédio | | `Item_Hook_C`, `Item_Dagger_Base_C`, `Item_Pills_C` | | [hip] |
+
+- Todos os atores são `CyaItem`. A raiz fica presa ao encaixe da mão em `FirstPersonMesh`, e `CurrentState` vai de `Hidden` a `Equipped`.
+- As duas mãos podem estar ocupadas ao mesmo tempo, como lampião e Colt.
+- Para testar sem achar o item: `call pawn AddItem ItemSheet_Lighter_C 1 true` e `call controller Request_Item ItemSheet_Lighter_C`.
+
+## Luzes
+
+São luzes dinâmicas, componentes do ator do item. Seguem a mão com ele, não o personagem [obs]. As duas são `CyaItem_Light`.
+
+| Luz | Componentes | Presos a |
+|---|---|---|
+| Lampião | `PointLight` (0,5) e `SpotLight` (10) | `PointLight` no encaixe `FX` da malha, `SpotLight` no `PointLight` |
+| Isqueiro | `PointLight` (0,5) e `SpotLight` (1) | `PointLight` na malha da chama, `SpotLight` na malha do isqueiro |
+| Personagem | `CloseRangeLight`, um `PointLight` (10) | Ao próprio personagem, com ou sem item |
+
+A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada em nenhum dos quatro trechos. Nada garante que o jogo a use [hip].
+
+## Objeto interagível
+
+`InteractionManager` do controlador (`CyaInteractionManager`) faz a busca [obs]:
+
+| Propriedade | Conteúdo |
+|---|---|
+| `Focus[0]` | A interação em foco (`CyaInteraction`), que o botão A usa. Lista vazia sem alvo |
+| `Interactions` | As que estão ao alcance |
+| `Progressing` | As que pedem segurar o botão [hip] |
+
+- Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). Distâncias em cm. São os valores de uma delas, e podem variar.
+- Os objetos são `CyaIO_Actor_Base`: portas, esconderijos, escadas, cofres e itens (`IO_Item_Simple_C`).
+- O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo.
+
+## Em que estado o jogo está
+
+O jogo mantém uma pilha de estados: `StateManager` da `GameInstance` (`CyaStateGame`), propriedade `StateStack`. O último da lista é o que está por cima.
+
+| Situação | Como reconhecer | |
+|---|---|---|
+| Título | `CyaStatePreGame`, `CyaStatePressStart` | [obs] |
+| Menu principal | `CyaStatePreGame`, `CyaStateMainMenu` | [obs] |
+| Lugares para salvar | `CyaStatePreGame`, `CyaStateMainMenu`, `CyaStateNewGame`. Ao carregar, `CyaStateLoad` [hip] | [obs] |
+| Carga | Só `CyaStateLoading`. O tick da engine para por segundos | [obs] |
+| Jogo livre | Só `CyaStateInGame` | [obs] |
+| Pausa | `CyaStatePause` por cima | [obs] |
+| Inventário | `CyaStateDB`, `CyaStateDB_Inventory`, `CyaStateDB_Inventory_Base` | [obs] |
+| Diário e investigação | `CyaStateDB`, `CyaStateDB_Case`, `CyaStateDB_Case_Diary` | [obs] |
+| Inspeção | `CyaStateInspect_Default` por cima | [obs] |
+| Documento | O mesmo `CyaStateInspect_Default` | [obs] |
+| Diálogo | `CyaStateDialogue`, mais `CyaStateDialogueChoice` quando há escolha | [obs] |
+| Cena em vídeo | `CyaStateCinematic`, com um ator `CyaCinematic` | [obs] |
+| Cena em 3D | `CyaStateCutscene`, e `ViewTarget.Target` é um `CameraActor` | [obs] |
+| Esconderijo | A pilha não muda. `IsInHideout()` verdadeiro | [obs] |
+| Sequência especial | A pilha não muda. `AnimSyncComponent.Playing` não nulo | [obs] |
+
+Detalhes que mudam a implementação:
+
+- **Menu**: a base é `CyaStatePreGame`, ou há por cima de `CyaStateInGame` algo que não é cena nem diálogo. Os estados não vistos precisam de conferência.
+- **Documento e inspeção são o mesmo estado.** A ficha em `ItemSheetClass` diz qual item é. A carta vista tinha `Type` igual a `Clue`; separar documento de objeto por aí é [hip]. `bFromInventory` diz se foi aberto pelo inventário.
+- **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana.
+- **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
+- **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
+- **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.
+- **Sequência especial**: `Playing` é um `CyaSynchroAnim`, como `SA_FPS_Struggle_DS_C`. Quem começa é o inimigo. Andar, olhar e botões ficam presos, e o jogo inclina e gira muito a câmera (chegou a 86° para baixo com 116° de rolagem). É o caso que mais pede cuidado com conforto. A luta foi provocada pela ferramenta, chamando a função do inimigo.
+- A pilha tem estados que não foram vistos: `CyaStateGameOver`, `CyaStateSafe`, `CyaStateGlobe`, `CyaStatePhonograph`, `CyaStateBoat`, `CyaStateTutorial`, `CyaStatePopup`.
+
+## API gráfica, fps e saves
+
+- **D3D11** [obs]: o UEVR pede ao headset `XR_KHR_D3D11_enable` e cria a sessão com ele.
+- **Sem limite de fps que atrapalhe** [obs]: `FrameRateLimit` é 0 e `bUseFixedFrameRate` é falso. A engine suaviza entre 22 e 200 (`bSmoothFrameRate`). VSync ligado. Com o headset simulado a 72 Hz, o intervalo entre quadros ficou em 13,9 ms na mediana, que é a taxa dele. Acima de 72 Hz não foi testado, e o que quebraria, também não.
+- **Saves** [obs]: `%LOCALAPPDATA%\CallOfCthulhu\Saved\SaveGames`. Um `SaveSlot_0N.sav` por lugar, e as opções em `Configuration.sav`.
+
+## Botões vistos
+
+Com o mapeamento padrão do UEVR [obs]:
+
+- O B do jogo, que volta e pula falas, é o **X** do Touch esquerdo. O B do direito não volta.
+- O botão de menu do esquerdo abre a pausa. O grip direito troca a aba do inventário.
+- Escolher no diálogo: segurar o analógico esquerdo na direção da opção e segurar A por cerca de 1 s.
+
+## Para chegar a um trecho
+
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+
+## O que não foi alcançado
+
+- Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
+- Mirar, atirar e recarregar. O Colt só foi visto na mão.
+- Sequências especiais além de uma luta: fobias, mergulho, escavação e válvulas.
+- Uma luta começada pelo próprio jogo, e a que acontece dentro de um esconderijo.
+- Reconstrução de cena, cofre, globo, fonógrafo, escada e gazua.
+- `Character_Player_Artist` e `Character_Player_Thief`.
+- Fim de jogo e créditos.
+- fps acima de 72.

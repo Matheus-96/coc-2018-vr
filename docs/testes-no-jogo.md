@@ -23,6 +23,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
 | `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
 | `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
+| `-Explore <arquivo>` | Lista classes, objetos e valores do jogo em `explore.txt`. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md). Não funciona com `-Without` |
 | `-Restore` | Só desfaz o que um teste interrompido deixou. Ver abaixo |
 
 ## Resultado
@@ -33,6 +34,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `<nome>-left.png`, `<nome>-right.png` | As capturas do roteiro |
 | `headset.log`, `frames.csv`, `calls.csv`, `haptics.csv` | Ver [`headset-simulado.md`](headset-simulado.md) |
 | `uevr-log.txt`, `uevr-config.txt` | Log e configuração do UEVR nesta execução. As mensagens do plugin estão no log |
+| `explore.txt` | A resposta aos pedidos do `-Explore` |
 | `saves\` | Os saves como o jogo os deixou, antes da restauração |
 | `crash\` | Relatórios de erro que o jogo gravou durante o teste, se houver |
 

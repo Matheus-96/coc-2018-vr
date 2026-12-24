@@ -6,10 +6,12 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstring>
 #include <format>
 #include <fstream>
 #include <iterator>
+#include <list>
 #include <share.h>
 #include <string>
 
@@ -25,7 +27,9 @@ constexpr int kMaximumDepth = 3;
 // Of FUObjectItem::Flags, in Unreal 4.15.
 constexpr std::int32_t kUnreachable = 1 << 28;
 constexpr std::int32_t kPendingKill = 1 << 29;
-// UByteProperty::Enum and UEnum::Names, in Unreal 4.15. UEVR does not give them.
+// UProperty::ArrayDim, followed by ElementSize, UByteProperty::Enum and
+// UEnum::Names, in Unreal 4.15. UEVR does not give them.
+constexpr std::size_t kSizes = 0x30;
 constexpr std::size_t kByteEnum = 0x70;
 constexpr std::size_t kEnumNames = 0x40;
 
@@ -132,14 +136,34 @@ std::string describe_type(const Property* property) {
     return text;
 }
 
+struct Sizes {
+    std::int32_t count, bytes; // of a fixed array, and of each element
+};
+
+Sizes sizes_of(const Property* property) {
+    Sizes sizes{};
+    const bool valid = read(reinterpret_cast<const std::byte*>(property) + kSizes, &sizes) && sizes.count > 0 && sizes.count <= 1024 && sizes.bytes > 0 && sizes.bytes <= 65536;
+    return valid ? sizes : Sizes{1, 0};
+}
+
 std::string value_text(const Property* property, const std::byte* address, int depth);
+
+// One value, or all those of a fixed array.
+std::string member_text(const Property* property, const std::byte* owner, int depth) {
+    const Sizes sizes = sizes_of(property);
+    const std::byte* const address = owner + property->get_offset();
+    if (sizes.count == 1) return value_text(property, address, depth);
+    std::string text;
+    for (int i = 0; i < std::min(sizes.count, kMaximumElements); ++i) text += std::format("{}[{}] {}", i ? " " : "", i, value_text(property, address + i * sizes.bytes, depth + 1));
+    return text;
+}
 
 std::string struct_text(const API::UStruct* type, const std::byte* address, int depth) {
     if (depth >= kMaximumDepth) return "{...}";
     std::string text;
     for (const auto* level = type; level; level = level->get_super_struct()) {
         for (const auto* property : own_properties(level)) {
-            text += (text.empty() ? "" : ", ") + name_of(property) + "=" + value_text(property, address + property->get_offset(), depth + 1);
+            text += (text.empty() ? "" : ", ") + name_of(property) + "=" + member_text(property, address, depth + 1);
         }
     }
     return "{" + text + "}";
@@ -193,16 +217,28 @@ std::string value_text(const Property* property, const std::byte* address, int d
         ArrayHeader value{};
         if (!read(address, &value)) return "?";
         std::string text = std::format("{} items", value.count);
-        // Only pointers have a size that is known here.
-        if (type_of(inner) != "ObjectProperty" || depth > 0) return text;
-        for (int i = 0; i < std::min(value.count, kMaximumElements); ++i) text += std::format("\n      [{}] {}", i, value_text(inner, value.data + i * sizeof(void*), depth + 1));
+        const std::int32_t size = sizes_of(inner).bytes;
+        if (size == 0 || depth > 0) return text;
+        for (int i = 0; i < std::min(value.count, kMaximumElements); ++i) text += std::format("\n      [{}] {}", i, value_text(inner, value.data + i * size, depth + 1));
         return text;
     }
     return "(" + type + ")";
 }
 
+// The object that a function without arguments returns, or null.
+Object* follow_call(Object* from, std::string_view name) {
+    auto* const function = from->get_class()->find_function(widen(name));
+    if (!function) return nullptr;
+    const auto properties = own_properties(function);
+    if (properties.size() != 1 || !properties[0]->is_return_param() || type_of(properties[0]) != "ObjectProperty") return nullptr;
+    Object* result{};
+    from->process_event(function, &result);
+    return result;
+}
+
 // The object that the property holds, or null.
-Object* follow(const Object* from, const PathStep& step) {
+Object* follow(Object* from, const PathStep& step) {
+    if (step.name.ends_with("()")) return follow_call(from, step.name.substr(0, step.name.size() - 2));
     const auto* const property = from->get_class()->find_property(widen(step.name));
     if (!property) return nullptr;
     const std::byte* address = reinterpret_cast<const std::byte*>(from) + property->get_offset();
@@ -223,7 +259,7 @@ std::vector<Object*> instances(API::UClass* type) {
     return result;
 }
 
-// Starts at the pawn, the controller, the engine or the first object of a class.
+// Starts at the pawn, the controller, the engine or an object of a class.
 Object* find_object(const std::string& path) {
     const auto steps = parse_path(path);
     if (steps.empty()) return nullptr;
@@ -232,9 +268,12 @@ Object* find_object(const std::string& path) {
     else if (steps[0].name == "controller") object = API::get()->get_player_controller(0);
     else if (steps[0].name == "engine") object = API::get()->get_engine();
     else {
-        const auto found = instances(find_class(steps[0].name));
+        auto* const type = find_class(steps[0].name);
+        const auto found = instances(type);
         const std::size_t index = steps[0].index.value_or(0);
         object = index < found.size() ? found[index] : nullptr;
+        // The libraries of functions have no other object than the template.
+        if (type && found.empty()) object = type->get_class_default_object();
     }
     for (std::size_t i = 1; object && i < steps.size(); ++i) object = follow(object, steps[i]);
     return object;
@@ -286,7 +325,7 @@ void list_values(const Request& request, Lines& out) {
     for (const API::UStruct* type = object->get_class(); type; type = type->get_super()) {
         for (const auto* property : own_properties(type)) {
             if (!matches(request.filter, name_of(property))) continue;
-            out.push_back("  " + name_of(type) + "." + name_of(property) + " = " + value_text(property, reinterpret_cast<const std::byte*>(object) + property->get_offset(), 0));
+            out.push_back("  " + name_of(type) + "." + name_of(property) + " = " + member_text(property, reinterpret_cast<const std::byte*>(object), 0));
         }
     }
 }
@@ -306,6 +345,71 @@ void list_components(const Request& request, Lines& out) {
     }
 }
 
+template <typename T> bool write_number(std::byte* address, const std::string& text) {
+    T value{};
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
+    if (error != std::errc{} || end != text.data() + text.size()) return false;
+    std::memcpy(address, &value, sizeof(value));
+    return true;
+}
+
+// Returns false if this text cannot be given to such an argument. The strings
+// live in "texts", because the function gets their address.
+bool write_argument(const Property* property, std::byte* address, const std::string& text, std::list<std::wstring>& texts) {
+    const std::string type = type_of(property);
+    if (type == "BoolProperty") {
+        static_cast<const API::FBoolProperty*>(property)->set_value_in_propbase(address, text == "true");
+        return text == "true" || text == "false";
+    }
+    if (type == "IntProperty") return write_number<std::int32_t>(address, text);
+    if (type == "FloatProperty") return write_number<float>(address, text);
+    if (type == "ByteProperty" || type == "EnumProperty") return write_number<std::uint8_t>(address, text);
+    if (type == "NameProperty") {
+        const API::FName name(widen(text));
+        std::memcpy(address, &name, sizeof(name));
+        return true;
+    }
+    if (type == "StrProperty") {
+        std::wstring& kept = texts.emplace_back(widen(text));
+        const auto size = static_cast<std::int32_t>(kept.size() + 1);
+        const ArrayHeader header{reinterpret_cast<std::byte*>(kept.data()), size, size};
+        std::memcpy(address, &header, sizeof(header));
+        return true;
+    }
+    if (type == "ClassProperty" || type == "ObjectProperty") {
+        Object* const object = type == "ClassProperty" ? find_class(text) : find_object(text);
+        std::memcpy(address, &object, sizeof(object));
+        return object || text == "null";
+    }
+    return false;
+}
+
+// To reach a state of the game that would take hours to play to.
+void call_function(const Request& request, Lines& out) {
+    auto* const object = find_object(request.subject);
+    auto* const function = object ? object->get_class()->find_function(widen(request.filter)) : nullptr;
+    if (!function) return;
+    std::vector<std::byte> values(std::max(function->get_properties_size(), 0) + sizeof(void*));
+    std::list<std::wstring> texts;
+    std::size_t given = 0;
+    for (const auto* property : own_properties(function)) {
+        if (!property->is_param() || property->is_return_param() || property->is_out_param()) continue;
+        if (given == request.arguments.size() || !write_argument(property, values.data() + property->get_offset(), request.arguments[given++], texts)) {
+            out.push_back("not called: argument " + name_of(property) + " must be " + describe_type(property));
+            return;
+        }
+    }
+    if (given != request.arguments.size()) {
+        out.push_back("not called: too many arguments");
+        return;
+    }
+    object->process_event(function, values.data());
+    out.push_back("called " + full_name(object));
+    for (const auto* property : own_properties(function)) {
+        if (property->is_return_param() || property->is_out_param()) out.push_back("  " + name_of(property) + " = " + value_text(property, values.data() + property->get_offset(), 0));
+    }
+}
+
 void answer(const Request& request, Lines& out) {
     switch (request.verb) {
     case Verb::classes: list_classes(request, out); break;
@@ -313,6 +417,7 @@ void answer(const Request& request, Lines& out) {
     case Verb::objects: list_objects(request, out); break;
     case Verb::values: list_values(request, out); break;
     case Verb::components: list_components(request, out); break;
+    case Verb::call: call_function(request, out); break;
     case Verb::run:
         API::get()->execute_command(widen(request.subject));
         out.push_back("done");
@@ -338,6 +443,7 @@ const char* verb_name(Verb verb) {
     case Verb::objects: return "objects";
     case Verb::values: return "values";
     case Verb::components: return "components";
+    case Verb::call: return "call";
     case Verb::run: return "run";
     }
     return "";
@@ -385,7 +491,10 @@ void Explorer::tick() {
         const Request& request = requests_[next_++];
         Lines lines;
         const bool complete = answer_guarded(request, lines);
-        std::fprintf(out_, "== %.1f s, line %d: %s %s %s\n", now, request.line, verb_name(request.verb), request.subject.c_str(), request.filter.c_str());
+        std::string asked = std::string(verb_name(request.verb)) + " " + request.subject;
+        if (request.filter != "*") asked += " " + request.filter;
+        for (const auto& argument : request.arguments) asked += " " + argument;
+        std::fprintf(out_, "== %.1f s, line %d: %s\n", now, request.line, asked.c_str());
         for (const auto& line : lines) std::fprintf(out_, "%s\n", line.c_str());
         if (!complete) std::fputs("ERROR stopped here: invalid memory\n", out_);
         else if (lines.empty()) std::fputs("nothing found\n", out_);

@@ -9,14 +9,15 @@
 
 namespace coc {
 
-enum class Verb { classes, describe, objects, values, components, run };
+enum class Verb { classes, describe, objects, values, components, call, run };
 
 // "12.5 values pawn *Light*"
 struct Request {
     double time{}; // seconds
     Verb verb{};
     std::string subject; // class, path of an object or, in run, the whole command
-    std::string filter = "*";
+    std::string filter = "*"; // of names or, in call, the function
+    std::vector<std::string> arguments; // of call
     int line{};
 };
 
@@ -30,7 +31,7 @@ ParsedRequests parse_requests(std::string_view text);
 // Whether the whole name fits the pattern, in which * is any text. Ignores case.
 bool matches(std::string_view pattern, std::string_view name);
 
-// A step of "pawn.Mesh.AttachChildren[2]".
+// A step of "pawn.GetInventory().Items[2]".
 struct PathStep {
     std::string name;
     std::optional<int> index;

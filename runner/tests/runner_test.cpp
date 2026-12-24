@@ -111,6 +111,19 @@ void runs_a_script() {
     test.check_left_as_found();
 }
 
+void explores_only_when_asked() {
+    // One left in the environment must not turn the tool on.
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE", L"left over");
+    const Case off("no explore");
+    CHECK(off.run("") == 0);
+    CHECK(contains(off.root / "out/seen.txt", "explore \n"));
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE", nullptr);
+
+    const Case on("explore");
+    CHECK(on.run("", L" --explore requests.txt") == 0);
+    CHECK(contains(on.root / "out/seen.txt", "explore requests.txt\n"));
+}
+
 void closes_and_restores_after_a_crash() {
     const Case test("crash");
     CHECK(test.run("crash") == 1);
@@ -222,6 +235,7 @@ int main(int count, char** arguments) {
     g_uevr = fs::absolute(arguments[3]);
     g_root = fs::absolute(arguments[4]);
     runs_a_script();
+    explores_only_when_asked();
     closes_and_restores_after_a_crash();
     waits_for_the_game_to_quit();
     refuses_an_exit_with_an_error_report();

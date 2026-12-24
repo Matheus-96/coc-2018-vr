@@ -12,7 +12,8 @@ constexpr std::string_view kBlank = " \t\r";
 
 constexpr std::pair<std::string_view, Verb> kVerbs[] = {
     {"classes", Verb::classes}, {"class", Verb::describe},        {"objects", Verb::objects},
-    {"values", Verb::values},   {"components", Verb::components}, {"run", Verb::run},
+    {"values", Verb::values},   {"components", Verb::components}, {"call", Verb::call},
+    {"run", Verb::run},
 };
 
 std::string_view trim(std::string_view text) {
@@ -43,7 +44,7 @@ const char* parse_line(std::string_view line, Request& request) {
     if (!time || !std::isfinite(*time) || *time < 0) return "invalid time";
     request.time = *time;
     const auto verb = std::ranges::find(kVerbs, next_word(line), &std::pair<std::string_view, Verb>::first);
-    if (verb == std::end(kVerbs)) return "expected classes, class, objects, values, components or run";
+    if (verb == std::end(kVerbs)) return "expected classes, class, objects, values, components, call or run";
     request.verb = verb->second;
     if (line.empty()) return "expected what to look for";
     if (request.verb == Verb::run) {
@@ -51,7 +52,9 @@ const char* parse_line(std::string_view line, Request& request) {
         return nullptr;
     }
     request.subject = next_word(line);
+    if (request.verb == Verb::call && line.empty()) return "expected the function to call";
     if (!line.empty()) request.filter = next_word(line);
+    while (request.verb == Verb::call && !line.empty()) request.arguments.emplace_back(next_word(line));
     return line.empty() ? nullptr : "too many words";
 }
 

@@ -67,6 +67,7 @@ Os arquivos são refeitos a cada processo, e as imagens que o roteiro pede são 
 - Depois da última instrução, e com as imagens gravadas, sai no log a linha `script finished`. É o sinal de que o jogo pode ser fechado.
 - A captura espera o primeiro quadro com imagem depois do momento pedido. O log diz o momento real.
 - Capturas do jogo não vão para o repositório.
+- A DLL exporta `coc2018vr_script_time`, o momento atual do roteiro em segundos. A ferramenta de [`mapa-do-jogo.md`](mapa-do-jogo.md) a usa para seguir o mesmo relógio.
 - Transparências saem um pouco mais escuras que no headset, porque a mistura é feita sobre as cores já codificadas.
 - A captura copia a imagem da placa de vídeo e atrasa o quadro em que acontece. Descarte esse quadro ao medir tempo.
 
