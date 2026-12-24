@@ -27,10 +27,15 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | `cvars r.*Blur*` | Variáveis do console da Unreal e seus valores |
 | `view` | De onde a imagem de cada olho foi feita, depois do UEVR e do plugin |
 | `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
+| `bones pawn.CharacterMesh0 [filtro]` | Ossos da malha, com o pai e a pose, e em que listas do componente a pose está |
+| `goto @IO_Paper 80 45` | Leva o personagem a 80 cm do objeto, do lado de quem o olha na direção 45°. `front` no lugar do ângulo usa a frente do objeto, que nem sempre é a certa. A visão nem sempre vira junto [obs] |
+| `set @IO_Paper bHidden on` | Muda uma propriedade: número, `on` ou `off` |
+| `touch @IO_Paper left 0` | Põe a mão do headset simulado no objeto, ou a tantos centímetros dele, na linha dos olhos, apontada para ele. Vale até o roteiro mover a mão |
 | `run <comando>` | Comando do console da Unreal |
 | `config turn = snap` | Acrescenta a linha ao `coc2018vr.ini` do perfil, que o plugin relê em cerca de 1 s. Serve para testar várias opções na mesma execução |
 
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
+- `@Nome` é um ator pelo nome dele, como `@IO_Actor_Door_Bar`.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
 - Um argumento de `call` que seja uma estrutura só pode ser `zero`.
@@ -65,7 +70,8 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 - **Os braços não são uma malha separada.** Fazem parte do corpo, com um material próprio para as mãos.
 - A malha muda com a roupa: `SKM_private` no sonho (156 ossos), `SKM_private_coat` no porto e na galeria. Não guarde o nome dela.
 - A referência do corpo à câmera é o osso `Dummy_Camera`.
-- Para esconder só os braços há `HideBoneByName`, da engine. Não foi testado [hip].
+- `FirstPersonMesh` não tem pose própria: copia a de `CharacterMesh0`, por `MasterPoseComponent` [obs].
+- Os braços originais somem com o mod, que escreve a pose. Ver [`maos.md`](maos.md).
 
 ## Câmera
 
@@ -125,7 +131,9 @@ A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada
 | `Interactions` | As que estão ao alcance |
 | `Progressing` | As que pedem segurar o botão [hip] |
 
-- Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). Distâncias em cm. São os valores de uma delas, e podem variar.
+- Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). `InteractionConeHalfAngle` (45) é quanto o olhar pode se afastar dela. Distâncias em cm, da câmera [obs]. Variam: a gaveta tem raio 120, e uma pessoa, 150.
+- Uma `CyaInteraction` é um ator, no ponto de uso. `GetAttachParentActor` dá o objeto dela, e `Interaction` diz a ação: 0 é o botão A, 1 é o X [obs para o A, hip para o X].
+- Nada no gerente é função: para usar algo por fora, escreve-se em `Focus` e aperta-se o botão [obs].
 - Os objetos são `CyaIO_Actor_Base`: portas, esconderijos, escadas, cofres e itens (`IO_Item_Simple_C`).
 - O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo. **É o único sinal de uma porta**: `IsInputLocked()` fica falso enquanto ela abre [obs].
 - A grade do começo da caverna é uma porta comum, `IO_Actor_Door_C`, e serve para testar uma sem trocar de mapa [obs].

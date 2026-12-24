@@ -135,6 +135,10 @@ Passa por menu, cena, diálogo, jogo, inventário, documento e pausa, e confere 
 
 Todos os botões dos Touch, o ponteiro no menu, vídeo, diálogos no painel e em 3D, e a mão esquerda. Usa o mesmo save de `screens.txt` e `-Explore runner\scripts\touch-requests.txt`. Com `-Explore`, o plugin escreve no log cada mudança do que o jogo recebe, em linhas `[coc2018vr] pad:`. **A versão atual ainda não rodou no jogo**: ver [`controles.md`](controles.md).
 
+## Roteiro `hands.txt`
+
+As mãos nos controles e o grip em gaveta, tábua, alavanca, cartaz e pessoa. Usa o mesmo save de `screens.txt`. Comando e conferências em [`maos.md`](maos.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

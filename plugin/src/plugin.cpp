@@ -8,7 +8,9 @@
 #include "game_screen.hpp"
 #include "panel.hpp"
 #include "player.hpp"
+#include "player_hands.hpp"
 #include "room.hpp"
+#include "using.hpp"
 #include "vignette.hpp"
 
 #include <uevr/Plugin.hpp>
@@ -49,6 +51,8 @@ public:
         const auto shown = screen_.stable();
         const auto show = shown ? coc::show_of(*shown, settings_.dialogue_3d, settings_.scene_3d) : coc::Show::world;
         player_.tick(settings_, screen_, show, delta);
+        hands_.tick(settings_, screen_, show, delta);
+        using_.tick(settings_, screen_, hands_);
         const bool flat = show == coc::Show::flat;
         if (flat != flat_) {
             flat_ = flat;
@@ -71,6 +75,8 @@ public:
         shape_panel();
     }
 
+    void on_post_engine_tick(uevr::API::UGameEngine*, float) override { using_.after_tick(); }
+
     // On the render thread, with the image of the game done and still not sent.
     void on_pre_slate_draw_window(UEVR_FSlateRHIRendererHandle, UEVR_FViewportInfoHandle) override {
         const float strength = vignette_;
@@ -87,6 +93,7 @@ public:
     void on_xinput_get_state(uint32_t* result, uint32_t index, XINPUT_STATE* state) override {
         if (!result || !state) return;
         player_.read_gamepad(*result, index, *state);
+        using_.read_gamepad(*result, index, *state);
         controls_.read_gamepad(*result, index, *state);
     }
 
@@ -95,6 +102,7 @@ public:
         coc::Vec3 place{position->x, position->y, position->z};
         coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
         player_.move_camera(place, turn, units_per_meter);
+        hands_.draw(place, turn, room_.tracking(player_.units_per_meter(units_per_meter)));
         if (!flat_) room_.move_camera(place, turn, player_.units_per_meter(units_per_meter));
         *position = {place.x, place.y, place.z};
         *rotation = {turn.pitch, turn.yaw, turn.roll};
@@ -179,6 +187,8 @@ private:
                       settings_.panel_distance, settings_.panel_height, settings_.panel_curve, settings_.panel_background, settings_.panel_follow);
         const auto word = [](bool on) { return on ? "on" : "off"; };
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
+        api->log_info("[coc2018vr] config: hands=%s grip_uses=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.grip_uses),
+                      settings_.hand_size, settings_.hand_forward, settings_.hand_out, settings_.hand_up, settings_.hand_pitch, settings_.hand_yaw, settings_.hand_roll);
         api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
                       settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",
                       settings_.turn_speed, settings_.turn_angle, word(settings_.vignette), settings_.vignette_angle, word(settings_.motion_blur), word(settings_.depth_of_field),
@@ -193,6 +203,8 @@ private:
     coc::Controls controls_;
     bool flat_ = false;
     coc::Player player_{room_};
+    coc::PlayerHands hands_;
+    coc::Using using_;
     coc::PanelBackground darkness_;
     coc::ViewExtensionsFix view_extensions_;
     // Given to the render thread, that owns the other two.

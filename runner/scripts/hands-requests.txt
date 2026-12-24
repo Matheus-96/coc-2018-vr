@@ -1,0 +1,38 @@
+# What runner\scripts\hands.txt needs: it puts the character and the hands at
+# things, and writes what became of them. See docs/maos.md.
+53       call CyaCinematic Skip
+61       call CyaCinematic Skip
+69       call CyaCinematic Skip
+77       call CyaCinematic Skip
+
+# A drawer, without looking at it.
+117      goto @IO_Drawer_v11_5864 60 0
+118.8    touch @IO_Drawer_v11_5864 left 0
+121.2    values @IO_Drawer_v11_5864 CurrentState
+121.2    values CyaStateGame StateStack
+
+# A plank that covers a lever, and the lever.
+122.5    goto @IO_Item_Simple_MovePlank 70 90
+124.3    touch @IO_Item_Simple_MovePlank left 0
+126.7    values @IO_Item_Simple_MovePlank CurrentState
+126.7    values CyaStateGame StateStack
+
+# The lever, that opens on the panel.
+128      goto @IO_Item_Simple_CrankLever 70 90
+129.8    touch @IO_Item_Simple_CrankLever right 0
+132.2    values @IO_Item_Simple_CrankLever CurrentState
+132.2    values CyaStateGame StateStack
+
+# A poster, that the character talks about.
+135      goto @IO_Prohibition 70 0
+136.8    touch @IO_Prohibition left 10
+139.2    values @IO_Prohibition CurrentState
+139.2    values CyaStateGame StateStack
+142.2    config main_hand = left
+146.2    config main_hand = right
+
+# A policeman, pointed at. The last one, as he waits for an answer.
+148      goto Interaction_Talk_C[1] 85 90
+149.8    touch Interaction_Talk_C[1] left 60
+152.2    values controller.InteractionManager Interactions
+152.2    values CyaStateGame StateStack

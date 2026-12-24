@@ -52,6 +52,11 @@ void parsing() {
     for (const char* bad : {"panel_distance = 0", "panel_height = 20", "panel_curve = 270", "panel_background = -1"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
+    CHECK(Settings{}.hands && Settings{}.grip_uses);
+    CHECK((parse_settings("hands = off\ngrip_uses = off\nhand_size = 110\nhand_out = -2.5\nhand_pitch = -30").settings == Settings{.hands = false, .hand_size = 110, .hand_out = -2.5f, .hand_pitch = -30, .grip_uses = false}));
+    for (const char* bad : {"hand_size = 10", "hand_up = 21", "hand_roll = 200", "hands = left"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 

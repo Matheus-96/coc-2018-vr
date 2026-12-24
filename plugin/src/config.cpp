@@ -30,6 +30,8 @@ std::string lower(std::string_view text) {
 // Settings that are only on or off.
 constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"follow_head", &Settings::follow_head},
+    {"hands", &Settings::hands},
+    {"grip_uses", &Settings::grip_uses},
     {"dialogue_3d", &Settings::dialogue_3d},
     {"scene_3d", &Settings::scene_3d},
     {"vignette", &Settings::vignette},
@@ -50,6 +52,13 @@ constexpr Number kNumbers[] = {
     {"turn_speed", &Settings::turn_speed, 30, 360, "turn_speed must be a number from 30 to 360"},
     {"turn_angle", &Settings::turn_angle, 10, 90, "turn_angle must be a number from 10 to 90"},
     {"vignette_angle", &Settings::vignette_angle, 30, 100, "vignette_angle must be a number from 30 to 100"},
+    {"hand_size", &Settings::hand_size, 50, 150, "hand_size must be a number from 50 to 150"},
+    {"hand_forward", &Settings::hand_forward, -20, 20, "hand_forward must be a number from -20 to 20"},
+    {"hand_out", &Settings::hand_out, -20, 20, "hand_out must be a number from -20 to 20"},
+    {"hand_up", &Settings::hand_up, -20, 20, "hand_up must be a number from -20 to 20"},
+    {"hand_pitch", &Settings::hand_pitch, -180, 180, "hand_pitch must be a number from -180 to 180"},
+    {"hand_yaw", &Settings::hand_yaw, -180, 180, "hand_yaw must be a number from -180 to 180"},
+    {"hand_roll", &Settings::hand_roll, -180, 180, "hand_roll must be a number from -180 to 180"},
     {"panel_distance", &Settings::panel_distance, 0.5f, 10, "panel_distance must be a number from 0.5 to 10"},
     {"panel_height", &Settings::panel_height, 0.5f, 10, "panel_height must be a number from 0.5 to 10"},
     {"panel_curve", &Settings::panel_curve, 0, 180, "panel_curve must be a number from 0 to 180"},

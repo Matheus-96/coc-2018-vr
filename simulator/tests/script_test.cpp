@@ -56,6 +56,15 @@ void steps() {
     CHECK(script.value(Hand::left, Control::active, 9)[0] == 0.0f);
 }
 
+void moved_from_outside() {
+    Script script = parse("1 left pos 1 1 1\n5 left pos 2 2 2\n");
+    script.move_hand(Hand::left, {{}, {3, 3, 3}}, 2);
+    CHECK(near(script.hand(Hand::left, 1.5).position, {1, 1, 1}));
+    CHECK(near(script.hand(Hand::left, 4.9).position, {3, 3, 3}));
+    CHECK(near(script.hand(Hand::left, 5).position, {2, 2, 2}));
+    CHECK(near(script.hand(Hand::right, 3).position, {0.2f, 1.2f, -0.35f}));
+}
+
 void movement() {
     // Lines may come in any order.
     const Script script = parse("4..6 head pos 0 1 0\n"
@@ -125,6 +134,7 @@ int main() {
     defaults();
     options();
     steps();
+    moved_from_outside();
     movement();
     rotation();
     captures();
