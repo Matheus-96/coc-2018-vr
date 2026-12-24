@@ -48,6 +48,10 @@ void parsing() {
     for (const char* bad : {"turn = fast", "turn_speed = 0", "turn_speed = 9999", "turn_speed = nan", "turn_speed = 90 degrees", "turn_speed =", "turn_angle = -45", "turn_angle = 180", "vignette_angle = 5"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
+    CHECK((parse_settings("panel_distance = 1.5\npanel_height = 1\npanel_curve = 0\npanel_background = 100").settings == Settings{.panel_distance = 1.5f, .panel_height = 1, .panel_curve = 0, .panel_background = 100}));
+    for (const char* bad : {"panel_distance = 0", "panel_height = 20", "panel_curve = 270", "panel_background = -1"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 
@@ -65,6 +69,17 @@ void parsing() {
     for (int i = 0; i < 20000; ++i) binary += static_cast<char>(i * 7);
     CHECK(parse_settings(binary).settings == Settings{});
     CHECK(warnings(binary) > 0 && warnings(binary) <= 10);
+}
+
+void following() {
+    CHECK(parse_settings("panel_follow = 0").settings.panel_follow == 0);
+    CHECK(parse_settings("panel_follow = 91").warnings.size() == 1);
+}
+
+void views() {
+    const LoadedSettings loaded = parse_settings("dialogue_3d = on\nscene_3d = on\n");
+    CHECK(loaded.warnings.empty() && loaded.settings.dialogue_3d && loaded.settings.scene_3d);
+    CHECK(!Settings{}.dialogue_3d && !Settings{}.scene_3d);
 }
 
 void file(const fs::path& directory) {
@@ -122,6 +137,8 @@ int main() {
     const fs::path directory = fs::temp_directory_path() / ("coc2018vr-config-" + std::to_string(GetCurrentProcessId()));
     fs::create_directories(directory);
     parsing();
+    views();
+    following();
     file(directory);
     fs::remove_all(directory);
     return test_result();

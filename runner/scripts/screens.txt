@@ -1,0 +1,87 @@
+# The screens of the game, and the panel. Use it with -Explore
+# runner\scripts\screens-requests.txt, and then scripts\check-screens.ps1 on the
+# result. Loads the first of the four slots, that has to have the save of the
+# arrival at the port, with the scene and the conversation it starts with.
+# See docs/painel.md.
+size 1056 1152
+8        left stickclick 1
+8        right stickclick 1
+8.3      left stickclick 0
+8.3      right stickclick 0
+16       capture mainmenu
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+42       right a 1
+42.3     right a 0
+50       right a 1
+50.3     right a 0
+
+# The requests skip the video. B, held, skips the lines.
+60       right b 1
+61.2     right b 0
+63.7     capture scene
+64       right b 1
+65.2     right b 0
+68       right b 1
+69.2     right b 0
+72       right b 1
+73.2     right b 0
+76       right b 1
+77.2     right b 0
+80       right b 1
+81.2     right b 0
+84       right b 1
+85.2     right b 0
+88       right b 1
+89.2     right b 0
+92       right b 1
+93.2     right b 0
+95.7     capture dialogue
+96       right b 1
+97.2     right b 0
+100      right b 1
+101.2    right b 0
+104      right b 1
+105.2    right b 0
+
+# The file of the investigation, that a request opens, with the head turned. It
+# opens at the first page or at the one with something new, so the document is
+# one press to the right, or three.
+114..114.4 head rot -40 0 0
+118      capture inventory
+118.5    right grip 1
+118.8    right grip 0
+120.3    right a 1
+120.6    right a 0
+122.8    capture page-1
+123      right grip 1
+123.3    right grip 0
+124.5    right grip 1
+124.8    right grip 0
+126.3    right a 1
+126.6    right a 0
+128.8    capture page-3
+# B goes back, and closes. Once more makes the character crouch.
+129.5    right b 1
+129.8    right b 0
+131.5    right b 1
+131.8    right b 0
+133.5    right b 1
+133.8    right b 0
+
+# Pauses, turns the head, and brings the panel back with the long press.
+137..137.4 head rot 20 0 0
+138.5    left menu 1
+138.65   left menu 0
+140.5    capture pause
+141..141.3 head rot -20 0 0
+142.5    left menu 1
+143.9    left menu 0
+145.5    capture recentred
+146      right b 1
+146.2    right b 0
+148.5    capture closed

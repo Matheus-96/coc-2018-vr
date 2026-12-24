@@ -1,5 +1,7 @@
 #include "player.hpp"
 
+#include "objects.hpp"
+
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -19,17 +21,6 @@ constexpr float kSettled = 0.15f; // seconds until the state is trusted
 constexpr int kTicksBetweenScales = 72; // UEVR looks for it by name
 constexpr std::uint8_t kWalking = 1; // EMovementMode
 
-template <typename T> T property(const Object* object, const wchar_t* name) {
-    const T* const value = object ? object->get_property_data<T>(name) : nullptr;
-    return value ? *value : T{};
-}
-
-bool ask(Object* object, const wchar_t* name) {
-    bool answer = false;
-    object->call_function(name, &answer);
-    return answer;
-}
-
 Vec3 location_of(Object* actor) {
     Vec3 location;
     actor->call_function(L"K2_GetActorLocation", &location);
@@ -39,59 +30,30 @@ Vec3 location_of(Object* actor) {
 Vec3 flat(Vec3 v) { return {v.x, v.y, 0}; }
 Quat turn_of(float yaw) { return quat_from_rotator({0, yaw, 0}); }
 
-Pose headset() {
-    const auto pose = VR::get_pose(VR::get_hmd_index());
-    return {{pose.position.x, pose.position.y, pose.position.z}, {pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w}};
-}
-
-void set_origin(Vec3 origin) { VR::set_standing_origin({origin.x, origin.y, origin.z}); }
-
-// In a scene the camera is another object. The first field of ViewTarget is its target.
-bool sees_through(const Object* pawn, const Object* controller) {
-    return pawn && controller && property<Object*>(property<Object*>(controller, L"PlayerCameraManager"), L"ViewTarget") == pawn;
+// Anything else counts as a menu, where the character is left alone.
+Play play_in(const GameScreen& screen) {
+    if (screen.now() == Screen::sequence) return Play::held;
+    if (screen.now() != Screen::game) return Play::other;
+    return screen.using_object() ? Play::held : Play::free;
 }
 
 double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 } // namespace
 
-Tracking Player::tracking() const {
-    const auto origin = VR::get_standing_origin();
-    const auto offset = VR::get_rotation_offset();
-    return {{origin.x, origin.y, origin.z}, {offset.x, offset.y, offset.z, offset.w}, units_per_meter_};
-}
-
-// Unknown states count as a menu, where the character is left alone.
-Play Player::find_play(Object* pawn) {
-    struct {
-        Object** data;
-        int count, capacity;
-    } stack{};
-    const Object* const game = property<Object*>(API::get()->get_engine(), L"GameInstance");
-    stack = property<decltype(stack)>(property<Object*>(game, L"StateManager"), L"StateStack");
-    if (!stack.data || stack.count <= 0) {
-        if (!state_missing_) API::get()->log_warn("[coc2018vr] body: the state of the game was not found");
-        state_missing_ = true;
-        return Play::other;
-    }
-    static const API::FName in_game(L"CyaStateInGame");
-    const Object* const state = stack.data[stack.count - 1];
-    if (!state || state->get_class()->get_fname()->comparison_index != in_game.comparison_index) return Play::other;
-    if (ask(pawn, L"IsInputLocked")) return Play::held;
-    // Opening a door locks nothing. A hiding place is in use while the player
-    // is in it, and looks around.
-    const bool using_object = property<Object*>(property<Object*>(pawn, L"InteractiveObjectComponent"), L"InteractiveObject") != nullptr;
-    return using_object && !ask(pawn, L"IsInHideout") ? Play::held : Play::free;
-}
+Tracking Player::tracking() const { return room_.tracking(units_per_meter_); }
 
 void Player::recentre() {
     const Pose head = headset();
     const Tracking old = tracking();
     const Tracking fresh = recentred(head, old);
-    body_.recentre(play_, heading(room_from_headset(head, old).rotation));
-    VR::set_rotation_offset(UEVR_Quaternionf{fresh.offset.w, fresh.offset.x, fresh.offset.y, fresh.offset.z});
-    set_origin(fresh.origin);
-    height_set_ = true;
+    // Behind the panel of a menu is what the character sees, which must not turn.
+    const bool behind_panel = room_.panel_open() && play_ == Play::other && sees_through(API::get()->get_local_pawn(0), API::get()->get_player_controller(0));
+    body_.recentre(behind_panel ? Play::held : play_, heading(room_from_headset(head, old).rotation));
+    room_.set_offset(fresh.offset);
+    room_.set_origin(fresh.origin);
+    height_set_ = recentred_ = true;
+    facing_ = 0;
     API::get()->log_info("[coc2018vr] body: recentred");
 }
 
@@ -101,7 +63,7 @@ void Player::settle(bool height) {
     Tracking room = tracking();
     room.origin = room.origin + origin_shift(flat(neck_of(room_from_headset(head, room), room.units_per_meter)) * -1.0f, room);
     if (height) room.origin.y = head.position.y;
-    set_origin(room.origin);
+    room_.set_origin(room.origin);
     settled_ = true;
     height_set_ = height_set_ || height;
 }
@@ -153,7 +115,7 @@ void Player::step_under_head(Object* pawn) {
     // The view moves with the character, so the head has to move back in the
     // room by as much. What a wall kept from it is lost beyond the reach.
     const Vec3 back = moved + beyond_reach(camera_ - reach_from_ + rotate(world, head.position) - moved);
-    if (length(back) > 0) set_origin(room.origin + origin_shift(rotate(inverse(world), back * -1.0f), room));
+    if (length(back) > 0) room_.set_origin(room.origin + origin_shift(rotate(inverse(world), back * -1.0f), room));
 }
 
 // The room turned around its centre, and the player may be away from it.
@@ -162,7 +124,7 @@ void Player::turn_about_eyes(float yaw, float turn, float body_turn) {
     const Vec3 head = room_from_headset(headset(), room).position;
     const Vec3 old_camera = camera_;
     camera_ = rotate(turn_of(body_turn), camera_);
-    set_origin(room.origin + origin_shift(turned_about_the_eyes(head, old_camera, camera_, yaw, turn) - head, room));
+    room_.set_origin(room.origin + origin_shift(turned_about_the_eyes(head, old_camera, camera_, yaw, turn) - head, room));
 }
 
 // Only while the player moves the character.
@@ -191,24 +153,33 @@ bool Player::walk_and_turn(Object* pawn, Object* controller, float seconds) {
     return walking || turn != 0;
 }
 
-void Player::tick(const Settings& settings, float seconds) {
-    const bool moving = move(settings, seconds);
+void Player::tick(const Settings& settings, const GameScreen& screen, Show show, float seconds) {
+    recentred_ = false;
+    show_ = show;
+    const auto shown = screen.stable();
+    const bool cut = shown == Screen::dialogue || shown == Screen::scene || shown == Screen::video;
+    if (cut && !cut_) {
+        body_.keep_view();
+        facing_ = heading(room_from_headset(headset(), tracking()).rotation);
+    }
+    cut_ = cut;
+    const bool moving = move(settings, screen, seconds);
     vignette_ = fade_.update(settings.vignette && moving, seconds);
 }
 
-bool Player::move(const Settings& settings, float seconds) {
+bool Player::move(const Settings& settings, const GameScreen& screen, float seconds) {
     settings_ = settings;
     if (!settings.follow_head) body_.stop();
 
     Object* const pawn = API::get()->get_local_pawn(0);
     Object* const controller = API::get()->get_player_controller(0);
-    const bool ours = sees_through(pawn, controller);
+    const bool ours = screen.own_view();
     if (ours && pawn != pawn_) {
         pawn_ = pawn;
         body_.stop();
         steady_.reset();
     }
-    play_ = ours ? find_play(pawn) : Play::other;
+    play_ = ours ? play_in(screen) : Play::other;
     // The game looks free for some frames between a video and what follows it.
     free_for_ = play_ == Play::free ? free_for_ + seconds : 0;
     if (play_ == Play::free && free_for_ < kSettled) play_ = Play::held;
@@ -227,7 +198,10 @@ bool Player::move(const Settings& settings, float seconds) {
         if (!settled_) settle(false);
         // Taken somewhere else, it may have to look somewhere else.
         const Vec3 place = location_of(pawn);
-        if (length(place - place_) > kLost) body_.rest();
+        if (length(place - place_) > kLost) {
+            body_.rest();
+            body_.let_go();
+        }
         place_ = place;
     }
     if (play_ == Play::free) return walk_and_turn(pawn, controller, seconds);
@@ -236,6 +210,16 @@ bool Player::move(const Settings& settings, float seconds) {
 }
 
 void Player::move_camera(Vec3& position, Rotator& rotation, float units_per_meter) {
+    // Flat on the panel, the image is the one of the game, whole.
+    const bool flat_image = show_ == Show::flat;
+    // Around the player, what the camera of the scene faces is put where the head
+    // was facing, level, and only the head moves it from there.
+    if (flat_image || (cut_ && show_ == Show::world && settings_.follow_head)) {
+        steady_.reset();
+        body_.leave();
+        if (!flat_image) rotation = {0, shortest(rotation.yaw - facing_), 0};
+        return;
+    }
     Object* const pawn = API::get()->get_local_pawn(0);
     Object* const controller = API::get()->get_player_controller(0);
     if (!sees_through(pawn, controller) || pawn != pawn_) {

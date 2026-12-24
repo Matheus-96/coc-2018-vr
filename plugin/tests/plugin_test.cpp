@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,8 @@ void run_command(const wchar_t* command) {
     if (g_commands.back() == L"r.AmbientOcclusion.Compute 0") g_occlusion = 0;
 }
 
+std::map<std::string, std::string> g_options; // of UEVR
+
 bool logged(const std::string& text) { return g_log.find(text) != std::string::npos; }
 
 } // namespace
@@ -98,6 +101,9 @@ int main(int argc, char** argv) {
     param.functions = &functions;
     param.callbacks = &callbacks;
     param.sdk = &sdk;
+    UEVR_VRData vr{};
+    vr.set_mod_value = [](const char* key, const char* value) { g_options[key] = value; };
+    param.vr = &vr;
     UEVR_FMallocFunctions malloc_functions{};
     malloc_functions.get = [] { return reinterpret_cast<UEVR_FMallocHandle>(&g_malloc); };
     malloc_functions.malloc = [](UEVR_FMallocHandle, unsigned int size, unsigned int) -> void* { return size <= sizeof(g_block) ? g_block : nullptr; };
@@ -105,6 +111,7 @@ int main(int argc, char** argv) {
     UEVR_SDKFunctions sdk_functions{};
     sdk_functions.execute_command = run_command;
     sdk_functions.get_player_controller = [](int) -> UEVR_UObjectHandle { return nullptr; };
+    sdk_functions.get_uengine = []() -> UEVR_UEngineHandle { return nullptr; };
     sdk_functions.get_local_pawn = [](int) -> UEVR_UObjectHandle { return nullptr; };
     sdk_functions.get_console_manager = [] { return reinterpret_cast<UEVR_FConsoleManagerHandle>(&g_malloc); };
     UEVR_ConsoleFunctions console{};
@@ -141,7 +148,8 @@ int main(int argc, char** argv) {
     }
 
     // Changing the file while the game runs changes the settings.
-    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\nmotion_blur = on\n";
+    CHECK(g_options["UI_OverlayType"] == "1" && std::stof(g_options["UI_Distance"]) == 2);
+    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\nmotion_blur = on\npanel_curve = 0\npanel_height = 1.25\n";
     g_log.clear();
     for (int i = 0; g_tick && i < 50 && g_log.empty(); ++i) {
         Sleep(100);
@@ -149,6 +157,7 @@ int main(int argc, char** argv) {
     }
     CHECK(logged("main_hand=left follow_head=on turn=smooth turn_speed=150 turn_angle=45 vignette=off vignette_angle=60 motion_blur=on depth_of_field=off"));
     if (g_tick) g_tick(nullptr, 0.1f);
+    CHECK(g_options["UI_OverlayType"] == "0" && std::stof(g_options["UI_Size"]) == 1.25f);
     CHECK(g_motion_blur == 4); // what it was before the plugin
     g_motion_blur = 1;
     if (g_tick) g_tick(nullptr, 0.1f);

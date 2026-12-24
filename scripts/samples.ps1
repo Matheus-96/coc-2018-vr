@@ -1,4 +1,4 @@
-# What check-body.ps1 and check-turn.ps1 share: reads the positions that the
+# What check-body.ps1, check-turn.ps1 and check-screens.ps1 share: reads the positions that the
 # exploration tool wrote during a run, into $all and $states. Needs $Result.
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture

@@ -176,6 +176,24 @@ template <typename T> std::string number_text(const std::byte* address) {
     return read(address, &value) ? std::format("{}", value) : "?";
 }
 
+// A text as the game shows it, in the language it is in. Only the game can read
+// one. The copy it makes is not given back: this is for exploring.
+std::string text_of(const std::byte* address) {
+    struct {
+        std::array<std::byte, 24> text;
+        ArrayHeader result;
+    } call{};
+    auto* const type = API::get()->find_uobject<API::UClass>(L"Class /Script/Engine.KismetTextLibrary");
+    auto* const function = type ? type->find_function(L"Conv_TextToString") : nullptr;
+    void* data{};
+    if (!function || !read(address, &data) || !data || !read(address, call.text.data(), call.text.size())) return "?";
+    type->get_class_default_object()->process_event(function, &call);
+    if (call.result.count < 0 || call.result.count > 16384) return "?";
+    std::wstring text(call.result.count, L'\0');
+    if (call.result.count > 0 && !read(call.result.data, text.data(), text.size())) return "?";
+    return "\"" + narrow(text.substr(0, text.find(L'\0'))) + "\"";
+}
+
 std::string value_text(const Property* property, const std::byte* address, int depth) {
     const std::string type = type_of(property);
     if (type == "BoolProperty") {
@@ -201,6 +219,7 @@ std::string value_text(const Property* property, const std::byte* address, int d
         if (value.count > 0 && !read(value.data, text.data(), text.size())) return "?";
         return "\"" + narrow(text.substr(0, text.find(L'\0'))) + "\"";
     }
+    if (type == "TextProperty") return text_of(address);
     if (type == "ObjectProperty" || type == "ClassProperty" || type == "InterfaceProperty") {
         Object* value{};
         return read(address, &value) ? full_name(value) : "?";

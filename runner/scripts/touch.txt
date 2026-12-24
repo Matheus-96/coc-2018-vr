@@ -1,0 +1,128 @@
+# The Touch as a gamepad, the pointer, the conversations and videos on the panel,
+# and the left hand. Use it with -Explore runner\scripts\touch-requests.txt and
+# -Saves with the save of the arrival at the port. See docs/controles.md.
+size 1056 1152
+
+# The menu of UEVR opens by itself and takes the controllers.
+8        left stickclick 1
+8        right stickclick 1
+8.3      left stickclick 0
+8.3      right stickclick 0
+
+# Every button, in the main menu, with the hands off the panel: the log says
+# what the game reads.
+9        right rot 0 70 0
+9        left rot 0 70 0
+9.5      left x 1
+9.7      left x 0
+9.9      left y 1
+10.1     left y 0
+10.3     right b 1
+10.5     right b 0
+10.7     left trigger 1
+10.9     left trigger 0
+11.1     right trigger 1
+11.3     right trigger 0
+11.5     left grip 1
+11.7     left grip 0
+11.9     right grip 1
+12.1     right grip 0
+12.3     right thumbrest 1
+12.5     left stick 0 1
+12.7     left stick 0 0
+12.72    left stick 0 -1          # back to the first option
+12.78    left stick 0 0
+12.8     right thumbrest 0
+13.0     left thumbrest 1
+13.2     right stick 0 1
+13.4     right stick 0 0
+13.5     left thumbrest 0
+13.8     capture mainmenu
+
+# The right hand, at the height of the head, aims at Load Game.
+13.9     right rot -10 10 0
+14       right pos 0 1.6 0
+14.2..15.5 right rot -31.3 -5.4 0 # moving, as a hand does
+16       capture aim-load
+17       right trigger 1     # one pull is enough
+17.3     right trigger 0
+19       capture loadmenu
+21.3     right rot 0 70 0
+22       right a 1            # the first slot
+22.3     right a 0
+
+# Loading takes some 20 seconds, and some 9 more until it waits for a button.
+# There the trigger confirms, wherever the hand points.
+54       right trigger 1
+54.3     right trigger 0
+56.5     capture video
+
+# The requests skip the video. B, held, skips the lines.
+60       right b 1
+61.2     right b 0
+63.7     capture talk-1
+64       right b 1
+65.2     right b 0
+68       right b 1
+69.2     right b 0
+71       capture talk-2
+72       right b 1
+73.2     right b 0
+76       right b 1
+77.2     right b 0
+79       capture talk-3
+80       right b 1
+81.2     right b 0
+84       right b 1
+85.2     right b 0
+87       capture talk-4
+# The requests turn the conversations 3D, and back.
+89.5     capture talk-3d
+90..90.4 head rot 30 0 0
+91       capture talk-3d-turned
+91.5..91.9 head rot 0 0 0
+93.5     capture talk-flat-again
+96       right b 1
+97.2     right b 0
+100      right b 1
+101.2    right b 0
+104      right b 1
+105.2    right b 0
+108      capture after-talk
+
+# The file of the investigation, that a request opens, and the pause.
+118      capture inventory
+129.5    right b 1
+129.8    right b 0
+131.5    right b 1
+131.8    right b 0
+133.5    right b 1
+133.8    right b 0
+136      capture closed-file
+
+# The requests make the main hand the left one. Pauses, and aims with it.
+140      left menu 1
+140.15   left menu 0
+141      left pos 0 1.6 0
+141      left rot -29 -5.4 0
+143      capture aim-left
+143.5    left rot 0 70 0
+144      left x 1
+144.2    left x 0
+144.4    left y 1
+144.6    left y 0
+145      right a 1
+145.2    right a 0
+145.6    left trigger 1
+145.8    left trigger 0
+146      right trigger 1
+146.2    right trigger 0
+146.4    left grip 1
+146.6    left grip 0
+146.8    left stick 0 1
+147      left stick 0 0
+147.2    right stick 0 1
+147.4    right stick 0 0
+147.6    right b 1
+147.8    right b 0
+149.5    capture left-closed

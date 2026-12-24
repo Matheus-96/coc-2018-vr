@@ -1,0 +1,14 @@
+# For screens.txt: skips the video, gives the character a document, opens the
+# file of the investigation, and writes down the view around each panel.
+# See docs/painel.md.
+
+53.00  call CyaCinematic Skip
+111.00 call pawn AddItem M02S08_HawkinsDocument_C 1 true
+115.40 view
+115.50 call controller Request_InvestigationFile
+117.80 view
+138.30 view
+140.30 view
+142.30 view
+145.30 view
+148.30 view

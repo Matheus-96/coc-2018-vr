@@ -156,7 +156,7 @@ O jogo mantém uma pilha de estados: `StateManager` da `GameInstance` (`CyaState
 Detalhes que mudam a implementação:
 
 - **Menu**: a base é `CyaStatePreGame`, ou há por cima de `CyaStateInGame` algo que não é cena nem diálogo. Os estados não vistos precisam de conferência.
-- **Documento e inspeção são o mesmo estado.** A ficha em `ItemSheetClass` diz qual item é. A carta vista tinha `Type` igual a `Clue`; separar documento de objeto por aí é [hip]. `bFromInventory` diz se foi aberto pelo inventário.
+- **Documento e inspeção são o mesmo estado.** A ficha em `ItemSheetClass` diz qual item é. O `Type` não separa os dois: um dossiê e um quadro são `Clue` (0), e as pastas de casos são `Bonus` (3) [obs]. O mod decide pelo nome da ficha, ver [`painel.md`](painel.md). `bFromInventory` diz se foi aberto pelo inventário.
 - **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana.
 - **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
@@ -175,7 +175,7 @@ Detalhes que mudam a implementação:
 
 ## Botões vistos
 
-Com o mapeamento padrão do UEVR [obs]:
+Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de hoje estão em [`controles.md`](controles.md):
 
 - O B do jogo, que volta e pula falas, é o **X** do Touch esquerdo. O B do direito não volta.
 - O mesmo X agacha e levanta. `Request_Crouch`, chamado pela ferramenta, não fez nada.
