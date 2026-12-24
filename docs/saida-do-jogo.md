@@ -4,14 +4,18 @@ Com o UEVR ativo, sair pelo menu dava erro de memória e o processo ficava preso
 
 ## Medições
 
-2026-12-24, no jogo, na área oculta e com o headset simulado, saindo pelo menu principal (`runner/scripts/quit.txt`). O tempo vai do último A até o processo acabar.
+2026-12-24, no jogo, na área oculta e com o headset simulado, saindo pelo menu principal. As três primeiras linhas usaram `runner/scripts/quit.txt`. O tempo vai do último A até o processo acabar.
 
 | Situação | Saídas | Tempo | Relatório de erro novo |
 |---|---|---|---|
 | Sem o UEVR, pelo teclado | 1 | 2,3 s | Não |
 | UEVR sem o nosso plugin | 1 | 60,5 s | Sim, o mesmo erro |
 | UEVR com o plugin, antes da correção | 1 | 60,6 s | Sim, o mesmo erro |
-TABELA
+| **UEVR com o plugin corrigido**, depois de um jogo novo (`save-quit.txt`) | 1 | 2,5 s | Não |
+| Idem, depois de carregar esse save (`load-quit.txt`) | 1 | 1,2 s | Não |
+| Idem, direto do título (`quit.txt`) | 3 | 2,1 a 2,3 s | Não |
+
+As cinco últimas foram seguidas. O save criado na primeira delas foi carregado na segunda e abriu na caverna do primeiro sonho.
 
 O erro é sempre `FMallocBinned2 Attempt to realloc an unrecognized block`, o mesmo da primeira sessão no headset.
 

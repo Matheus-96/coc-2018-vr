@@ -36,7 +36,9 @@ LowLevelFatalError [MallocBinned2.cpp, linha 1027]
 FMallocBinned2 Attempt to realloc an unrecognized block ... canary == 0x9b != 0xe3
 ```
 
-O save tinha sido gravado 32 s antes. Aconteceu na única saída feita, então não se sabe se é sempre, nem se ocorre sem o UEVR. A mensagem indica memória reservada por um alocador e devolvida a outro, possivelmente entre o UEVR e o jogo [hipótese].
+O save tinha sido gravado 32 s antes. Aconteceu na única saída feita, então não se sabe se é sempre, nem se ocorre sem o UEVR. **Corrigido em 2026-12-24 pelo nosso plugin.** A causa e as medições estão em [`saida-do-jogo.md`](saida-do-jogo.md).
+
+A mensagem indica memória reservada por um alocador e devolvida a outro, possivelmente entre o UEVR e o jogo [hipótese].
 
 ## Abrir programas a partir de um agente
 

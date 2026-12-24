@@ -34,6 +34,7 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui se fala com o UEVR |
 | `plugin/src/math.*` | Posição, rotação, metros e unidades, eixos do OpenXR e da Unreal |
 | `plugin/src/config.*` | Arquivo de configuração |
+| `plugin/src/engine_memory.*` | Correção do erro ao sair. Ver [`saida-do-jogo.md`](saida-do-jogo.md) |
 | `plugin/tests/` | Testes. `plugin_test` carrega a DLL de verdade com um UEVR falso |
 | `simulator/` | Headset simulado, só para testes. Ver [`headset-simulado.md`](headset-simulado.md) |
 | `runner/` | Abre e fecha o jogo para os testes, e os roteiros. Ver [`testes-no-jogo.md`](testes-no-jogo.md) |

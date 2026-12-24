@@ -19,6 +19,10 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `-Script` | Roteiro do headset simulado. Um erro nele é acusado antes de abrir o jogo |
 | `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
 | `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15 |
+| `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite ou se houver relatório de erro novo |
+| `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
+| `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
+| `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
 | `-Restore` | Só desfaz o que um teste interrompido deixou. Ver abaixo |
 
 ## Resultado
@@ -29,6 +33,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 | `<nome>-left.png`, `<nome>-right.png` | As capturas do roteiro |
 | `headset.log`, `frames.csv`, `calls.csv`, `haptics.csv` | Ver [`headset-simulado.md`](headset-simulado.md) |
 | `uevr-log.txt`, `uevr-config.txt` | Log e configuração do UEVR nesta execução. As mensagens do plugin estão no log |
+| `saves\` | Os saves como o jogo os deixou, antes da restauração |
 | `crash\` | Relatórios de erro que o jogo gravou durante o teste, se houver |
 
 As capturas do menu mostram o nome do usuário do Windows. Nada disso vai para o repositório.
@@ -62,7 +67,7 @@ Os arquivos que estavam no lugar vão para `replaced\`, na pasta do resultado. S
 3. O jogo abre na área de trabalho oculta `coc2018vr-game`, em janela de 1280 × 720 e prioridade abaixo do normal, preso a um *job* do Windows: se o runner morrer, o jogo fecha junto.
 4. A cada 0,1 s, o runner silencia o som novo do jogo e confere se ele continua aberto e sem janela na área de trabalho do usuário. Se aparecer uma, encerra.
 5. Com a janela aberta, espera, carrega `openxr_loader.dll` e `UEVRBackend.dll` no jogo e aguarda `script finished` no `headset.log`. O limite é a duração do roteiro mais 60 s.
-6. Fecha suspendendo o processo, devolvendo o som e encerrando. Sair pelo menu pode travar: ver o defeito em [`sessao-uevr.md`](sessao-uevr.md).
+6. Fecha suspendendo o processo, devolvendo o som e encerrando. Com `-Quit`, antes espera o jogo sair sozinho: ver [`saida-do-jogo.md`](saida-do-jogo.md).
 
 O runtime OpenXR do sistema não é tocado: `XR_RUNTIME_JSON` vale só para o processo do jogo. O `game.ps1` compara o registro antes e depois.
 
@@ -84,3 +89,16 @@ Do início do programa a uma cena em que se anda: a caverna do primeiro sonho. L
 O roteiro usa o último lugar, e o save do jogador não é escolhido. **Se um dia os quatro estiverem ocupados**, o A seguinte confirma a pergunta e o jogo grava por cima, até a restauração no fim do teste.
 
 Os tempos têm folga porque o roteiro não sabe em que tela o jogo está. Em um PC ocupado, confira nas capturas se ele se perdeu.
+
+## Roteiros que saem pelo menu
+
+Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).
+
+| Roteiro | O que faz |
+|---|---|
+| `quit.txt` | Do título à área de trabalho, sem carregar nada |
+| `save-quit.txt` | Jogo novo no último lugar, pausa, menu principal e saída |
+| `load-quit.txt` | Carrega o save do último lugar, pausa, menu principal e saída. Use com `-Saves <resultado do save-quit>\saves` |
+
+- Quit é a última opção do menu principal. Para cima, a partir de New Game, vai direto a ela. O jogo pergunta antes de sair.
+- O botão de menu do Touch esquerdo abre a pausa. "Return to Main Menu" é a última opção e leva à tela de título, não ao menu.
