@@ -149,6 +149,7 @@ struct Parser {
                 return "invalid or repeated capture name";
             }
             script.captures.push_back({*start, std::string(words[2])});
+            script.end = std::max(script.end, *start);
             return {};
         }
 
@@ -184,6 +185,7 @@ struct Parser {
         if (next != steps.begin() && overlap(*std::prev(next), step)) return "overlaps line " + std::to_string(std::prev(next)->line);
         if (next != steps.end() && overlap(step, *next)) return "overlaps line " + std::to_string(next->line);
         steps.insert(next, step);
+        script.end = std::max(script.end, *end);
         return {};
     }
 };

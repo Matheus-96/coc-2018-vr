@@ -141,6 +141,7 @@ struct Runtime {
     Script script;
     std::optional<XrTime> started; // when the time of the script began
     std::size_t next_capture{};
+    bool script_finished{};
     std::vector<std::thread> writers;
 
     std::uint64_t next_handle = 0x1000;
@@ -1059,6 +1060,13 @@ XrResult EndFrame(XrSession session, const XrFrameEndInfo* info) {
     const auto& captures = g.script.captures;
     while (info->layerCount > 0 && g.next_capture < captures.size() && captures[g.next_capture].time <= time) {
         take_capture(*info, captures[g.next_capture++]);
+    }
+    // Whoever started the game waits for this line to close it, so the pictures
+    // have to be on the disk by then.
+    if (!g.script_finished && g.next_capture == captures.size() && time >= g.script.end) {
+        g.script_finished = true;
+        finish_writers();
+        g.recorder->log("script finished");
     }
 
     if (g.session->state == XR_SESSION_STATE_READY) {

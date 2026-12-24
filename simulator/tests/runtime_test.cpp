@@ -607,7 +607,7 @@ void check_files(const fs::path& directory, const Seen& seen) {
     const std::string log = read_file(directory / "headset.log");
     for (const char* expected : {"ERROR script bad.txt, line 2: unknown control", "xrCreateSession -> XR_SUCCESS", "session state FOCUSED",
                                  "ERROR xrEndFrame -> XR_ERROR_SWAPCHAIN_RECT_INVALID: layer 1, right eye", "xrCreateSwapchain -> XR_SUCCESS: 640x240 format 91",
-                                 "layers: projection projection quad cylinder", "wrote ahead-left.png, 320x240", "xrDestroySession -> XR_SUCCESS"}) {
+                                 "layers: projection projection quad cylinder", "wrote ahead-left.png, 320x240", "script finished", "xrDestroySession -> XR_SUCCESS"}) {
         const bool found = log.find(expected) != std::string::npos;
         if (!found) std::printf("missing in the log: %s\n", expected);
         CHECK(found);

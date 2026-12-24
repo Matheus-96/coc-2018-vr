@@ -45,6 +45,7 @@ public:
     int eye_height = 2304;
     float refresh_rate = 72.0f;
     std::vector<Capture> captures; // in order of time
+    double end{};                  // when the last instruction is over
 
 private:
     friend struct Parser;

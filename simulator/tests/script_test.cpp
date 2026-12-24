@@ -89,6 +89,12 @@ void captures() {
     CHECK(script.captures.size() == 2 && script.captures[1].name == "after");
 }
 
+void length_of_the_script() {
+    CHECK(parse("size 640 480\n").end == 0.0);
+    CHECK(parse("5 capture last\n2 right a 1\n").end == 5.0);
+    CHECK(parse("1..7 head pos 0 1 0\n5 capture before\n").end == 7.0);
+}
+
 void mistakes() {
     CHECK(error("\n1 head pos 0 0\n") == "line 2: expected 3 numbers");
     CHECK(error("1 left stick 0 2") == "line 1: value out of range");
@@ -122,6 +128,7 @@ int main() {
     movement();
     rotation();
     captures();
+    length_of_the_script();
     mistakes();
     return test_result();
 }
