@@ -11,7 +11,7 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 ## O que precisa
 
 - O jogo, em `C:\GOG Games\Call of Cthulhu`, e o UEVR 1.05 extraído em `%USERPROFILE%\Tools\UEVR-1.05\app`. Outros lugares: `-Game <executável>` e `-Uevr <pasta>`.
-- O jogo fechado. Se ele já estiver aberto, o teste se recusa a começar e não toca nele.
+- O jogo fechado. Se ele já estiver aberto, o teste se recusa a começar e não toca nele. Também se recusa se outro teste estiver em andamento.
 - O usuário com a sessão do Windows aberta.
 
 | Opção | Efeito |

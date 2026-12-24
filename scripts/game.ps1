@@ -15,7 +15,9 @@ $root = Split-Path $PSScriptRoot
 $build = Join-Path $root 'build'
 $task = 'coc2018vr-game'
 
-function Resolve-FullPath([string]$path) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path) }
+# The runner starts in another folder. A "\" at the end would escape the quote
+# that closes the argument.
+function Resolve-FullPath([string]$path) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path).TrimEnd('\') }
 
 function Get-SystemRuntime {
     foreach ($key in 'HKLM:\SOFTWARE\Khronos\OpenXR\1', 'HKCU:\SOFTWARE\Khronos\OpenXR\1') {
@@ -23,6 +25,11 @@ function Get-SystemRuntime {
     }
 }
 
+# Registering the task again would take it from the test that is using it.
+if ((Get-ScheduledTask $task -ErrorAction SilentlyContinue).State -eq 'Running') { throw 'Another test is running.' }
+
+$Game = Resolve-FullPath $Game
+$Uevr = Resolve-FullPath $Uevr
 $name = 'restore'
 if (-not $Restore) {
     $Script = Resolve-FullPath $Script

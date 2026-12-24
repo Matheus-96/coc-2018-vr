@@ -98,6 +98,30 @@ void keeps_the_backup_when_a_file_is_locked(const fs::path& root) {
     CHECK(read(test.live / "Saves/slot0.sav") == "player");
 }
 
+// Players lock Engine.ini this way, to keep their own graphics settings.
+void handles_read_only_files(const fs::path& root) {
+    const Case test(root);
+    const fs::path file = test.live / "Saves/slot0.sav";
+    SetFileAttributesW(file.c_str(), FILE_ATTRIBUTE_READONLY);
+    test.backup.take();
+    SetFileAttributesW(file.c_str(), FILE_ATTRIBUTE_NORMAL);
+    write(file, "tested");
+    SetFileAttributesW(file.c_str(), FILE_ATTRIBUTE_READONLY);
+    write(test.live / "Saves/slot1.sav", "made by the test");
+    SetFileAttributesW((test.live / "Saves/slot1.sav").c_str(), FILE_ATTRIBUTE_READONLY);
+    CHECK(!throws([&] { test.backup.restore(); }));
+    CHECK(read(file) == "player");
+    CHECK(GetFileAttributesW(file.c_str()) & FILE_ATTRIBUTE_READONLY);
+    CHECK(!fs::exists(test.live / "Saves/slot1.sav"));
+    CHECK(!test.backup.exists());
+
+    // The game took the attribute away and left the contents.
+    test.backup.take();
+    SetFileAttributesW(file.c_str(), FILE_ATTRIBUTE_NORMAL);
+    CHECK(!throws([&] { test.backup.restore(); }));
+    CHECK(GetFileAttributesW(file.c_str()) & FILE_ATTRIBUTE_READONLY);
+}
+
 void compares_trees(const fs::path& root) {
     fs::remove_all(root);
     write(root / "a/file", "1");
@@ -122,6 +146,7 @@ int main(int count, char** arguments) {
     never_replaces_a_backup(root / "twice");
     without_a_backup_nothing_changes(root / "none");
     keeps_the_backup_when_a_file_is_locked(root / "locked");
+    handles_read_only_files(root / "read only");
     compares_trees(root / "trees");
     return test_result();
 }

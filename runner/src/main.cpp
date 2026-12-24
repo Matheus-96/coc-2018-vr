@@ -237,9 +237,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int) {
         const fs::path out = options[L"--out"];
         fs::create_directories(out);
         const Log log(out / L"runner.log");
-        if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) log("ERROR no COM: the sound cannot be muted");
         // scripts/game.ps1 waits for a line that starts with "result".
         try {
+            if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) throw std::runtime_error("no COM, so the game could not be muted");
             run(options, out, log);
             log("result: ok");
             return 0;

@@ -37,6 +37,11 @@ bool same_file(const fs::path& a, const fs::path& b) {
     return true;
 }
 
+bool same_details(const fs::path& a, const fs::path& b) {
+    const auto read_only = [](const fs::path& path) { return GetFileAttributesW(path.c_str()) & FILE_ATTRIBUTE_READONLY; };
+    return fs::last_write_time(a) == fs::last_write_time(b) && read_only(a) == read_only(b);
+}
+
 // Makes `to` the same as `from`.
 void mirror(const fs::path& from, const fs::path& to) {
     if (!fs::exists(from)) {
@@ -53,13 +58,12 @@ void mirror(const fs::path& from, const fs::path& to) {
     for (const auto& [path, folder] : wanted) {
         if (folder) {
             fs::create_directories(to / path);
-        } else if (!fs::exists(to / path) || !same_file(from / path, to / path)) {
-            // Keeps the date of the file, unlike writing the contents.
+        } else if (!fs::exists(to / path) || !same_file(from / path, to / path) || !same_details(from / path, to / path)) {
+            SetFileAttributesW((to / path).c_str(), FILE_ATTRIBUTE_NORMAL); // a read-only file cannot be written over
+            // Keeps the date and the attributes, unlike writing the contents.
             if (!CopyFileW((from / path).c_str(), (to / path).c_str(), FALSE)) {
                 throw std::runtime_error("could not copy " + path.string() + ", error " + std::to_string(GetLastError()));
             }
-        } else if (const auto written = fs::last_write_time(from / path); written != fs::last_write_time(to / path)) {
-            fs::last_write_time(to / path, written);
         }
     }
 }
