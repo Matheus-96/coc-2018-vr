@@ -1,0 +1,141 @@
+# Testes no jogo
+
+Um comando abre o jogo com UEVR, o nosso plugin e o [headset simulado](headset-simulado.md), segue um roteiro, junta capturas e logs e fecha. Nada aparece na tela, o som fica mudo e os arquivos do jogador voltam ao que eram.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\new-game.txt
+```
+
+O script compila antes, mostra o andamento e termina com código diferente de zero em qualquer falha. **`result: ok` quer dizer que o roteiro foi até o fim, não que o jogo fez o esperado.** Isso se vê nas capturas.
+
+## O que precisa
+
+- O jogo, em `C:\GOG Games\Call of Cthulhu`, e o UEVR 1.05 extraído em `%USERPROFILE%\Tools\UEVR-1.05\app`. Outros lugares: `-Game <executável>` e `-Uevr <pasta>`.
+- O jogo fechado. Se ele já estiver aberto, o teste se recusa a começar e não toca nele. Também se recusa se outro teste estiver em andamento.
+- O usuário com a sessão do Windows aberta.
+
+| Opção | Efeito |
+|---|---|
+| `-Script` | Roteiro do headset simulado. Um erro nele é acusado antes de abrir o jogo |
+| `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
+| `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15. Com `-Without uevr`, 40, porque o roteiro começa logo depois da espera e o jogo precisa chegar ao título |
+| `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite, se o código de saída não for zero ou se houver relatório de erro novo |
+| `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
+| `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
+| `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
+| `-Config <arquivo>` | Configuração do plugin no lugar de `profile\coc2018vr.ini` |
+| `-UevrOptions <arquivo>` | Opções do UEVR no lugar de `profile\config.txt` |
+| `-Explore <arquivo>` | Lista classes, objetos e valores do jogo em `explore.txt`. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md). Não funciona com `-Without` |
+| `-Restore` | Só desfaz o que um teste interrompido deixou. Ver abaixo |
+
+## Resultado
+
+| Arquivo | Conteúdo |
+|---|---|
+| `runner.log` | Cada passo, com hora, e o resultado na última linha |
+| `<nome>-left.png`, `<nome>-right.png` | As capturas do roteiro |
+| `headset.log`, `frames.csv`, `calls.csv`, `haptics.csv` | Ver [`headset-simulado.md`](headset-simulado.md) |
+| `uevr-log.txt`, `uevr-config.txt` | Log e configuração do UEVR nesta execução. As mensagens do plugin estão no log |
+| `coc2018vr.ini` | A configuração do plugin nesta execução |
+| `explore.txt` | A resposta aos pedidos do `-Explore` |
+| `saves\` | Os saves como o jogo os deixou, antes da restauração |
+| `crash\` | Relatórios de erro que o jogo gravou durante o teste, se houver |
+
+As capturas do menu mostram o nome do usuário do Windows. Nada disso vai para o repositório.
+
+## Arquivos do jogador
+
+| O quê | Onde |
+|---|---|
+| Saves | `%LOCALAPPDATA%\CallOfCthulhu\Saved\SaveGames` |
+| Configuração do jogo | `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config` |
+| Perfil do UEVR | `%APPDATA%\UnrealVRMod\CallOfCthulhu` |
+| Cópia, durante o teste | `%LOCALAPPDATA%\CallOfCthulhu\coc2018vr-backup` |
+| Aviso de que o som foi mudo por nós | `%LOCALAPPDATA%\CallOfCthulhu\coc2018vr-muted` |
+
+Os três são copiados e conferidos byte a byte antes de o jogo abrir. No fim, o que mudou volta, com a data original, o que o teste criou é apagado, tudo é conferido de novo e a cópia some. Isso acontece também se o jogo cair, se o tempo acabar ou se o `game.ps1` for interrompido.
+
+O teste usa os saves e o perfil do jogador como estão. No perfil, só durante o teste, ele instala o plugin compilado e aplica o que está em `profile\`: troca as opções do `config.txt` do UEVR que o mod define e o `coc2018vr.ini` inteiro.
+
+**Se a pasta da cópia existir sem um teste rodando**, o teste foi cortado no meio, por queda de energia, por exemplo. O próximo se recusa a começar, porque alguém pode ter jogado depois. O jogo também pode ter ficado mudo no mixer do Windows, que guarda o volume de cada programa. Para devolver os arquivos e o som:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Restore
+```
+
+Os arquivos que estavam no lugar vão para `replaced\`, na pasta do resultado. Se o som precisar voltar, o jogo abre por uns 10 s, na área oculta, porque o Windows só muda o volume de um programa aberto.
+
+## Como funciona
+
+1. `game.ps1` cria a tarefa agendada `coc2018vr-game`, na sessão do usuário e sem elevação, e a apaga no fim. Os motivos estão em [`sessao-uevr.md`](sessao-uevr.md) e [`headset-simulado.md`](headset-simulado.md). Se ele for morto, sobra a definição da tarefa, sem efeito, e a próxima execução a substitui.
+2. A tarefa roda `build\coc2018vr_runner.exe`, que faz o teste inteiro sozinho e não tem janela.
+3. O jogo abre na área de trabalho oculta `coc2018vr-game`, em janela de 1280 × 720 e prioridade abaixo do normal, preso a um *job* do Windows: se o runner morrer, o jogo fecha junto.
+4. A cada 0,1 s, o runner silencia o som novo do jogo e confere se ele continua aberto e sem janela na área de trabalho do usuário. Se aparecer uma, encerra.
+5. Com a janela aberta, espera, carrega `openxr_loader.dll` e `UEVRBackend.dll` no jogo e aguarda `script finished` no `headset.log`. O limite é a duração do roteiro mais 60 s.
+6. Fecha suspendendo o processo, devolvendo o som e encerrando. Com `-Quit`, antes espera o jogo sair sozinho: ver [`saida-do-jogo.md`](saida-do-jogo.md).
+
+O runtime OpenXR do sistema não é tocado: `XR_RUNTIME_JSON` vale só para o processo do jogo. O `game.ps1` compara o registro antes e depois.
+
+O código está em `runner/`. Os testes `runner_backup` e `runner`, no `verify.ps1`, usam um jogo e um UEVR falsos.
+
+## Roteiro `new-game.txt`
+
+Do início do programa a uma cena em que se anda: a caverna do primeiro sonho. Leva cerca de 3 min e meio. Tempos do roteiro, observados em 2026-12-24:
+
+| Quando | O que acontece |
+|---|---|
+| 0 s | O menu do UEVR abre sozinho. L3 + R3 o fecha |
+| 10 s | Tela de título. A passa para o menu, com New Game selecionado |
+| New Game | Quatro lugares para salvar. Em um ocupado, o jogo pergunta se pode sobrescrever. Para cima, a partir do primeiro, vai ao último |
+| Lugar vazio | Carrega em 20 a 30 s e espera um botão ("Enter madness") |
+| Depois do botão | Vídeo de cerca de 45 s. Apertar A de novo não faz nada |
+| Depois do vídeo | Cerca de 10 s de mãos abrindo uma grade, em 3D e com a câmera do jogo. Depois, o jogador anda |
+
+O roteiro usa o último lugar, e o save do jogador não é escolhido. **Se um dia os quatro estiverem ocupados**, o A seguinte confirma a pergunta e o jogo grava por cima, até a restauração no fim do teste.
+
+Os tempos têm folga porque o roteiro não sabe em que tela o jogo está. Em um PC ocupado, confira nas capturas se ele se perdeu.
+
+## Roteiro `scenes.txt`
+
+Olha em volta em dois lugares, para comparar os olhos: a caverna do sonho e a mansão. Leva cerca de 2 min.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\scenes.txt -Explore runner\scripts\scenes-requests.txt
+```
+
+Carrega o primeiro lugar, que precisa ter um save de um trecho em que o jogador esteja livre. Os nomes das capturas da caverna só valem para um save do início do jogo. O número do lugar fica dentro do arquivo: renomear `SaveSlot_00.sav` não muda o lugar.
+
+## Roteiro `body.txt`
+
+Prova que o personagem acompanha o jogador: uma porta, direção, passos no quarto, parede, recentrar e pausa. Leva cerca de 2 min e meio com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, diante da grade.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\body.txt -Explore runner\scripts\body-requests.txt -Out out\game\corpo
+powershell -ExecutionPolicy Bypass -File scripts\check-body.ps1 -Result out\game\corpo
+```
+
+O segundo comando lê as posições em `explore.txt`, mostra cada conferência com o valor medido e o aceito, e falha se alguma não bater. O que se mede está em [`corpo.md`](corpo.md).
+
+## Roteiro `turn.txt`
+
+Prova o giro contínuo, em passos e a vinheta, mudando as opções no meio. Leva cerca de 2 min com a abertura do jogo. O primeiro lugar precisa de um save da caverna do sonho, de costas para a grade, como o de `M01_S05` nos saves de teste. O `body.txt` não funciona com ele, porque precisa da grade à frente [obs].
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\turn.txt -Explore runner\scripts\turn-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M01_S05 -Out out\game\giro
+powershell -ExecutionPolicy Bypass -File scripts\check-turn.ps1 -Result out\game\giro
+```
+
+O segundo comando confere os ângulos, quanto os olhos saíram do lugar e a luz nas bordas das capturas.
+
+## Roteiros que saem pelo menu
+
+Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).
+
+| Roteiro | O que faz |
+|---|---|
+| `quit.txt` | Do título à área de trabalho, sem carregar nada |
+| `save-quit.txt` | Jogo novo no último lugar, pausa, menu principal e saída |
+| `load-quit.txt` | Carrega o save do último lugar, pausa, menu principal e saída. Use com `-Saves <resultado do save-quit>\saves` |
+
+- Quit é a última opção do menu principal. Para cima, a partir de New Game, vai direto a ela. O jogo pergunta antes de sair.
+- O botão de menu do Touch esquerdo abre a pausa. "Return to Main Menu" é a última opção e leva à tela de título, não ao menu.

@@ -34,6 +34,8 @@ Fora do escopo: consoles, multiplayer, burlar DRM ou ativação, e redistribuir 
 | UEVR | Suporta UE 4.8 a 5.4 e tem sistema de plugins C++ | README de praydog/UEVR |
 | UEVR neste jogo | 1.05 funciona em Native Stereo com OpenXR | Sessão no headset, 2026-12-23 |
 
+Os objetos da Unreal que o mod usa, e como reconhecer cada estado do jogo, estão em `docs/mapa-do-jogo.md`. O perfil do UEVR, a escala e os efeitos desligados, com o que foi medido, estão em `docs/perfil.md`. Como o personagem acompanha a cabeça, o giro e o botão de recentrar, em `docs/corpo.md`. Instalar e jogar, em `docs/como-jogar.md`.
+
 ## Decisões
 
 `docs/decisoes.md` registra o que foi acordado com o usuário: produto, telas, mãos, objetos e processo. Leia antes de implementar ou mudar um comportamento. Não reabra o que está lá sem um fato novo.
@@ -79,7 +81,9 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 
 ## Validação
 
+- `scripts/verify.ps1` compila e roda os testes que não precisam do jogo. Ver `docs/build.md`.
 - Relate só o que foi executado e observado, dizendo como: teste automático, jogo com headset simulado ou pessoa no headset.
-- Teste automático abre o jogo sempre em segundo plano, em uma área de trabalho oculta e sem som, porque outra pessoa pode estar usando o PC. Ver `docs/sessao-uevr.md`.
+- Teste automático abre o jogo sempre em segundo plano, em uma área de trabalho oculta e sem som, porque outra pessoa pode estar usando o PC. Use `scripts/game.ps1 -Script <roteiro>`, que cuida disso, dos saves e da configuração. Ver `docs/testes-no-jogo.md`.
+- O headset simulado segue um roteiro em texto e grava imagens, chamadas, tempos e vibrações. Ver `docs/headset-simulado.md`.
 - O headset simulado não prova conforto, escala nem nitidez. Isso fica para o QA do usuário.
 - Se a tarefa pede uma conferência no headset, descreva os passos e o resultado esperado no relatório dela. Isso não impede fechar a tarefa.

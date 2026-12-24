@@ -1,0 +1,61 @@
+# The character follows the player: a door, direction, steps in the room, a wall
+# and recentring. Use it with -Explore runner\scripts\body-requests.txt, and then
+# scripts\check-body.ps1 on the result. Loads the first of the four slots, that
+# has to have a save of the cave of the first dream, at the grate. See
+# docs/corpo.md.
+size 640 700
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+14       right a 1            # title
+14.3     right a 0
+17       left stick 0 -1      # Load Game
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1            # the first slot
+20.8     right a 0
+
+# Loading takes some 20 seconds, and then waits for a button.
+38       right a 1
+38.3     right a 0
+43       right a 1
+43.3     right a 0
+
+# The grate is a door. The game bends the character over it to open it.
+46.8     right a 1
+47.1     right a 0
+48       capture body-door
+
+# The head turns inside the dead zone, and then to the way out.
+51..51.3 head rot 20 0 0
+52..53   head rot 153 0 0
+53.5     capture body-ahead
+54       left stick 0 1       # walks to where the head looks
+55.5     left stick 0 0
+
+56       right stick 0 1      # looks up and down with the stick: nothing moves
+57       right stick 0 -1
+58       right stick 0 0
+
+# Half a metre ahead, and three to the right, where the wall is.
+59..60   head pos 0.227 1.6 0.445
+61..64   head pos -2.446 1.6 1.807
+64.3     capture body-wall
+65..65.5 head pos -2 1.6 1.58 # and half a metre back
+
+# Taller, and turned inside the dead zone.
+66..66.3 head pos -2 1.75 1.58
+66..66.3 head rot 175 0 0
+67       left menu 1
+68.3     left menu 0
+69.5     capture body-recentred
+69.6     right stick 1 0      # turns
+70       right stick 0 0
+71       left menu 1          # a tap still pauses
+71.2     left menu 0
+72.5     capture body-paused

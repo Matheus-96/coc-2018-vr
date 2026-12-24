@@ -1,0 +1,18 @@
+# From the title to the desktop, by the main menu. Use it with -Quit.
+size 1056 1152
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+18       right a 1            # title
+18.3     right a 0
+21       left stick 0 1       # up from New Game goes to Quit, the last one
+21.2     left stick 0 0
+23       right a 1
+23.3     right a 0
+25       capture quit         # asks if the player is sure
+# The last press: from here on, the game has -Quit seconds to close.
+26       right a 1

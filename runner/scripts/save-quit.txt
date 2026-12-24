@@ -1,0 +1,48 @@
+# Starts a new game in the last of the four slots, as new-game.txt, goes back to
+# the main menu by the pause and leaves the game. Use it with -Quit. The save it
+# makes is in the folder "saves" of the result, for load-quit.txt.
+size 1056 1152
+
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+18       right a 1            # title
+18.3     right a 0
+21       right a 1            # New Game
+21.3     right a 0
+24       left stick 0 1       # the last slot
+24.2     left stick 0 0
+26       capture slot
+27       right a 1
+27.3     right a 0
+
+48       right a 1
+48.3     right a 0
+54       right a 1
+54.3     right a 0
+60       right a 1
+60.3     right a 0
+
+# The video and the first scene.
+135      capture playing
+136      left menu 1          # pause
+136.3    left menu 0
+138      left stick 0 1       # Return to Main Menu, the last one
+138.2    left stick 0 0
+140      right a 1
+140.3    right a 0
+142      right a 1            # yes
+142.3    right a 0
+
+157      right a 1            # title
+157.3    right a 0
+160      left stick 0 1       # Quit
+160.2    left stick 0 0
+161      capture menu
+162      right a 1
+162.3    right a 0
+164      capture quit
+# The last press: from here on, the game has -Quit seconds to close.
+165      right a 1

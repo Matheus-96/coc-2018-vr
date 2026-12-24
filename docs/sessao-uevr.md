@@ -36,7 +36,7 @@ LowLevelFatalError [MallocBinned2.cpp, linha 1027]
 FMallocBinned2 Attempt to realloc an unrecognized block ... canary == 0x9b != 0xe3
 ```
 
-O save tinha sido gravado 32 s antes. Aconteceu na única saída feita, então não se sabe se é sempre, nem se ocorre sem o UEVR. A mensagem indica memória reservada por um alocador e devolvida a outro, possivelmente entre o UEVR e o jogo [hipótese].
+O save tinha sido gravado 32 s antes. **Corrigido em 2026-12-24 pelo nosso plugin.** A causa e as medições estão em [`saida-do-jogo.md`](saida-do-jogo.md).
 
 ## Abrir programas a partir de um agente
 
@@ -53,6 +53,43 @@ Testado em 2026-12-23, com outra pessoa usando o PC. Jogo sem UEVR, em janela de
 
 - `-nosound` não impediu o jogo de abrir uma sessão de áudio. Ela foi silenciada só para o processo do jogo, uns 7 s após abrir, e o volume foi devolvido no fim.
 - `PrintWindow` devolveu imagens brancas. A imagem tem de ser capturada por dentro, pelo headset simulado.
-- **Falta provar:** imagem correta, injeção do UEVR e controles simulados nessa área de trabalho oculta.
 - Sequência usada: copiar saves e configuração; criar a área oculta; abrir o jogo nela com `CreateProcessW`, em prioridade baixa; silenciar a sessão de áudio do processo assim que ela surgir; no fim, suspender o processo, devolver o volume, encerrar só esse processo e restaurar os arquivos.
 - O jogo reescreveu `Engine.ini`. Os testes devem copiar e restaurar `Saved\Config` e `Saved\SaveGames`.
+
+### Com o UEVR e o plugin
+
+Testado em 2026-12-23, duas vezes, por 48 s e 45 s, na área de trabalho oculta e sem headset. `XR_RUNTIME_JSON` apontava para um arquivo inexistente, para não acordar o Virtual Desktop nem o SteamVR.
+
+- **A injeção funciona na área oculta.** A janela surgiu em 7 s. Com mais 15 s de espera, `openxr_loader.dll` e depois `UEVRBackend.dll` foram carregadas no processo por `LoadLibraryW`, sem o `UEVRInjector.exe`.
+- O UEVR achou o nosso plugin na pasta `plugins` do perfil e o iniciou menos de 1 s depois. A versão saiu no `log.txt`. Na segunda vez, ele também leu na carga um `coc2018vr.ini` com `main_hand = left` e avisou da linha inválida.
+- Com `openxr_loader.dll` já carregada, o UEVR não tenta o OpenVR: `OpenVR failed to load: OpenXR already loaded`.
+- **Sem runtime, o tick da engine não chega aos plugins.** O UEVR registrou `Could not create openxr instance: -51` e não interceptou `UGameEngine::Tick`. Na sessão com o headset, o log mostra `Hooked UGameEngine::Tick!` e a primeira chamada. O que depende do tick, como reler a configuração, só pode ser visto no jogo com o headset simulado.
+- O áudio foi silenciado cerca de 1 s depois de a janela aparecer, procurando a sessão do processo a cada 0,15 s.
+- `conhost.exe --headless powershell.exe ...` na tarefa agendada evita que uma janela de console pisque na tela [hipótese: ninguém estava olhando].
+- Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
+
+### Com o UEVR e o headset simulado
+
+Testado em 2026-12-23, três vezes, na área de trabalho oculta, com 1056 × 1152 por olho e sem o nosso plugin. Uso e arquivos em [`headset-simulado.md`](headset-simulado.md).
+
+- **A imagem sai nos dois olhos**, no menu inicial, com o fundo em 3D e a interface do jogo em um painel. Girar a cabeça 60° para a direita levou o painel para a esquerda; andar 0,5 m para o lado também o deslocou.
+- O UEVR interceptou `UGameEngine::Tick`, o que não acontece sem runtime. Nenhum `xrEndFrame` foi recusado nas três vezes (2331, 1194 e 2008 quadros).
+- **Os controles simulados funcionam.** O analógico mudou a seleção no menu do UEVR, e L3 + R3 o fechou. Com ele fechado, o A passou da tela de título para o menu principal, e o analógico mudou a seleção de New Game para Load Game.
+- O menu do UEVR abre sozinho e fica na frente do jogo, recebendo os controles. O roteiro precisa fechá-lo com `stickclick` nos dois lados.
+- A sessão chegou a `FOCUSED` cerca de 5 s depois da injeção. A tela de título apareceu entre 11 e 17 s do tempo do roteiro.
+- Nenhuma vibração foi pedida nos menus. O registro de vibrações só foi provado pelo teste sem o jogo.
+- Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
+
+### Um jogo novo, até andar
+
+Testado em 2026-12-24 com `scripts\game.ps1`, que reúne tudo o que está acima. Uso em [`testes-no-jogo.md`](testes-no-jogo.md).
+
+- **O roteiro sai do título, começa um jogo novo em um lugar vazio, passa pelo vídeo e chega à caverna do primeiro sonho.** Lá, o analógico esquerdo andou até a escada, o direito girou a visão e mover a cabeça 0,3 m para o lado mudou o ponto de vista.
+- **A cena sai nos dois olhos, com perspectiva.** Com 1056 px por olho, o painel do menu aparece deslocado em 89 px em todos os pontos; na caverna, o deslocamento vai de 78 a 117 px, conforme o ponto da cena.
+- Com o nosso plugin instalado, o log do UEVR mostra que ele foi carregado e que `UGameEngine::Tick` foi interceptado.
+- A janela surgiu 8 a 9 s depois de abrir o jogo. O headset simulado começou 23 a 25 s depois de `UEVRBackend.dll` ser carregada.
+- Com o vídeo ou a tela de carregamento em um painel, o cenário 3D já carregado aparece em volta dele. No lote 2, isso precisa ser tratado.
+- Uma sonda na área de trabalho do usuário, a cada 0,1 s durante dois testes, não viu janela do jogo, nem foco nele, nem mudança de foco, nem o cursor preso a uma área.
+- **O Windows guarda o mudo do jogo mesmo que o processo seja morto.** Quem silencia tem de devolver o som com o jogo aberto; senão, ele abre mudo na próxima vez.
+- Fechado à força o jogo, o som ainda pôde ser devolvido depois, pela sessão de áudio que já estava em mãos.
+- Fechado à força o jogo, o `game.ps1` ou o runner, o jogo não ficou aberto, e os arquivos voltaram (no caso do runner, com `-Restore`).

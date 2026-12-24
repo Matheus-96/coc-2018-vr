@@ -1,0 +1,154 @@
+// Entry point: everything here talks to UEVR. Logic that can be tested without
+// the game goes in the core library.
+#include "config.hpp"
+#include "effects.hpp"
+#include "engine_memory.hpp"
+#include "explorer.hpp"
+#include "player.hpp"
+#include "vignette.hpp"
+
+#include <uevr/Plugin.hpp>
+
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <exception>
+#include <memory>
+#include <optional>
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+constexpr auto kConfigInterval = std::chrono::seconds(1);
+
+class CocPlugin : public uevr::Plugin {
+public:
+    void on_initialize() override {
+        const auto& api = uevr::API::get();
+        api->log_info("[coc2018vr] version %s loaded", COC2018VR_VERSION);
+        guarded([&] {
+            config_.emplace(api->get_persistent_dir(coc::kSettingsFile));
+            poll_config();
+            explorer_ = coc::Explorer::from_environment();
+        });
+    }
+
+    void on_pre_engine_tick(uevr::API::UGameEngine* engine, float delta) override {
+        fix_view_extensions(engine);
+        if (explorer_) explorer_->tick();
+        effects_.tick(settings_);
+        player_.tick(settings_, delta);
+        vignette_ = player_.vignette();
+        vignette_angle_ = settings_.vignette_angle;
+        if (Clock::now() < next_poll_) return;
+        guarded([&] { poll_config(); });
+    }
+
+    // On the render thread, with the image of the game done and still not sent.
+    void on_pre_slate_draw_window(UEVR_FSlateRHIRendererHandle, UEVR_FViewportInfoHandle) override {
+        const float strength = vignette_;
+        if (strength > 0 && !vignette_failed_) draw_vignette(strength);
+    }
+
+    void on_device_reset() override {
+        painter_.reset();
+        vignette_failed_ = false;
+    }
+
+    void on_xinput_get_state(uint32_t* result, uint32_t index, XINPUT_STATE* state) override {
+        if (result && state) player_.read_gamepad(*result, index, *state);
+    }
+
+    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float units_per_meter, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
+        if (is_double || !position || !rotation) return; // not Unreal 4
+        coc::Vec3 place{position->x, position->y, position->z};
+        coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
+        player_.move_camera(place, turn, units_per_meter);
+        *position = {place.x, place.y, place.z};
+        *rotation = {turn.pitch, turn.yaw, turn.roll};
+    }
+
+    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int eye, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
+        if (!explorer_ || is_double || !position || !rotation) return;
+        explorer_->see(eye, {position->x, position->y, position->z}, {rotation->pitch, rotation->yaw, rotation->roll});
+    }
+
+private:
+    // An exception that reaches UEVR would close the game.
+    template <typename Function> void guarded(Function function) {
+        try {
+            function();
+        } catch (const std::exception& error) {
+            uevr::API::get()->log_error("[coc2018vr] configuration disabled: %s", error.what());
+            config_.reset();
+        }
+    }
+
+    // Without this, the game closes with an error. See docs/saida-do-jogo.md.
+    void fix_view_extensions(uevr::API::UGameEngine* engine) {
+        const auto allocate = [](std::size_t size) -> void* {
+            auto* const memory = uevr::API::FMalloc::get();
+            return memory ? memory->malloc(static_cast<unsigned int>(size)) : nullptr;
+        };
+        const auto& api = uevr::API::get();
+        switch (view_extensions_.update(engine, allocate)) {
+        case coc::ViewExtensionsFix::Result::nothing: break;
+        case coc::ViewExtensionsFix::Result::moved: api->log_info("[coc2018vr] exit fix: view extensions moved to memory of the game"); break;
+        case coc::ViewExtensionsFix::Result::unexpected: api->log_warn("[coc2018vr] exit fix: off, the engine is not as expected"); break;
+        case coc::ViewExtensionsFix::Result::no_memory: api->log_warn("[coc2018vr] exit fix: off, no memory from the game"); break;
+        }
+    }
+
+    void draw_vignette(float strength) {
+        const auto& api = uevr::API::get();
+        const auto* const renderer = api->param()->renderer;
+        const auto* const target = uevr::API::StereoHook::get_scene_render_target();
+        if (!target || !api->param()->vr->is_hmd_active()) return;
+        std::array<coc::EyeEdges, 2> eyes;
+        for (int eye = 0; eye < 2; ++eye) {
+            UEVR_Matrix4x4f projection{};
+            api->param()->vr->get_ue_projection_matrix(eye, &projection);
+            const auto edges = coc::edges_of(projection.m);
+            if (!edges) return;
+            eyes[eye] = *edges;
+        }
+        vignette_failed_ = renderer->renderer_type != UEVR_RENDERER_D3D11 ||
+                           !painter_.draw(static_cast<ID3D11Device*>(renderer->device), static_cast<ID3D11Texture2D*>(target->get_native_resource()), eyes, strength, vignette_angle_);
+        if (vignette_failed_) api->log_warn("[coc2018vr] vignette: off, it could not be drawn");
+    }
+
+    void poll_config() {
+        next_poll_ = Clock::now() + kConfigInterval;
+        if (!config_) return;
+        const auto loaded = config_->poll();
+        if (!loaded) return;
+
+        settings_ = loaded->settings;
+        const auto& api = uevr::API::get();
+        for (const auto& warning : loaded->warnings) {
+            api->log_warn("[coc2018vr] config: %s", warning.c_str());
+        }
+        const auto word = [](bool on) { return on ? "on" : "off"; };
+        api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
+                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",
+                      settings_.turn_speed, settings_.turn_angle, word(settings_.vignette), settings_.vignette_angle, word(settings_.motion_blur), word(settings_.depth_of_field),
+                      word(settings_.chromatic_aberration), word(settings_.camera_shake));
+    }
+
+    std::optional<coc::ConfigFile> config_;
+    coc::Settings settings_;
+    coc::Effects effects_;
+    coc::Player player_;
+    coc::ViewExtensionsFix view_extensions_;
+    // Given to the render thread, that owns the other two.
+    std::atomic<float> vignette_ = 0, vignette_angle_ = 0;
+    coc::VignettePainter painter_;
+    bool vignette_failed_ = false;
+    std::unique_ptr<coc::Explorer> explorer_; // null unless a developer asks for it
+    Clock::time_point next_poll_{};
+};
+
+CocPlugin g_plugin;
+
+} // namespace

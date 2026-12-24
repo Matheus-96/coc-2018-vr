@@ -1,0 +1,48 @@
+# Loads the last of the four slots, goes back to the main menu by the pause and
+# leaves the game. Use it with -Quit, and with -Saves and the folder "saves" of a
+# test with save-quit.txt.
+size 1056 1152
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+18       right a 1            # title
+18.3     right a 0
+21       left stick 0 -1      # Load Game
+21.2     left stick 0 0
+22       right a 1
+22.3     right a 0
+24       left stick 0 1       # the last slot
+24.2     left stick 0 0
+25       capture load
+26       right a 1
+26.3     right a 0
+
+# Loading takes up to 30 seconds, and then waits for a button.
+46       right a 1
+46.3     right a 0
+52       right a 1
+52.3     right a 0
+56       capture loaded
+57       left menu 1          # pause
+57.3     left menu 0
+59       left stick 0 1       # Return to Main Menu, the last one
+59.2     left stick 0 0
+61       right a 1
+61.3     right a 0
+63       right a 1            # yes
+63.3     right a 0
+
+78       right a 1            # title
+78.3     right a 0
+81       left stick 0 1       # Quit
+81.2     left stick 0 0
+82       capture menu
+83       right a 1
+83.3     right a 0
+85       capture quit
+# The last press: from here on, the game has -Quit seconds to close.
+86       right a 1

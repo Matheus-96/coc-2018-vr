@@ -1,0 +1,72 @@
+# Turning, smoothly and in steps, and the vignette. Use it with -Explore
+# runner\scripts\turn-requests.txt, that also changes the settings on the way,
+# and then scripts\check-turn.ps1 on the result. Loads the first of the four
+# slots, that has to have a save of the cave of the first dream, with the grate
+# behind the player.
+# See docs/corpo.md.
+size 640 700
+
+# The menu of UEVR opens by itself and takes the controllers.
+4        left stickclick 1
+4        right stickclick 1
+4.3      left stickclick 0
+4.3      right stickclick 0
+
+14       right a 1            # title
+14.3     right a 0
+17       left stick 0 -1      # Load Game
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1            # the first slot
+20.8     right a 0
+
+# Loading takes some 20 seconds, and then waits for a button.
+38       right a 1
+38.3     right a 0
+43       right a 1
+43.3     right a 0
+
+# As installed: smooth, at 150 degrees per second, without the vignette. The
+# player is to one side of the body, at the grate, and turned.
+46..46.3 head pos 0.4 1.6 0.1
+46..46.3 head rot 20 0 0
+47       right stick 1 0
+47.5     capture turn-plain
+48       right stick 0 0
+
+# 60 degrees per second to the left, with the vignette.
+51       right stick -1 0
+51.7     capture turn-vignette
+52       right stick 0 0
+53       capture turn-still
+
+# A step in the room is not a reason for the vignette. Walking is.
+54..54.3 head pos 0.1 1.6 0.1
+54.3     capture turn-stepped
+55       left stick 0 1
+55.7     capture turn-walking
+56       left stick 0 0
+57       capture turn-stopped
+
+# Steps of 45 degrees: one to the right, held for a second, and two to the left.
+60       right stick 1 0
+60.15    capture turn-step
+61       right stick 0 0
+61.5     right stick -1 0
+61.7     right stick 0 0
+62       right stick -1 0
+62.2     right stick 0 0
+62.7     capture turn-stepped-left
+
+# Steps of 30, with the stick held since the pause menu.
+64       left menu 1
+64.2     left menu 0
+65       right stick 1 0
+65.5     capture turn-paused
+66       right a 1            # Resume
+66.2     right a 0
+67.5     right stick 0 0
+68       right stick 1 0
+68.2     right stick 0 0
+69       capture turn-end

@@ -1,0 +1,159 @@
+#include "config.hpp"
+
+#include <algorithm>
+#include <charconv>
+#include <fstream>
+#include <iterator>
+#include <system_error>
+#include <utility>
+
+namespace coc {
+namespace {
+
+constexpr std::uintmax_t kMaxFileSize = 64 * 1024;
+constexpr std::size_t kMaxWarnings = 8;
+
+std::string_view trim(std::string_view text) {
+    constexpr std::string_view blank = " \t\r";
+    const auto first = text.find_first_not_of(blank);
+    if (first == std::string_view::npos) return {};
+    return text.substr(first, text.find_last_not_of(blank) - first + 1);
+}
+
+std::string lower(std::string_view text) {
+    std::string result(text);
+    std::ranges::transform(result, result.begin(),
+                           [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; });
+    return result;
+}
+
+// Settings that are only on or off.
+constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
+    {"follow_head", &Settings::follow_head},
+    {"vignette", &Settings::vignette},
+    {"motion_blur", &Settings::motion_blur},
+    {"depth_of_field", &Settings::depth_of_field},
+    {"chromatic_aberration", &Settings::chromatic_aberration},
+    {"camera_shake", &Settings::camera_shake},
+};
+
+struct Number {
+    std::string_view name;
+    float Settings::*member;
+    float least, most;
+    const char* problem;
+};
+
+constexpr Number kNumbers[] = {
+    {"turn_speed", &Settings::turn_speed, 30, 360, "turn_speed must be a number from 30 to 360"},
+    {"turn_angle", &Settings::turn_angle, 10, 90, "turn_angle must be a number from 10 to 90"},
+    {"vignette_angle", &Settings::vignette_angle, 30, 100, "vignette_angle must be a number from 30 to 100"},
+};
+
+// Returns what is wrong with the line, or null. The text of the line stays out
+// of the message because the file may hold anything.
+const char* apply(std::string_view line, Settings& settings) {
+    const auto equals = line.find('=');
+    if (equals == std::string_view::npos) return "expected \"name = value\"";
+    const std::string name = lower(trim(line.substr(0, equals)));
+    const std::string value = lower(trim(line.substr(equals + 1)));
+
+    if (name == "main_hand") {
+        if (value == "left") settings.main_hand = Hand::left;
+        else if (value == "right") settings.main_hand = Hand::right;
+        else return "main_hand must be left or right";
+        return nullptr;
+    }
+    if (name == "turn") {
+        if (value == "smooth") settings.turn = Turn::smooth;
+        else if (value == "snap") settings.turn = Turn::snap;
+        else return "turn must be smooth or snap";
+        return nullptr;
+    }
+    for (const Number& known : kNumbers) {
+        if (name != known.name) continue;
+        float number{};
+        const char* const end = value.data() + value.size();
+        const auto [stop, error] = std::from_chars(value.data(), end, number);
+        if (error != std::errc{} || stop != end || !(number >= known.least && number <= known.most)) return known.problem;
+        settings.*known.member = number;
+        return nullptr;
+    }
+    for (const auto& [known, member] : kSwitches) {
+        if (name != known) continue;
+        if (value != "on" && value != "off") return "expected on or off";
+        settings.*member = value == "on";
+        return nullptr;
+    }
+    return "unknown setting";
+}
+
+std::optional<std::string> read(const std::filesystem::path& path) {
+    std::ifstream stream(path, std::ios::binary);
+    if (!stream) return std::nullopt;
+    std::string text{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+    if (stream.bad()) return std::nullopt;
+    return text;
+}
+
+} // namespace
+
+LoadedSettings parse_settings(std::string_view text) {
+    if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3);
+
+    LoadedSettings result;
+    std::size_t ignored = 0;
+    for (int number = 1; !text.empty(); ++number) {
+        const auto end = text.find('\n');
+        const std::string_view whole = text.substr(0, end);
+        text.remove_prefix(end == std::string_view::npos ? text.size() : end + 1);
+
+        const std::string_view line = trim(whole.substr(0, whole.find_first_of("#;")));
+        if (line.empty()) continue;
+        const char* problem = apply(line, result.settings);
+        if (!problem) continue;
+        if (result.warnings.size() < kMaxWarnings) {
+            result.warnings.push_back("line " + std::to_string(number) + " ignored: " + problem);
+        } else {
+            ++ignored;
+        }
+    }
+    if (ignored > 0) result.warnings.push_back(std::to_string(ignored) + " more lines ignored");
+    return result;
+}
+
+std::optional<ConfigFile::Stamp> ConfigFile::stamp() const {
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(path_, error)) return std::nullopt;
+    const auto modified = std::filesystem::last_write_time(path_, error);
+    if (error) return std::nullopt;
+    const auto size = std::filesystem::file_size(path_, error);
+    if (error) return std::nullopt;
+    return Stamp{modified, size};
+}
+
+std::optional<LoadedSettings> ConfigFile::poll() {
+    // Taken before reading: a change made in between is seen by the next poll.
+    const auto current = stamp();
+    if (loaded_ && current == seen_) return std::nullopt;
+
+    if (!current || current->size > kMaxFileSize) {
+        loaded_ = true;
+        seen_ = current;
+        return LoadedSettings{{}, {current ? "file too big, using the defaults" : "file not found, using the defaults"}};
+    }
+
+    const auto text = read(path_);
+    if (!text) {
+        // Probably open in an editor. seen_ is left alone, so the next poll tries again.
+        if (loaded_) return std::nullopt;
+        loaded_ = true;
+        return LoadedSettings{{}, {"file could not be read yet, using the defaults"}};
+    }
+
+    loaded_ = true;
+    seen_ = current;
+    return parse_settings(*text);
+}
+
+} // namespace coc
