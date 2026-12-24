@@ -32,6 +32,7 @@ set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
 # Logic that needs neither the game nor UEVR.
 add_library(core STATIC
   plugin/src/config.cpp
+  plugin/src/engine_memory.cpp
   plugin/src/math.cpp)
 target_include_directories(core PUBLIC plugin/src)
 
@@ -79,6 +80,10 @@ add_test(NAME math COMMAND math_test)
 add_executable(config_test plugin/tests/config_test.cpp)
 target_link_libraries(config_test PRIVATE core)
 add_test(NAME config COMMAND config_test)
+
+add_executable(engine_memory_test plugin/tests/engine_memory_test.cpp)
+target_link_libraries(engine_memory_test PRIVATE core)
+add_test(NAME engine_memory COMMAND engine_memory_test)
 
 # Loads the real DLL the way UEVR does, with a fake UEVR.
 add_executable(plugin_test plugin/tests/plugin_test.cpp)

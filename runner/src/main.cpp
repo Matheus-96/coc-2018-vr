@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <format>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -85,11 +86,11 @@ bool is_running(const std::wstring& program) {
     return found;
 }
 
-double script_length(const fs::path& path) {
+coc::sim::Script read_script(const fs::path& path) {
     if (!fs::exists(path)) throw std::runtime_error("there is no script " + path.string());
     const auto parsed = coc::sim::parse_script(read_text(path));
     if (!parsed.errors.empty()) throw std::runtime_error("script, " + parsed.errors[0]);
-    return parsed.script.end;
+    return parsed.script;
 }
 
 // Replaces the lines of these options and keeps the others.
@@ -108,10 +109,44 @@ void set_options(const fs::path& path, const std::map<std::string, std::string>&
 
 fs::path sound_note(const Options& options) { return fs::path(options[L"--backup"]).replace_filename(L"coc2018vr-muted"); }
 
-void play(const Options& options, const fs::path& out, double length, const Log& log) {
+// Follows a script with the keyboard: without UEVR there are no controllers.
+// Only for the menus. The captures and the poses are ignored.
+void follow_with_keys(Game& game, const coc::sim::Script& script) {
+    using coc::Hand;
+    using coc::sim::Control;
+    struct Key {
+        WORD code;
+        std::function<bool(double)> pressed;
+        bool down{};
+    };
+    const auto button = [&](Hand hand, Control control) { return [&script, hand, control](double time) { return script.value(hand, control, time)[0] > 0.5f; }; };
+    const auto stick = [&](std::size_t axis, float sign) { return [&script, axis, sign](double time) { return script.value(Hand::left, Control::stick, time)[axis] * sign > 0.5f; }; };
+    Key keys[] = {{VK_RETURN, button(Hand::right, Control::lower_button)}, {VK_ESCAPE, button(Hand::right, Control::upper_button)},
+                  {VK_UP, stick(1, 1)}, {VK_DOWN, stick(1, -1)}, {VK_LEFT, stick(0, -1)}, {VK_RIGHT, stick(0, 1)}};
+    const auto start = std::chrono::steady_clock::now();
+    game.wait_until("the script did not finish", script.end + kSpareSeconds, [&] {
+        const double time = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        for (Key& key : keys) {
+            if (key.pressed(time) == key.down) continue;
+            key.down = !key.down;
+            game.send_key(key.code, key.down);
+        }
+        return time >= script.end;
+    });
+}
+
+void play(const Options& options, const fs::path& out, const coc::sim::Script& script, const Log& log) {
+    const std::wstring without = options.has(L"--without") ? options[L"--without"] : L"";
     const fs::path profile = options[L"--profile"], uevr = options[L"--uevr"], headset_log = out / L"headset.log";
-    fs::create_directories(profile / L"plugins");
-    fs::copy_file(options[L"--plugin"], profile / L"plugins" / fs::path(options[L"--plugin"]).filename(), fs::copy_options::overwrite_existing);
+    const fs::path installed = profile / L"plugins" / fs::path(options[L"--plugin"]).filename();
+    fs::create_directories(installed.parent_path());
+    if (without.empty()) fs::copy_file(options[L"--plugin"], installed, fs::copy_options::overwrite_existing);
+    else fs::remove(installed);
+    if (options.has(L"--saves")) {
+        const fs::path saves = fs::path(options[L"--saved"]) / L"SaveGames";
+        fs::remove_all(saves);
+        fs::copy(options[L"--saves"], saves, fs::copy_options::recursive);
+    }
     fs::remove(profile / L"log.txt"); // the one collected has to be of this run
     set_options(profile / L"config.txt", {{"Frontend_RequestedRuntime", "openxr_loader.dll"}, {"VR_RenderingMethod", "0"}});
 
@@ -125,27 +160,38 @@ void play(const Options& options, const fs::path& out, double length, const Log&
     log("the window is open, on the hidden desktop");
     game.wait(std::stod(options[L"--settle"]));
 
-    // UEVR looks for the loader among the libraries already in the process.
-    game.load_library(uevr / L"openxr_loader.dll");
-    game.load_library(uevr / L"UEVRBackend.dll");
-    game.wait_until("the simulated headset did not start. An elevated process does not see it", kHeadsetSeconds, [&] { return fs::exists(headset_log); });
-    log("the simulated headset started");
-    game.wait_until("the script did not finish", length + kSpareSeconds,
-                    [&] { return read_text(headset_log).find(" script finished") != std::string::npos; });
+    if (without == L"uevr") {
+        follow_with_keys(game, script);
+    } else {
+        // UEVR looks for the loader among the libraries already in the process.
+        game.load_library(uevr / L"openxr_loader.dll");
+        game.load_library(uevr / L"UEVRBackend.dll");
+        game.wait_until("the simulated headset did not start. An elevated process does not see it", kHeadsetSeconds, [&] { return fs::exists(headset_log); });
+        log("the simulated headset started");
+        game.wait_until("the script did not finish", script.end + kSpareSeconds,
+                        [&] { return read_text(headset_log).find(" script finished") != std::string::npos; });
+    }
     log("the script finished");
+    if (options.has(L"--quit")) log(std::format("the game quit by itself in {:.1f} s", game.wait_for_exit(std::stod(options[L"--quit"]))));
     game.close();
 }
 
-void collect(const Options& options, const fs::path& out, fs::file_time_type started) {
-    const fs::path profile = options[L"--profile"], reports = fs::path(options[L"--saved"]) / L"Logs";
+// Returns how many error reports the game wrote.
+int collect(const Options& options, const fs::path& out, fs::file_time_type started) {
+    const fs::path profile = options[L"--profile"], saved = options[L"--saved"], reports = saved / L"Logs";
+    if (fs::exists(saved / L"SaveGames")) fs::copy(saved / L"SaveGames", out / L"saves", fs::copy_options::recursive);
     for (const wchar_t* name : {L"log.txt", L"config.txt"}) {
         if (fs::exists(profile / name)) fs::copy_file(profile / name, out / (std::wstring(L"uevr-") + name), fs::copy_options::overwrite_existing);
     }
-    if (!fs::exists(reports)) return;
+    int count = 0;
+    if (!fs::exists(reports)) return count;
     for (const auto& entry : fs::directory_iterator(reports)) {
         if (entry.last_write_time() < started) continue;
+        fs::create_directories(out / L"crash");
         fs::copy(entry.path(), out / L"crash" / entry.path().filename(), fs::copy_options::recursive | fs::copy_options::overwrite_existing);
+        ++count;
     }
+    return count;
 }
 
 // The files of a process that was just closed may stay locked for a moment.
@@ -207,13 +253,13 @@ void run(const Options& options, const fs::path& out, const Log& log) {
     if (backup.exists()) throw std::runtime_error(
         "an earlier test did not end, and its backup is in " + fs::path(options[L"--backup"]).string() + ". Use -Restore");
 
-    const double length = script_length(options[L"--script"]);
+    const coc::sim::Script script = read_script(options[L"--script"]);
     backup.take();
     log("copied saves, configuration and UEVR profile");
     const auto started = fs::file_time_type::clock::now();
     std::string failure;
     try {
-        play(options, out, length, log);
+        play(options, out, script, log);
     } catch (const std::exception& error) {
         failure = error.what();
         log("ERROR " + failure);
@@ -221,7 +267,9 @@ void run(const Options& options, const fs::path& out, const Log& log) {
     // Writing over the files of an open game would mix the two.
     if (is_running(fs::path(options[L"--game"]).filename())) throw std::runtime_error("the game is still open. The backup is in " + fs::path(options[L"--backup"]).string());
     try {
-        collect(options, out, started);
+        const int reports = collect(options, out, started);
+        if (reports > 0) log(std::format("the game wrote {} error report(s)", reports));
+        if (reports > 0 && failure.empty() && options.has(L"--quit")) failure = std::format("the game wrote {} error report(s)", reports);
     } catch (const std::exception& error) {
         log(std::string("ERROR not every log was copied: ") + error.what());
     }

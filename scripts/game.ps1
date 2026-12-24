@@ -8,7 +8,15 @@ param(
     [string]$Uevr = (Join-Path $env:USERPROFILE 'Tools\UEVR-1.05\app'),
     [string]$Out,
     # Seconds between the window of the game and UEVR.
-    [int]$Settle = 15
+    [Parameter(ParameterSetName = 'Run')][int]$Settle = 15,
+    # The script leaves the game by the menu. Seconds it may take to close.
+    [Parameter(ParameterSetName = 'Run')][int]$Quit,
+    # To find out where a defect comes from. Without UEVR there is no headset,
+    # and the script goes to the menus through the keyboard.
+    [Parameter(ParameterSetName = 'Run')][ValidateSet('plugin', 'uevr')][string]$Without,
+    # Folder with the saves to use instead of the player's, like the "saves" of
+    # an earlier test.
+    [Parameter(ParameterSetName = 'Run')][string]$Saves
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -52,6 +60,12 @@ $options = [ordered]@{
     profile = Join-Path $env:APPDATA 'UnrealVRMod\CallOfCthulhu'
 }
 if ($Restore) { $options.restore = 1 }
+if ($Quit) { $options.quit = $Quit }
+if ($Without) { $options.without = $Without }
+if ($Saves) {
+    $options.saves = Resolve-FullPath $Saves
+    if (-not (Test-Path -LiteralPath $options.saves)) { throw "Not found: $($options.saves)" }
+}
 $arguments = ($options.GetEnumerator() | ForEach-Object { "--$($_.Key) `"$($_.Value)`"" }) -join ' '
 
 # The game needs the session of the user, which an agent may not be in, and a

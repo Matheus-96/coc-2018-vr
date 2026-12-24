@@ -28,12 +28,18 @@ public:
     void wait(double seconds);
     // The main window of an Unreal game, not the picture it shows while loading.
     bool has_window() const;
+    // Goes through the messages of the window, so it needs no focus.
+    void send_key(WORD key, bool down) const;
     bool has_sound() const { return silence_.has_session(); }
     void load_library(const std::filesystem::path& library);
+    // Returns how many seconds the game took to end by itself.
+    double wait_for_exit(double seconds);
     // Gives the sound back and ends the process. Does nothing the second time.
     void close();
 
 private:
+    bool ended() const;
+    void watch();
     void check();
 
     Log log_;

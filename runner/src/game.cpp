@@ -1,7 +1,9 @@
 #include "game.hpp"
 
 #include <chrono>
+#include <format>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -27,7 +29,7 @@ std::wstring window_station() {
 struct Search {
     DWORD process{};
     const wchar_t* window_class{}; // any, when null
-    bool found{};
+    HWND found{};
 };
 
 BOOL CALLBACK find_window(HWND window, LPARAM parameter) {
@@ -38,7 +40,7 @@ BOOL CALLBACK find_window(HWND window, LPARAM parameter) {
     if (process != search.process || !(GetWindowLongW(window, GWL_STYLE) & WS_VISIBLE)) return TRUE;
     wchar_t name[256]{};
     GetClassNameW(window, name, static_cast<int>(std::size(name)));
-    search.found = !search.window_class || std::wstring(name) == search.window_class;
+    if (!search.window_class || std::wstring(name) == search.window_class) search.found = window;
     return !search.found;
 }
 
@@ -81,18 +83,23 @@ Game::~Game() {
     }
 }
 
-void Game::check() {
+bool Game::ended() const { return WaitForSingleObject(process_.hProcess, 0) == WAIT_OBJECT_0; }
+
+void Game::watch() {
     if (const int muted = silence_.update()) {
         log_("muted " + std::to_string(muted) + " audio session(s)" + (silence_.found_muted() ? ", which the player had already muted" : ""));
-    }
-    if (WaitForSingleObject(process_.hProcess, 0) == WAIT_OBJECT_0) {
-        DWORD code{};
-        GetExitCodeProcess(process_.hProcess, &code);
-        throw std::runtime_error("the game ended by itself, code " + std::to_string(code));
     }
     Search shown{process_.dwProcessId};
     EnumWindows(find_window, reinterpret_cast<LPARAM>(&shown));
     if (shown.found) throw std::runtime_error("the game opened a window on the desktop of the user");
+}
+
+void Game::check() {
+    watch();
+    if (!ended()) return;
+    DWORD code{};
+    GetExitCodeProcess(process_.hProcess, &code);
+    throw std::runtime_error("the game ended by itself, code " + std::to_string(code));
 }
 
 void Game::wait_until(const std::string& what, double seconds, const std::function<bool()>& condition) {
@@ -114,6 +121,33 @@ bool Game::has_window() const {
     Search search{process_.dwProcessId, kWindowClass};
     EnumDesktopWindows(desktop_, find_window, reinterpret_cast<LPARAM>(&search));
     return search.found;
+}
+
+void Game::send_key(WORD key, bool down) const {
+    bool sent = false;
+    // Windows only takes messages from a thread of the same desktop, and a
+    // thread that already did something else may not move to another one.
+    std::thread([&] {
+        Search search{process_.dwProcessId, kWindowClass};
+        if (!SetThreadDesktop(desktop_)) return;
+        EnumDesktopWindows(desktop_, find_window, reinterpret_cast<LPARAM>(&search));
+        LPARAM details = 1 | static_cast<LPARAM>(MapVirtualKeyW(key, MAPVK_VK_TO_VSC)) << 16;
+        if (key >= VK_PRIOR && key <= VK_DOWN) details |= 1 << 24; // the arrows, not the numeric keypad
+        if (!down) details |= 3LL << 30;
+        sent = search.found && PostMessageW(search.found, down ? WM_KEYDOWN : WM_KEYUP, key, details);
+    }).join();
+    if (!sent) throw std::runtime_error("could not send a key to the game");
+}
+
+double Game::wait_for_exit(double seconds) {
+    const auto start = std::chrono::steady_clock::now();
+    const auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
+    while (!ended()) {
+        if (elapsed() >= seconds) throw std::runtime_error(std::format("the game did not quit in {:.0f} s", seconds));
+        watch();
+        Sleep(kPollMs);
+    }
+    return elapsed();
 }
 
 void Game::load_library(const fs::path& library) {

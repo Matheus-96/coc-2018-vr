@@ -118,6 +118,57 @@ void closes_and_restores_after_a_crash() {
     test.check_left_as_found();
 }
 
+void waits_for_the_game_to_quit() {
+    const Case test("quit");
+    CHECK(test.run("quits", L" --quit 10") == 0);
+    CHECK(contains(test.root / "out/runner.log", "the game quit by itself in "));
+    CHECK(contains(test.root / "out/runner.log", "result: ok"));
+    CHECK(read(test.root / "out/saves/slot0.sav") == "tested");
+    test.check_left_as_found();
+
+    const Case stuck("stuck");
+    CHECK(stuck.run("", L" --quit 2") == 1);
+    CHECK(contains(stuck.root / "out/runner.log", "result: failed, the game did not quit in 2 s"));
+    stuck.check_left_as_found();
+}
+
+void refuses_an_exit_with_an_error_report() {
+    const Case test("quit with error");
+    CHECK(test.run("quits badly", L" --quit 10") == 1);
+    CHECK(contains(test.root / "out/runner.log", "result: failed, the game wrote 1 error report(s)"));
+    CHECK(fs::exists(test.root / "out/crash/UE4CC-new/CrashContext.runtime-xml"));
+}
+
+void runs_without_the_plugin() {
+    const Case test("without plugin");
+    write(test.root / "profile/plugins/coc2018vr.dll", "installed by the player");
+    write(test.before / "profile/plugins/coc2018vr.dll", "installed by the player");
+    SetEnvironmentVariableA("FAKE_EXPECT_NO", (test.root / "profile/plugins/coc2018vr.dll").string().c_str());
+    CHECK(test.run("", L" --without plugin") == 0);
+    SetEnvironmentVariableA("FAKE_EXPECT_NO", nullptr);
+    CHECK(contains(test.root / "out/seen.txt", "plugin absent"));
+    test.check_left_as_found();
+}
+
+// The keyboard takes the place of the controllers.
+void runs_without_uevr() {
+    const Case test("without uevr");
+    write(test.root / "script.txt", "0.5 left stick 0 1\n1 left stick 0 0\n2 right a 1\n");
+    fs::copy_file(test.root / "script.txt", test.before / "script.txt", fs::copy_options::overwrite_existing);
+    CHECK(test.run("", L" --without uevr --quit 5") == 0);
+    CHECK(!fs::exists(test.root / "out/seen.txt"));
+    test.check_left_as_found();
+}
+
+void uses_other_saves() {
+    const Case test("other saves");
+    write(test.root / "other/slot7.sav", "from another test");
+    CHECK(test.run("", L" --saves \"" + (test.root / "other").wstring() + L"\"") == 0);
+    CHECK(read(test.root / "out/saves/slot7.sav") == "from another test");
+    CHECK(read(test.root / "other/slot7.sav") == "from another test");
+    test.check_left_as_found();
+}
+
 void refuses_a_bad_script() {
     const Case test("bad script");
     write(test.root / "script.txt", "1 left triger 1\n");
@@ -172,6 +223,11 @@ int main(int count, char** arguments) {
     g_root = fs::absolute(arguments[4]);
     runs_a_script();
     closes_and_restores_after_a_crash();
+    waits_for_the_game_to_quit();
+    refuses_an_exit_with_an_error_report();
+    runs_without_the_plugin();
+    runs_without_uevr();
+    uses_other_saves();
     refuses_a_bad_script();
     leaves_a_game_it_did_not_open();
     recovers_from_its_own_death();

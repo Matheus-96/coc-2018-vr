@@ -42,6 +42,10 @@ bool keep_tick(UEVR_Engine_TickCb callback) {
     return true;
 }
 
+// The allocator of the game.
+int g_malloc = 0;
+void* g_block[2]{};
+
 bool logged(const std::string& text) { return g_log.find(text) != std::string::npos; }
 
 } // namespace
@@ -75,6 +79,10 @@ int main(int argc, char** argv) {
     param.functions = &functions;
     param.callbacks = &callbacks;
     param.sdk = &sdk;
+    UEVR_FMallocFunctions malloc_functions{};
+    malloc_functions.get = [] { return reinterpret_cast<UEVR_FMallocHandle>(&g_malloc); };
+    malloc_functions.malloc = [](UEVR_FMallocHandle, unsigned int size, unsigned int) -> void* { return size <= sizeof(g_block) ? g_block : nullptr; };
+    sdk.malloc = &malloc_functions;
 
     CHECK(initialize(&param));
     CHECK(logged(std::string("[coc2018vr] version ") + argv[2] + " loaded"));
@@ -90,6 +98,17 @@ int main(int argc, char** argv) {
         g_tick(nullptr, 0.1f);
     }
     CHECK(logged("main_hand=left"));
+
+    // What UEVR puts in the engine moves to memory of the game.
+    alignas(16) static std::byte engine[0x1000]{};
+    void* by_uevr[2]{&g_malloc, nullptr};
+    auto& list = *reinterpret_cast<void**>(engine + 0x978);
+    auto* const sizes = reinterpret_cast<int*>(engine + 0x980);
+    list = by_uevr;
+    sizes[0] = sizes[1] = 1;
+    if (g_tick) g_tick(reinterpret_cast<UEVR_UGameEngineHandle>(engine), 0.1f);
+    CHECK(list == g_block && g_block[0] == &g_malloc);
+    CHECK(logged("exit fix: view extensions moved"));
 
     fs::remove_all(g_directory);
     if (g_failures > 0) std::printf("log:\n%s", g_log.c_str());
