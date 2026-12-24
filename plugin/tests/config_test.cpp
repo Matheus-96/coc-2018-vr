@@ -1,0 +1,109 @@
+#include "config.hpp"
+
+#include "check.hpp"
+
+#include <windows.h>
+
+#include <chrono>
+#include <fstream>
+
+using namespace coc;
+namespace fs = std::filesystem;
+
+namespace {
+
+void write(const fs::path& path, std::string_view text) {
+    std::ofstream(path, std::ios::binary | std::ios::trunc) << text;
+}
+
+void parsing() {
+    const auto hand = [](std::string_view text) { return parse_settings(text).settings.main_hand; };
+    const auto warnings = [](std::string_view text) { return parse_settings(text).warnings.size(); };
+
+    CHECK(parse_settings("").settings == Settings{});
+    CHECK(warnings("") == 0);
+    CHECK(Settings{}.main_hand == Hand::right);
+
+    CHECK(hand("main_hand = left") == Hand::left);
+    CHECK(hand("# comment\r\n; another\r\n\r\n  MAIN_HAND=Left  \r\n") == Hand::left);
+    CHECK(warnings("# comment\r\n; another\r\n\r\n  MAIN_HAND=Left  \r\n") == 0);
+    CHECK(hand("main_hand = left # the user is left-handed") == Hand::left);
+    // Notepad may add a byte order mark.
+    CHECK(hand("\xEF\xBB\xBFmain_hand = left") == Hand::left);
+    CHECK(hand("main_hand = left\nmain_hand = right") == Hand::right);
+
+    // Invalid content keeps the defaults, says so and does not stop the rest.
+    CHECK(hand("main_hand = both") == Hand::right);
+    CHECK(warnings("main_hand = both") == 1);
+    CHECK(hand("main_hand =") == Hand::right);
+    CHECK(warnings("main_hand =") == 1);
+    CHECK(warnings("unknown = 1") == 1);
+    CHECK(hand("nonsense\nmain_hand = left") == Hand::left);
+    CHECK(warnings("nonsense\nmain_hand = left") == 1);
+
+    // A file that is not text must not flood the log.
+    std::string binary;
+    for (int i = 0; i < 20000; ++i) binary += static_cast<char>(i * 7);
+    CHECK(parse_settings(binary).settings == Settings{});
+    CHECK(warnings(binary) > 0 && warnings(binary) <= 10);
+}
+
+void file(const fs::path& directory) {
+    const fs::path path = directory / L"configuração.ini";
+    ConfigFile config(path);
+
+    auto loaded = config.poll();
+    CHECK(loaded && loaded->settings == Settings{} && loaded->warnings.size() == 1);
+    CHECK(!config.poll());
+
+    write(path, "main_hand = left");
+    loaded = config.poll();
+    CHECK(loaded && loaded->settings.main_hand == Hand::left && loaded->warnings.empty());
+    CHECK(!config.poll());
+
+    // Same size, so only the date tells that it changed.
+    write(path, "main_hand = LEFT");
+    fs::last_write_time(path, fs::last_write_time(path) + std::chrono::seconds(1));
+    CHECK(config.poll());
+
+    // While an editor holds the file, the current settings stay in use.
+    write(path, "main_hand = right");
+    const HANDLE locked = CreateFileW(path.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    CHECK(locked != INVALID_HANDLE_VALUE);
+    CHECK(!config.poll());
+    ConfigFile opened_while_locked(path);
+    loaded = opened_while_locked.poll();
+    CHECK(loaded && loaded->settings == Settings{} && loaded->warnings.size() == 1);
+    CHECK(!opened_while_locked.poll());
+    CloseHandle(locked);
+    loaded = config.poll();
+    CHECK(loaded && loaded->settings.main_hand == Hand::right);
+    CHECK(opened_while_locked.poll());
+
+    write(path, "main_hand = left");
+    CHECK(config.poll());
+    fs::remove(path);
+    loaded = config.poll();
+    CHECK(loaded && loaded->settings == Settings{});
+    CHECK(!config.poll());
+
+    // Far bigger than any real configuration: not read at all.
+    write(path, "main_hand = left\n" + std::string(2'000'000, '#'));
+    loaded = config.poll();
+    CHECK(loaded && loaded->settings == Settings{} && loaded->warnings.size() == 1);
+
+    ConfigFile folder(directory);
+    loaded = folder.poll();
+    CHECK(loaded && loaded->settings == Settings{});
+}
+
+} // namespace
+
+int main() {
+    const fs::path directory = fs::temp_directory_path() / ("coc2018vr-config-" + std::to_string(GetCurrentProcessId()));
+    fs::create_directories(directory);
+    parsing();
+    file(directory);
+    fs::remove_all(directory);
+    return test_result();
+}

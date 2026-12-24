@@ -1,0 +1,97 @@
+// Loads the DLL the way UEVR does and checks what it writes to the log.
+// Usage: plugin_test <dll> <expected version>
+#include "check.hpp"
+
+#include <uevr/API.h>
+#include <windows.h>
+
+#include <cstdarg>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+std::string g_log;
+fs::path g_directory;
+UEVR_Engine_TickCb g_tick = nullptr;
+
+void log(const char* format, ...) {
+    char line[1024];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(line, sizeof(line), format, args);
+    va_end(args);
+    g_log += line;
+    g_log += '\n';
+}
+
+unsigned int persistent_dir(wchar_t* buffer, unsigned int size) {
+    const std::wstring path = g_directory.wstring();
+    if (buffer && size > path.size()) wcscpy_s(buffer, size, path.c_str());
+    return static_cast<unsigned int>(path.size());
+}
+
+// Every registration the header makes, ignored except for the engine tick.
+template <typename Callback> bool ignore(Callback) { return true; }
+
+bool keep_tick(UEVR_Engine_TickCb callback) {
+    g_tick = callback;
+    return true;
+}
+
+bool logged(const std::string& text) { return g_log.find(text) != std::string::npos; }
+
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc != 3) return 2;
+    g_directory = fs::temp_directory_path() / ("coc2018vr-plugin-" + std::to_string(GetCurrentProcessId()));
+    fs::create_directories(g_directory);
+
+    const HMODULE dll = LoadLibraryA(argv[1]);
+    CHECK(dll != nullptr);
+    if (!dll) return test_result();
+    const auto required = reinterpret_cast<UEVR_PluginRequiredVersionFn>(GetProcAddress(dll, "uevr_plugin_required_version"));
+    const auto initialize = reinterpret_cast<UEVR_PluginInitializeFn>(GetProcAddress(dll, "uevr_plugin_initialize"));
+    CHECK(required && initialize);
+    if (!required || !initialize) return test_result();
+
+    UEVR_PluginVersion version{};
+    required(&version);
+    CHECK(version.major == UEVR_PLUGIN_VERSION_MAJOR && version.minor == UEVR_PLUGIN_VERSION_MINOR);
+
+    UEVR_PluginFunctions functions{};
+    functions.log_error = functions.log_warn = functions.log_info = log;
+    functions.get_persistent_dir = persistent_dir;
+    UEVR_PluginCallbacks callbacks{ignore, ignore, ignore, ignore, ignore, ignore, ignore};
+    UEVR_SDKCallbacks sdk_callbacks{keep_tick, ignore, ignore, ignore, ignore, ignore, ignore, ignore, ignore};
+    UEVR_SDKData sdk{};
+    sdk.callbacks = &sdk_callbacks;
+    UEVR_PluginInitializeParam param{};
+    param.version = &version;
+    param.functions = &functions;
+    param.callbacks = &callbacks;
+    param.sdk = &sdk;
+
+    CHECK(initialize(&param));
+    CHECK(logged(std::string("[coc2018vr] version ") + argv[2] + " loaded"));
+    CHECK(logged("file not found"));
+    CHECK(logged("main_hand=right"));
+    CHECK(g_tick != nullptr);
+
+    // Changing the file while the game runs changes the settings.
+    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\n";
+    g_log.clear();
+    for (int i = 0; g_tick && i < 50 && g_log.empty(); ++i) {
+        Sleep(100);
+        g_tick(nullptr, 0.1f);
+    }
+    CHECK(logged("main_hand=left"));
+
+    fs::remove_all(g_directory);
+    if (g_failures > 0) std::printf("log:\n%s", g_log.c_str());
+    return test_result();
+}
