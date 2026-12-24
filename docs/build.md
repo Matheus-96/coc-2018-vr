@@ -35,6 +35,8 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | `plugin/src/math.*` | Posição, rotação, metros e unidades, eixos do OpenXR e da Unreal |
 | `plugin/src/config.*` | Arquivo de configuração |
 | `plugin/tests/` | Testes. `plugin_test` carrega a DLL de verdade com um UEVR falso |
+| `simulator/` | Headset simulado, só para testes. Ver [`headset-simulado.md`](headset-simulado.md) |
+| `simulator/third_party/openxr/` | Cabeçalhos do OpenXR 1.1.65, da Khronos, sob a licença MIT |
 | `plugin/third_party/uevr/` | Cabeçalhos do UEVR 1.05 (API de plugins 2.34.0), com a licença MIT deles |
 
 Para um teste novo, crie o `.cpp` em `plugin/tests` e acrescente o `add_executable` e o `add_test` no `CMakeLists.txt`.

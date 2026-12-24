@@ -51,6 +51,7 @@ rate 100
 )";
 
 PFN_xrGetInstanceProcAddr g_get{};
+HMODULE g_runtime{}; // null when the Khronos loader is in charge
 XrInstance g_instance{};
 XrSession g_session{};
 
@@ -102,10 +103,10 @@ PFN_xrGetInstanceProcAddr load_runtime() {
     std::string library = json.substr(first, json.find('"', first) - first);
     for (auto i = library.find("\\\\"); i != std::string::npos; i = library.find("\\\\", i + 1)) library.erase(i, 1);
 
-    const HMODULE dll = LoadLibraryW((fs::path(manifest).parent_path() / library).c_str());
-    CHECK(dll != nullptr);
-    if (!dll) return nullptr;
-    const auto negotiate = reinterpret_cast<PFN_xrNegotiateLoaderRuntimeInterface>(GetProcAddress(dll, "xrNegotiateLoaderRuntimeInterface"));
+    g_runtime = LoadLibraryW((fs::path(manifest).parent_path() / library).c_str());
+    CHECK(g_runtime != nullptr);
+    if (!g_runtime) return nullptr;
+    const auto negotiate = reinterpret_cast<PFN_xrNegotiateLoaderRuntimeInterface>(GetProcAddress(g_runtime, "xrNegotiateLoaderRuntimeInterface"));
     CHECK(negotiate != nullptr);
     if (!negotiate) return nullptr;
     XrNegotiateLoaderInfo loader{XR_LOADER_INTERFACE_STRUCT_LOADER_INFO, XR_LOADER_INFO_STRUCT_VERSION, sizeof(XrNegotiateLoaderInfo),
@@ -226,6 +227,12 @@ void activation(const fs::path& directory) {
 
     use_script(directory / "bad.txt", "0 head pos 0 0 0\n1 left triger 1\n");
     CHECK(create_instance({"XR_KHR_D3D11_enable"}) == XR_ERROR_RUNTIME_FAILURE);
+    // After a failure the Khronos loader unloads the runtime. The log must survive.
+    if (g_runtime) {
+        FreeLibrary(g_runtime);
+        g_get = load_runtime();
+        if (!g_get) return;
+    }
     use_script(directory / "script.txt", kScript);
     CHECK(create_instance({"XR_KHR_vulkan_enable"}) == XR_ERROR_EXTENSION_NOT_PRESENT);
     CHECK(create_instance({"XR_KHR_D3D11_enable", "XR_KHR_composition_layer_depth", "XR_KHR_composition_layer_cylinder"}) == XR_SUCCESS);

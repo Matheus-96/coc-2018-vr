@@ -338,6 +338,10 @@ std::filesystem::path own_path() {
 // The files start over once per process, even if the app creates a second instance.
 void start_recorder() {
     if (g.recorder) return;
+    // The loader unloads a runtime that refuses an instance. Loaded again, it
+    // would replace the log that says why.
+    HMODULE pinned{};
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, reinterpret_cast<LPCWSTR>(&start_recorder), &pinned);
     const std::wstring chosen = environment(L"COC2018VR_SIM_OUT");
     g.recorder = std::make_unique<Recorder>(
         chosen.empty() ? own_path().parent_path().parent_path() / L"out" / L"headset" : std::filesystem::path(chosen));

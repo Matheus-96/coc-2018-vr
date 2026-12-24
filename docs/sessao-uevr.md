@@ -68,4 +68,16 @@ Testado em 2026-12-23, duas vezes, por 48 s e 45 s, na área de trabalho oculta 
 - `conhost.exe --headless powershell.exe ...` na tarefa agendada evita que uma janela de console pisque na tela [hipótese: ninguém estava olhando].
 - Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
 
-**Ainda falta provar:** imagem correta e controles simulados na área oculta.
+### Com o UEVR e o headset simulado
+
+Testado em 2026-12-23, duas vezes, na área de trabalho oculta, com 1056 × 1152 por olho e sem o nosso plugin. Uso e arquivos em [`headset-simulado.md`](headset-simulado.md).
+
+- **A imagem sai nos dois olhos**, no menu inicial, com o fundo em 3D e a interface do jogo em um painel. Girar a cabeça 60° para a direita levou o painel para a esquerda; andar 0,5 m para o lado também o deslocou.
+- O UEVR interceptou `UGameEngine::Tick`, o que não acontece sem runtime. Nenhum `xrEndFrame` foi recusado em 2331 quadros na primeira vez.
+- **Os controles simulados funcionam.** O analógico mudou a seleção no menu do UEVR, e L3 + R3 o fechou. Com ele fechado, o jogo passou da tela de título para o menu principal. O roteiro apertou A e depois o analógico; não se sabe qual dos dois passou a tela.
+- O menu do UEVR abriu sozinho nas duas vezes e fica na frente do jogo, recebendo os controles. O roteiro precisa fechá-lo com `stickclick` nos dois lados.
+- A sessão chegou a `FOCUSED` cerca de 5 s depois da injeção. A tela de título apareceu entre 11 e 17 s do tempo do roteiro.
+- Nenhuma vibração foi pedida nos menus. O registro de vibrações só foi provado pelo teste sem o jogo.
+- Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
+
+**Ainda falta provar:** a imagem durante o jogo, fora dos menus.
