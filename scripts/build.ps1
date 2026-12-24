@@ -21,7 +21,7 @@ function Import-BuildEnvironment {
 }
 
 # Importing twice in the same session would keep growing PATH.
-if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64' -or -not (Get-Command cl, cmake, ninja -ErrorAction SilentlyContinue)) {
+if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64' -or @(Get-Command cl, cmake, ninja -ErrorAction SilentlyContinue).Count -lt 3) {
     Import-BuildEnvironment
 }
 

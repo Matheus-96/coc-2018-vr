@@ -58,10 +58,10 @@ Testado em 2026-12-23, com outra pessoa usando o PC. Jogo sem UEVR, em janela de
 
 ### Com o UEVR e o plugin
 
-Testado em 2026-12-23, uma vez, por 48 s, na área de trabalho oculta e sem headset. `XR_RUNTIME_JSON` apontava para um arquivo inexistente, para não acordar o Virtual Desktop nem o SteamVR.
+Testado em 2026-12-23, duas vezes, por 48 s e 45 s, na área de trabalho oculta e sem headset. `XR_RUNTIME_JSON` apontava para um arquivo inexistente, para não acordar o Virtual Desktop nem o SteamVR.
 
 - **A injeção funciona na área oculta.** A janela surgiu em 7 s. Com mais 15 s de espera, `openxr_loader.dll` e depois `UEVRBackend.dll` foram carregadas no processo por `LoadLibraryW`, sem o `UEVRInjector.exe`.
-- O UEVR achou o nosso plugin na pasta `plugins` do perfil e o iniciou menos de 1 s depois. A versão saiu no `log.txt`.
+- O UEVR achou o nosso plugin na pasta `plugins` do perfil e o iniciou menos de 1 s depois. A versão saiu no `log.txt`. Na segunda vez, ele também leu na carga um `coc2018vr.ini` com `main_hand = left` e avisou da linha inválida.
 - Com `openxr_loader.dll` já carregada, o UEVR não tenta o OpenVR: `OpenVR failed to load: OpenXR already loaded`.
 - **Sem runtime, o tick da engine não chega aos plugins.** O UEVR registrou `Could not create openxr instance: -51` e não interceptou `UGameEngine::Tick`. Na sessão com o headset, o log mostra `Hooked UGameEngine::Tick!` e a primeira chamada. O que depende do tick, como reler a configuração, só pode ser visto no jogo com o headset simulado.
 - O áudio foi silenciado cerca de 1 s depois de a janela aparecer, procurando a sessão do processo a cada 0,15 s.
