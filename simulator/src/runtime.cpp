@@ -362,6 +362,13 @@ bool load_script() {
         return false;
     }
     ParsedScript parsed = parse_script(text);
+    // A picture of an earlier run would pass for one that this run never took.
+    for (const Capture& capture : parsed.script.captures) {
+        for (const char* ending : {"-left.png", "-right.png"}) {
+            std::error_code ignored;
+            std::filesystem::remove(g.recorder->directory() / (capture.name + ending), ignored);
+        }
+    }
     for (const std::string& error : parsed.errors) g.recorder->log("ERROR script " + path.filename().string() + ", " + error);
     if (!parsed.errors.empty()) return false;
     g.script = std::move(parsed.script);

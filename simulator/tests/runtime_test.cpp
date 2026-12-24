@@ -31,6 +31,8 @@ namespace fs = std::filesystem;
 
 namespace {
 
+// Left by an earlier run, and gone before this one makes its own.
+constexpr const char* kReplaced[] = {"calls.csv", "ahead-left.png", "ahead-right.png", "turned-left.png", "turned-right.png"};
 constexpr int kEyeWidth = 320, kEyeHeight = 240;
 constexpr const char* kScript = R"(
 size 320 240
@@ -49,6 +51,25 @@ rate 100
 0.2        capture ahead
 1.0        capture turned
 )";
+
+// What the script above leaves out, each pressed at its own time and kept so.
+struct Press {
+    const char* name;
+    const char* control; // in the script
+    const char* path;
+    double time;
+};
+constexpr Press kPresses[] = {
+    {"x", "left x", "/user/hand/left/input/x/click", 0.1},
+    {"y", "left y", "/user/hand/left/input/y/click", 0.2},
+    {"b", "right b", "/user/hand/right/input/b/click", 0.3},
+    {"leftstickclick", "left stickclick", "/user/hand/left/input/thumbstick/click", 0.4},
+    {"rightstickclick", "right stickclick", "/user/hand/right/input/thumbstick/click", 0.5},
+    {"thumbrest", "left thumbrest", "/user/hand/left/input/thumbrest/touch", 0.6},
+    {"system", "right system", "/user/hand/right/input/system/click", 0.7},
+    {"righttrigger", "right trigger", "/user/hand/right/input/trigger/value", 0.8},
+    {"leftgrip", "left grip", "/user/hand/left/input/squeeze/value", 0.9},
+};
 
 PFN_xrGetInstanceProcAddr g_get{};
 HMODULE g_runtime{}; // null when the Khronos loader is in charge
@@ -233,9 +254,12 @@ void activation(const fs::path& directory) {
         g_get = load_runtime();
         if (!g_get) return;
     }
-    use_script(directory / "script.txt", kScript);
+    std::string script = kScript;
+    for (const Press& press : kPresses) script += std::to_string(press.time) + " " + press.control + " 1\n";
+    use_script(directory / "script.txt", script);
     CHECK(create_instance({"XR_KHR_vulkan_enable"}) == XR_ERROR_EXTENSION_NOT_PRESENT);
     CHECK(create_instance({"XR_KHR_D3D11_enable", "XR_KHR_composition_layer_depth", "XR_KHR_composition_layer_cylinder"}) == XR_SUCCESS);
+    for (const char* name : kReplaced) CHECK(!fs::exists(directory / name));
 }
 
 void open_session() {
@@ -299,21 +323,22 @@ struct Input {
             {"haptic", XR_ACTION_TYPE_VIBRATION_OUTPUT, "/user/hand/*/output/haptic"},
         };
         std::vector<XrActionSuggestedBinding> bindings;
-        for (const auto& item : wanted) {
+        const auto add = [&](const char* name, XrActionType type, const std::string& text) {
             XrActionCreateInfo info{XR_TYPE_ACTION_CREATE_INFO};
-            strcpy_s(info.actionName, item.name);
-            strcpy_s(info.localizedActionName, item.name);
-            info.actionType = item.type;
+            strcpy_s(info.actionName, name);
+            strcpy_s(info.localizedActionName, name);
+            info.actionType = type;
             info.countSubactionPaths = 2;
             info.subactionPaths = hands.data();
             XrAction action{};
             CHECK(XR(CreateAction)(set, &info, &action) == XR_SUCCESS);
-            actions[item.name] = action;
-            const std::string text = item.path;
+            actions[name] = action;
             const auto star = text.find('*');
             if (star == std::string::npos) bindings.push_back({action, path(text)});
             else for (const char* hand : {"left", "right"}) bindings.push_back({action, path(std::string(text).replace(star, 1, hand))});
-        }
+        };
+        for (const auto& item : wanted) add(item.name, item.type, item.path);
+        for (const Press& press : kPresses) add(press.name, XR_ACTION_TYPE_BOOLEAN_INPUT, press.path);
 
         XrInteractionProfileSuggestedBinding suggested{XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING};
         suggested.interactionProfile = path("/interaction_profiles/oculus/touch_controller");
@@ -375,6 +400,7 @@ struct Input {
 struct Seen {
     int frames{}, a_presses{};
     double trigger_on{}, a_on{}, a_off{}, left_gone{}, a_touch{};
+    std::array<double, std::size(kPresses)> presses{};
     bool grip_halfway{}, stick{}, menu{};
     XrSessionState state{};
     std::string profile;
@@ -431,6 +457,10 @@ Seen run(const Input& input) {
             if (a.currentState && a.changedSinceLastSync) seen.a_on = time, ++seen.a_presses;
             if (!a.currentState && a.changedSinceLastSync) seen.a_off = time;
             if (seen.a_touch == 0 && input.button("abuttontouchright", 1).currentState) seen.a_touch = time;
+            for (std::size_t i = 0; i < std::size(kPresses); ++i) {
+                const int hand = std::string_view(kPresses[i].path).starts_with("/user/hand/left") ? 0 : 1;
+                if (seen.presses[i] == 0 && input.button(kPresses[i].name, hand).currentState) seen.presses[i] = time;
+            }
             seen.menu |= input.button("systembutton", 0).currentState == XR_TRUE;
             if (seen.left_gone == 0 && !input.button("trigger", 0).isActive) {
                 seen.left_gone = time;
@@ -554,6 +584,11 @@ void check_input(const Seen& seen) {
     CHECK(seen.a_presses == 1 && around(seen.a_on, 0.4) && around(seen.a_off, 0.6) && around(seen.a_touch, 0.4));
     CHECK(around(seen.left_gone, 1.0));
     CHECK(seen.grip_halfway && seen.stick && seen.menu);
+    for (std::size_t i = 0; i < std::size(kPresses); ++i) {
+        const bool on_time = around(seen.presses[i], kPresses[i].time);
+        if (!on_time) std::printf("%s at %.3f s\n", kPresses[i].control, seen.presses[i]);
+        CHECK(on_time);
+    }
     std::printf("%d frames; trigger %.3f s, A %.3f to %.3f s, left hand gone %.3f s\n", seen.frames, seen.trigger_on, seen.a_on, seen.a_off, seen.left_gone);
 }
 
@@ -608,7 +643,7 @@ int main(int argc, char** argv) {
     if (argc < 3) return 2;
     const fs::path directory = fs::absolute(argv[2]);
     fs::create_directories(directory);
-    for (const char* name : {"ahead-left.png", "ahead-right.png", "turned-left.png", "turned-right.png"}) fs::remove(directory / name);
+    for (const char* name : kReplaced) std::ofstream(directory / name) << "stale";
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     const std::wstring before = system_runtime();
 

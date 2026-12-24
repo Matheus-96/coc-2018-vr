@@ -9,6 +9,7 @@ namespace coc::sim {
 Recorder::Recorder(std::filesystem::path directory) : directory_(std::move(directory)) {
     std::error_code ignored;
     std::filesystem::create_directories(directory_, ignored);
+    std::filesystem::remove(directory_ / L"calls.csv", ignored);
     log_ = open(L"headset.log");
     frames_ = open(L"frames.csv");
     haptics_ = open(L"haptics.csv");

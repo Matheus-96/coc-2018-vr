@@ -47,11 +47,12 @@ rate 72                      # quadros por segundo. Padrão: 72
 
 - Um valor fica até a próxima instrução do mesmo controle. Quem aperta precisa soltar.
 - Apertar já conta como tocar.
+- As poses `grip` e `aim` de cada mão são a mesma. Nos Touch de verdade, a de mirar é inclinada em relação à outra.
 - Um erro no roteiro impede a criação da instância, e o log diz a linha. Assim um teste não roda pela metade.
 
 ## Saída
 
-Os arquivos são refeitos a cada processo e podem ser lidos com o jogo aberto. Encerrar o jogo à força perde no máximo o último segundo dos tempos e contagens.
+Os arquivos são refeitos a cada processo, e as imagens que o roteiro pede são apagadas antes de começar: a que existir no fim é desta execução. Eles podem ser lidos com o jogo aberto. Encerrar o jogo à força perde no máximo o último segundo dos tempos e contagens.
 
 | Arquivo | Conteúdo |
 |---|---|
