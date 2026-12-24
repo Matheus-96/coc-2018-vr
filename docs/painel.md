@@ -7,6 +7,7 @@ As marcas são as de [`mapa-do-jogo.md`](mapa-do-jogo.md): [obs] foi visto no jo
 ## O que o jogador vê
 
 - O painel abre na direção em que a cabeça olha. Até 35° para cada lado, fica parado. Além disso, desliza até a frente da cabeça e para de novo [hip]. Só acompanha para os lados, não para cima e para baixo.
+- Durante o jogo livre, o resto da interface do jogo (avisos, dicas, sanidade) usa o mesmo painel, sem fundo escuro, com a folga de `hud_follow`, e ele também acompanha quem anda. Ver [`legendas.md`](legendas.md).
 - Segurar o botão Menu recentra e traz o painel de volta para a frente [obs].
 - O jogo ao fundo escurece em 0,2 s e volta ao fechar [obs].
 - Abrir, recentrar e fechar não giram o mundo [obs]. Ao recentrar, os olhos vão para cima do corpo, como em [`corpo.md`](corpo.md), e isso pode andar alguns centímetros.

@@ -70,6 +70,7 @@ Abra `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini` no Bloco de Notas. Pode
 | `vignette_angle` | 30 a 100 | Quanto do meio fica limpo, em graus. Menor escurece mais. Padrão: 60 |
 | `dialogue_3d` | `on` ou `off` | Diálogos em volta de você, e não no painel. Padrão: `off` |
 | `scene_3d` | `on` ou `off` | O mesmo para as cenas em que o jogo toma a câmera. Padrão: `off` |
+| `subtitle_size`, `subtitle_distance`, `subtitle_angle` | Ver [`legendas.md`](legendas.md) | Tamanho e lugar das legendas. Padrão: 100, 1.2 e 20 |
 
 Se sentir enjoo, comece por `turn = snap` e `vignette = on`. As outras opções estão em [`build.md`](build.md).
 

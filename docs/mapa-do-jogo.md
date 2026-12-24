@@ -33,7 +33,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
-- Um argumento de `call` que seja uma estrutura só pode ser `zero`.
+- Um argumento de `call` que seja uma estrutura pode ser `zero`, ou `x,y,z` para `Vector` e `Rotator`. Um que seja enumeração vai pelo número: `call Classe SetVisibility 2`.
 - `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
 - Só aparece o que está carregado. Uma classe de outro capítulo não existe para a ferramenta.
 
@@ -129,6 +129,21 @@ A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada
 - Os objetos são `CyaIO_Actor_Base`: portas, esconderijos, escadas, cofres e itens (`IO_Item_Simple_C`).
 - O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo. **É o único sinal de uma porta**: `IsInputLocked()` fica falso enquanto ela abre [obs].
 - A grade do começo da caverna é uma porta comum, `IO_Actor_Door_C`, e serve para testar uma sem trocar de mapa [obs].
+
+## Textos sobre a tela
+
+| Item | Nome | |
+|---|---|---|
+| Legenda de fala | `Subtitle_C`: texto em `Subtitle-formater.FinalText`, desenhado no `Container` do formatador e em `Subtitle-text.SubTitle` | [obs] |
+| Legenda de vídeo | `Cinematic_C`: `Subtitle-formater` e `SubTitle` | [obs] |
+| Mira | `PlayerHud_C.Center`. `SetCursorVisibility true` a mostra | [obs] |
+| Ícone de interação | `CyaInteraction.UI`, com `Interaction-icon`, `Interaction-input` e `Interaction-image` | [obs] |
+| Avisos | `Notifications_C`, um widget por tipo. `Notification-objective_C` tem os estados `Hidden`, `Main`, `MainSuccess` e `Secondary` | [obs] |
+
+- Mudar a cor de um `UserWidget` (`SetColorAndOpacity`) não o esconde. `SetVisibility` de um filho esconde [obs].
+- Para provocar avisos: `call pawn AddItem M02S08_HawkinsDocument_C 1 true` (item e pista), `call PlayerHud_C UpdateSanity true` (sanidade) e `call Notification-objective_C[1] GotoState Main true` (objetivo, com texto de exemplo) [obs].
+- O texto vem no idioma do jogo, que o argumento `-culture=pt-BR` muda. Ver [`legendas.md`](legendas.md).
+- O `M02_S08` abre com um vídeo sem legenda e uma conversa com Fitzroy, depois o porto livre. O vídeo de abertura do `M01_S05` tem legenda [obs].
 
 ## Em que estado o jogo está
 
