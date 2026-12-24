@@ -49,7 +49,7 @@ Nos testes, o jogo abre em inglês. O português só veio com o argumento `-cult
   - Fala: `Subtitle_C`, propriedade `Subtitle-formater.FinalText`. Vídeo: `Cinematic_C`, o mesmo caminho ou o bloco `SubTitle`.
   - A cor do widget inteiro não esconde nada. Escondem-se o `Container` do formatador e o `SubTitle` de `Subtitle-text`, que deixava uma sombra preta [obs].
   - No vídeo, o widget também mostra o vídeo, então só o texto é escondido.
-  - Os widgets são procurados aos poucos, uma parte dos objetos do jogo por quadro, para não atrasar nenhum.
+  - Os widgets são procurados aos poucos, um vigésimo dos objetos do jogo por quadro. Todos de uma vez atrasariam o quadro; mais devagar, a primeira legenda da cena se perde.
 - `SubtitlePlace`, em `plugin/src/overlay.*`, decide onde a legenda fica, com teste (`overlay`). `stage_from_world` leva um ponto do mundo para o espaço do headset.
 - `plugin/src/caption.*` desenha o texto com a fonte Segoe UI do Windows.
 - `plugin/src/signs.*` entrega essas imagens ao OpenXR como camadas planas, por cima das do UEVR.

@@ -11,7 +11,7 @@ namespace {
 using uevr::API;
 using Object = API::UObject;
 
-constexpr int kObjectsPerFrame = 4000; // all of them at once would delay the frame
+constexpr int kSearchFrames = 20; // to go through all the objects: at once would delay the frame, and slower loses the first subtitle
 constexpr std::uint8_t kCollapsed = 1, kHidden = 2, kShown = 4; // ESlateVisibility; shown lets the pointer through
 
 struct String {
@@ -81,7 +81,7 @@ void GameWriting::find_widgets() {
     static const int cinematic = API::FName(L"Cinematic_C").comparison_index;
     static const int hud = API::FName(L"PlayerHud_C").comparison_index;
     const auto* const array = API::FUObjectArray::get();
-    const int count = array->get_object_count(), end = std::min(count, next_ + kObjectsPerFrame);
+    const int count = array->get_object_count(), end = std::min(count, next_ + count / kSearchFrames + 1);
     for (int i = next_; i < end; ++i) {
         const auto* const item = array->get_item(i);
         Object* const object = item ? reinterpret_cast<Object*>(item->object) : nullptr;
