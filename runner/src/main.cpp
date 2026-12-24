@@ -172,7 +172,7 @@ void play(const Options& options, const fs::path& out, const coc::sim::Script& s
                         [&] { return read_text(headset_log).find(" script finished") != std::string::npos; });
     }
     log("the script finished");
-    if (options.has(L"--quit")) log(std::format("the game quit by itself in {:.1f} s", game.wait_for_exit(std::stod(options[L"--quit"]))));
+    if (options.has(L"--quit")) game.wait_for_exit(std::stod(options[L"--quit"]));
     game.close();
 }
 
@@ -272,6 +272,8 @@ void run(const Options& options, const fs::path& out, const Log& log) {
         if (reports > 0 && failure.empty() && options.has(L"--quit")) failure = std::format("the game wrote {} error report(s)", reports);
     } catch (const std::exception& error) {
         log(std::string("ERROR not every log was copied: ") + error.what());
+        // An error report may be among them.
+        if (failure.empty() && options.has(L"--quit")) failure = "the error reports were not checked";
     }
     restore(backup, log);
     if (!failure.empty()) throw std::runtime_error(failure);

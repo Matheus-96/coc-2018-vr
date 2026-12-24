@@ -139,7 +139,7 @@ void Game::send_key(WORD key, bool down) const {
     if (!sent) throw std::runtime_error("could not send a key to the game");
 }
 
-double Game::wait_for_exit(double seconds) {
+void Game::wait_for_exit(double seconds) {
     const auto start = std::chrono::steady_clock::now();
     const auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
     while (!ended()) {
@@ -147,7 +147,10 @@ double Game::wait_for_exit(double seconds) {
         watch();
         Sleep(kPollMs);
     }
-    return elapsed();
+    DWORD code{};
+    GetExitCodeProcess(process_.hProcess, &code);
+    log_(std::format("the game quit by itself in {:.1f} s, code {}", elapsed(), code));
+    if (code) throw std::runtime_error("the game quit with an error, code " + std::to_string(code));
 }
 
 void Game::load_library(const fs::path& library) {

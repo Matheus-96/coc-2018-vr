@@ -33,6 +33,8 @@ int main() {
         ViewExtensionsFix fix;
         CHECK(fix.update(nullptr, allocate) == Result::nothing);
         CHECK(fix.update(&engine, allocate) == Result::nothing); // UEVR is not there yet
+        engine.list() = {uevr, 0, 8};
+        CHECK(fix.update(&engine, allocate) == Result::nothing);
         CHECK(g_allocations == 0);
 
         engine.list() = {uevr, 2, 8};

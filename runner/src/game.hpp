@@ -32,8 +32,8 @@ public:
     void send_key(WORD key, bool down) const;
     bool has_sound() const { return silence_.has_session(); }
     void load_library(const std::filesystem::path& library);
-    // Returns how many seconds the game took to end by itself.
-    double wait_for_exit(double seconds);
+    // Waits for the game to end by itself and logs how long it took.
+    void wait_for_exit(double seconds);
     // Gives the sound back and ends the process. Does nothing the second time.
     void close();
 

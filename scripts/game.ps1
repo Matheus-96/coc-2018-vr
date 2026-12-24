@@ -19,6 +19,8 @@ param(
     [Parameter(ParameterSetName = 'Run')][string]$Saves
 )
 $ErrorActionPreference = 'Stop'
+# UEVR takes some 20 seconds to start, in which the game reaches the title.
+if ($Without -eq 'uevr' -and -not $PSBoundParameters.ContainsKey('Settle')) { $Settle = 40 }
 $root = Split-Path $PSScriptRoot
 $build = Join-Path $root 'build'
 $task = 'coc2018vr-game'

@@ -16,7 +16,8 @@ constexpr std::int32_t kMaximum = 16;
 ViewExtensionsFix::Result ViewExtensionsFix::update(void* engine, const Allocate& allocate) {
     if (stopped_ || !engine) return Result::nothing;
     auto& list = *reinterpret_cast<ViewExtensions*>(static_cast<std::byte*>(engine) + kViewExtensionsOffset);
-    if (!list.items || list.items == seen_) return Result::nothing;
+    // An empty list may still have memory. UEVR is not in it yet.
+    if (!list.items || list.count == 0 || list.items == seen_) return Result::nothing;
 
     // In another version of the game this may be something else, so the pointer
     // is not trusted.

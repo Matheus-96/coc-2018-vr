@@ -18,8 +18,8 @@ O script compila antes, mostra o andamento e termina com código diferente de ze
 |---|---|
 | `-Script` | Roteiro do headset simulado. Um erro nele é acusado antes de abrir o jogo |
 | `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
-| `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15 |
-| `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite ou se houver relatório de erro novo |
+| `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15. Com `-Without uevr`, 40, porque o roteiro começa logo depois da espera e o jogo precisa chegar ao título |
+| `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite, se o código de saída não for zero ou se houver relatório de erro novo |
 | `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
 | `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
 | `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
