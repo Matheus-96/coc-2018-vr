@@ -637,6 +637,67 @@ void check_files(const fs::path& directory, const Seen& seen) {
     CHECK(haptics.size() == 3 && haptics[2].ends_with(",right,1.000,min,160.0"));
 }
 
+// A second script in the same session, as when the game is kept open.
+void follow_next_script(const fs::path& directory) {
+    const fs::path out = directory / "next", next = directory / "next.txt";
+    fs::remove_all(out);
+    std::ofstream(directory / "second.txt", std::ios::binary) << "0 head pos 0 1.2 0\n0 head rot 90 0 0\n0.3 right a 1\n";
+    const auto number = reinterpret_cast<int (*)()>(GetProcAddress(GetModuleHandleW(L"coc2018vr_headset.dll"), "coc2018vr_script_number"));
+    const auto time = reinterpret_cast<double (*)()>(GetProcAddress(GetModuleHandleW(L"coc2018vr_headset.dll"), "coc2018vr_script_time"));
+    CHECK(number && time);
+    if (!number || !time) return;
+    const int before = number();
+    const XrSpace local = reference_space(XR_REFERENCE_SPACE_TYPE_LOCAL), stage = reference_space(XR_REFERENCE_SPACE_TYPE_STAGE);
+    const auto start_of_local = [&](XrTime at) {
+        XrSpaceLocation location{XR_TYPE_SPACE_LOCATION};
+        CHECK(XR(LocateSpace)(local, stage, at, &location) == XR_SUCCESS);
+        return location.pose;
+    };
+    XrPosef first{}, last{};
+    bool running = false, asked = false, finished = false;
+    double restarted = -1;
+    const ULONGLONG give_up = GetTickCount64() + 20000;
+    while (!finished && GetTickCount64() < give_up) {
+        XrEventDataBuffer event{XR_TYPE_EVENT_DATA_BUFFER};
+        while (XR(PollEvent)(g_instance, &event) == XR_SUCCESS) {
+            if (event.type == XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED &&
+                reinterpret_cast<XrEventDataSessionStateChanged&>(event).state == XR_SESSION_STATE_READY) {
+                XrSessionBeginInfo begin{XR_TYPE_SESSION_BEGIN_INFO};
+                begin.primaryViewConfigurationType = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
+                CHECK(XR(BeginSession)(g_session, &begin) == XR_SUCCESS);
+                running = true;
+            }
+            event = {XR_TYPE_EVENT_DATA_BUFFER};
+        }
+        if (!running) continue;
+        XrFrameState frame{XR_TYPE_FRAME_STATE};
+        CHECK(XR(WaitFrame)(g_session, nullptr, &frame) == XR_SUCCESS);
+        CHECK(XR(BeginFrame)(g_session, nullptr) == XR_SUCCESS);
+        XrFrameEndInfo end{XR_TYPE_FRAME_END_INFO};
+        end.displayTime = frame.predictedDisplayTime;
+        end.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
+        CHECK(XR(EndFrame)(g_session, &end) == XR_SUCCESS);
+        last = start_of_local(frame.predictedDisplayTime);
+        if (!asked) {
+            first = last;
+            std::ofstream(next, std::ios::binary) << (directory / "second.txt").string() << "\n" << out.string() << "\nrequests.txt\n";
+            asked = true;
+        }
+        if (restarted < 0 && number() != before) restarted = time();
+        finished = read_file(out / "headset.log").find("script finished") != std::string::npos;
+    }
+    CHECK(finished && number() == before + 1);
+    CHECK(restarted >= 0 && restarted < 0.3);
+    CHECK(!fs::exists(next));
+    // The app keeps the origin it was given, wherever the new script puts the head.
+    CHECK(close_to(first.position.y, last.position.y) && close_to(first.orientation.y, last.orientation.y));
+    wchar_t requests[64]{};
+    GetEnvironmentVariableW(L"COC2018VR_EXPLORE", requests, 64);
+    CHECK(std::wstring(requests) == L"requests.txt");
+    CHECK(read_file(out / "headset.log").find("script second.txt") != std::string::npos);
+    CHECK(read_lines(out / "frames.csv").size() > 10);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -649,6 +710,8 @@ int main(int argc, char** argv) {
 
     SetEnvironmentVariableW(L"XR_RUNTIME_JSON", fs::absolute(argv[1]).c_str());
     SetEnvironmentVariableW(L"COC2018VR_SIM_OUT", directory.c_str());
+    SetEnvironmentVariableW(L"COC2018VR_SIM_NEXT", (directory / "next.txt").c_str());
+    fs::remove(directory / "next.txt");
     if (argc > 3) {
         const HMODULE loader = LoadLibraryA(argv[3]);
         CHECK(loader != nullptr);
@@ -671,6 +734,9 @@ int main(int argc, char** argv) {
 
     check_input(seen);
     check_files(directory, seen);
+    CHECK(create_instance({"XR_KHR_D3D11_enable", "XR_KHR_composition_layer_depth", "XR_KHR_composition_layer_cylinder"}) == XR_SUCCESS);
+    open_session();
+    if (g_session) follow_next_script(directory);
     CHECK(system_runtime() == before);
     if (g_failures > 0) std::printf("files in %s\n", argv[2]);
     return test_result();

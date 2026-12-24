@@ -21,6 +21,10 @@ public:
     // Null when the tool is off, which is the normal case.
     static std::unique_ptr<Explorer> from_environment();
 
+    // Whether the simulated headset began another script since the last call, so
+    // that there are other requests to read. Always false when the player plays.
+    static bool has_new_requests();
+
     ~Explorer();
     Explorer(const Explorer&) = delete;
     Explorer& operator=(const Explorer&) = delete;

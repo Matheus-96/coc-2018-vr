@@ -38,13 +38,13 @@ public:
             config_.emplace(api->get_persistent_dir(coc::kSettingsFile));
             poll_config();
             next_poll_ = {}; // the rest of it, in the first tick
-            explorer_ = coc::Explorer::from_environment();
-            if (explorer_) controls_.log_input();
+            read_requests();
         });
     }
 
     void on_pre_engine_tick(uevr::API::UGameEngine* engine, float delta) override {
         fix_view_extensions(engine);
+        if (coc::Explorer::has_new_requests()) guarded([&] { read_requests(); });
         if (explorer_) explorer_->tick();
         effects_.tick(settings_);
         screen_.tick(delta);
@@ -114,6 +114,13 @@ public:
     }
 
 private:
+    // Null when nobody asks for anything, which is the normal case.
+    void read_requests() {
+        explorer_.reset(); // closes its file
+        explorer_ = coc::Explorer::from_environment();
+        if (explorer_) controls_.log_input();
+    }
+
     // An exception that reaches UEVR would close the game.
     template <typename Function> void guarded(Function function) {
         try {

@@ -142,6 +142,9 @@ struct Runtime {
     std::optional<XrTime> started; // when the time of the script began
     std::size_t next_capture{};
     bool script_finished{};
+    std::optional<Pose> home; // where the head was when the app started
+    int script_number{}; // how many scripts came before
+    XrTime looked_for_next{};
     std::vector<std::thread> writers;
 
     std::uint64_t next_handle = 0x1000;
@@ -256,7 +259,7 @@ std::optional<Pose> locate(const Space& space, XrTime time) {
     if (*space.reference == XR_REFERENCE_SPACE_TYPE_VIEW) return g.script.head(seconds) * space.offset;
     if (*space.reference == XR_REFERENCE_SPACE_TYPE_STAGE) return space.offset;
     // The local space starts at the head, looking ahead but level.
-    Pose start = g.script.head(0);
+    Pose start = g.home.value_or(g.script.head(0));
     const Rotator facing = rotator_from_quat(rotation_to_unreal(start.orientation));
     start.orientation = rotation_to_openxr(quat_from_rotator({.yaw = facing.yaw}));
     return start * space.offset;
@@ -336,7 +339,7 @@ std::filesystem::path own_path() {
     return path;
 }
 
-// The files start over once per process, even if the app creates a second instance.
+// The files start over once per script, even if the app creates a second instance.
 void start_recorder() {
     if (g.recorder) return;
     // The loader unloads a runtime that refuses an instance. Loaded again, it
@@ -372,7 +375,14 @@ bool load_script() {
     }
     for (const std::string& error : parsed.errors) g.recorder->log("ERROR script " + path.filename().string() + ", " + error);
     if (!parsed.errors.empty()) return false;
+    // What the app was told when it started cannot change under it.
+    if (g.home && !parsed.script.has_size) {
+        parsed.script.eye_width = g.script.eye_width;
+        parsed.script.eye_height = g.script.eye_height;
+    }
+    if (g.home && !parsed.script.has_rate) parsed.script.refresh_rate = g.script.refresh_rate;
     g.script = std::move(parsed.script);
+    if (!g.home) g.home = g.script.head(0);
     g.recorder->log("script " + path.filename().string());
     return true;
 }
@@ -1044,6 +1054,40 @@ void take_capture(const XrFrameEndInfo& info, const Capture& capture) {
     }
 }
 
+// A finished script can be followed by another, without closing the app. The file
+// has the script, the folder for its files and, or an empty line, the requests
+// of the exploration tool of the plugin. See runner/src/session.hpp.
+void look_for_next_script() {
+    constexpr XrTime kInterval = 250'000'000;
+    if (now() - g.looked_for_next < kInterval) return;
+    g.looked_for_next = now();
+    static const std::filesystem::path path = environment(L"COC2018VR_SIM_NEXT");
+    std::error_code error;
+    if (path.empty() || !std::filesystem::exists(path, error)) return;
+    std::string lines[3];
+    {
+        std::ifstream stream(path, std::ios::binary);
+        for (std::string& line : lines) std::getline(stream, line);
+    }
+    if (!std::filesystem::remove(path, error)) return; // again later, or it would start twice
+    const auto wide = [](const std::string& line) { return std::filesystem::path(std::u8string(line.begin(), line.end())).wstring(); };
+    SetEnvironmentVariableW(L"COC2018VR_SIM_SCRIPT", wide(lines[0]).c_str());
+    SetEnvironmentVariableW(L"COC2018VR_SIM_OUT", wide(lines[1]).c_str());
+    // The plugin reads them again when the number changes.
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE", lines[2].empty() ? nullptr : wide(lines[2]).c_str());
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE_OUT", wide(lines[1]).c_str());
+
+    write_counts();
+    for (CallCount& count : g.counts) count.calls = count.errors = 0;
+    g.recorder.reset();
+    start_recorder();
+    if (!load_script()) return;
+    g.next_capture = 0;
+    g.script_finished = false;
+    g.started = now();
+    ++g.script_number;
+}
+
 XrResult EndFrame(XrSession session, const XrFrameEndInfo* info) {
     REQUIRE_SESSION(session);
     REQUIRE(info, XR_ERROR_VALIDATION_FAILURE, "null argument");
@@ -1074,7 +1118,10 @@ XrResult EndFrame(XrSession session, const XrFrameEndInfo* info) {
     if (!g.script_finished && g.next_capture == captures.size() && time >= g.script.end) {
         g.script_finished = true;
         finish_writers();
+        write_counts();
         g.recorder->log("script finished");
+    } else if (g.script_finished) {
+        look_for_next_script();
     }
 
     if (g.session->state == XR_SESSION_STATE_READY) {
@@ -1480,6 +1527,12 @@ extern "C" __declspec(dllexport) void coc2018vr_move_hand(int hand, const float*
     const double time = script_time(now());
     const Pose place{{rotation[0], rotation[1], rotation[2], rotation[3]}, {position[0], position[1], position[2]}};
     g.script.move_hand(hand == 0 ? coc::Hand::left : coc::Hand::right, g.script.head(time) * place, time);
+}
+
+// Changes when another script begins.
+extern "C" __declspec(dllexport) int coc2018vr_script_number() {
+    std::lock_guard lock(coc::sim::g.mutex);
+    return coc::sim::g.script_number;
 }
 
 extern "C" __declspec(dllexport) XrResult XRAPI_CALL xrNegotiateLoaderRuntimeInterface(const XrNegotiateLoaderInfo* loader,

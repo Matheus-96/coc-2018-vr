@@ -24,6 +24,7 @@ class Recorder {
 public:
     // Starts new files, replacing those of an earlier run.
     explicit Recorder(std::filesystem::path directory);
+    ~Recorder();
 
     const std::filesystem::path& directory() const { return directory_; }
 

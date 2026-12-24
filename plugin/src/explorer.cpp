@@ -17,6 +17,7 @@
 #include <list>
 #include <share.h>
 #include <string>
+#include <utility>
 
 namespace coc {
 namespace {
@@ -611,6 +612,17 @@ std::unique_ptr<Explorer> Explorer::from_environment() {
     }
     api->log_info("[coc2018vr] explore: on, %d requests", static_cast<int>(parsed.requests.size()));
     return std::unique_ptr<Explorer>(new Explorer(std::move(parsed.requests), file));
+}
+
+bool Explorer::has_new_requests() {
+    static const bool possible = !environment(L"COC2018VR_SIM_NEXT").empty();
+    if (!possible) return false;
+    static int last = 0;
+    const HMODULE headset = GetModuleHandleW(L"coc2018vr_headset.dll");
+    const auto number = headset ? reinterpret_cast<int (*)()>(GetProcAddress(headset, "coc2018vr_script_number")) : nullptr;
+    if (!number) return false;
+    const int current = number();
+    return std::exchange(last, current) != current;
 }
 
 Explorer::Explorer(std::vector<Request> requests, std::FILE* out) : requests_(std::move(requests)), out_(out) {}
