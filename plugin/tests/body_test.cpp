@@ -177,6 +177,15 @@ void recentring_turns_the_body_and_not_the_view() {
     body.view_yaw(Play::other, 90);
     body.recentre(Play::other, -50);
     CHECK(same_angle(body.view_yaw(Play::other, 90), 90));
+
+    // Behind the panel of a menu the view stays, and the head turned by 50 faces
+    // along the room: it adds nothing to the direction any more.
+    Body paused;
+    paused.start(10, {0, 10, 0}, 0);
+    paused.view_yaw(Play::free, 10);
+    const float before = paused.view_yaw(Play::other, 10) + 50;
+    paused.recentre(Play::held, 50);
+    CHECK(same_angle(paused.view_yaw(Play::other, 10), before));
 }
 
 void stays_close_to_the_body() {

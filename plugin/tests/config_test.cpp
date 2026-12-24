@@ -48,6 +48,10 @@ void parsing() {
     for (const char* bad : {"turn = fast", "turn_speed = 0", "turn_speed = 9999", "turn_speed = nan", "turn_speed = 90 degrees", "turn_speed =", "turn_angle = -45", "turn_angle = 180", "vignette_angle = 5"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
+    CHECK((parse_settings("panel_distance = 1.5\npanel_height = 1\npanel_curve = 0\npanel_background = 100").settings == Settings{.panel_distance = 1.5f, .panel_height = 1, .panel_curve = 0, .panel_background = 100}));
+    for (const char* bad : {"panel_distance = 0", "panel_height = 20", "panel_curve = 270", "panel_background = -1"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 

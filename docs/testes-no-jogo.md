@@ -127,6 +127,10 @@ powershell -ExecutionPolicy Bypass -File scripts\check-turn.ps1 -Result out\game
 
 O segundo comando confere os ângulos, quanto os olhos saíram do lugar e a luz nas bordas das capturas.
 
+## Roteiro `screens.txt`
+
+Passa por menu, cena, diálogo, jogo, inventário, documento e pausa, e confere a ordem das telas e o painel. Leva cerca de 3 min. O primeiro lugar precisa de um save da chegada ao porto, como o de `M02_S08` nos saves de teste. Comandos e conferências em [`painel.md`](painel.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

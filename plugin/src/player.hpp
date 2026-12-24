@@ -4,7 +4,9 @@
 
 #include "body.hpp"
 #include "config.hpp"
+#include "game_screen.hpp"
 #include "menu_button.hpp"
+#include "room.hpp"
 #include "steady.hpp"
 #include "turning.hpp"
 #include "vignette.hpp"
@@ -21,11 +23,17 @@ namespace coc {
 
 class Player {
 public:
+    explicit Player(Room& room) : room_(room) {}
+
     // Both on the game thread. The first once per frame, before the game. The
     // second for each eye, before UEVR adds the head to the camera of the game.
-    void tick(const Settings& settings, float seconds);
+    void tick(const Settings& settings, const GameScreen& screen, float seconds);
+    // Whether the player asked for it in this frame.
+    bool was_recentred() const { return recentred_; }
     // How dark the edges of the view have to be now, from 0 to 1.
     float vignette() const { return vignette_; }
+    // Of the map, with the scale that the player chose.
+    float units_per_meter(float map) const { return map * scale_; }
     void move_camera(Vec3& position, Rotator& rotation, float units_per_meter);
     // What the game is about to read, after UEVR put the Touch in it.
     void read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_STATE& state);
@@ -39,9 +47,8 @@ private:
     };
 
     Tracking tracking() const;
-    Play find_play(Object* pawn);
     // Both say whether the player moves with the stick.
-    bool move(const Settings& settings, float seconds);
+    bool move(const Settings& settings, const GameScreen& screen, float seconds);
     bool walk_and_turn(Object* pawn, Object* controller, float seconds);
     void turn_about_eyes(float yaw, float turn, float body_turn);
     void recentre();
@@ -50,6 +57,7 @@ private:
     Vec3 push(Object* pawn, Vec3 wanted);
     Sweep sweep(Object* pawn, Vec3 wanted);
 
+    Room& room_;
     Settings settings_;
     int ticks_ = 0;
     float scale_ = 1; // the option of UEVR
@@ -66,7 +74,8 @@ private:
     Turning turning_;
     VignetteFade fade_;
     float vignette_ = 0;
-    bool state_missing_ = false, sweep_missing_ = false; // already in the log
+    bool recentred_ = false;
+    bool sweep_missing_ = false; // already in the log
 
     MenuButton menu_;
     std::atomic<bool> recentre_ = false;

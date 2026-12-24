@@ -31,8 +31,10 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | Caminho | Conteúdo |
 |---|---|
 | `CMakeLists.txt` | Alvos, testes e a versão do plugin (`project(... VERSION ...)`) |
-| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui, no `effects.cpp`, no `player.cpp` e no `explorer.cpp` se fala com o UEVR |
+| `plugin/src/plugin.cpp` | Entrada do plugin. Só aqui, no `effects.cpp`, no `player.cpp`, no `game_screen.cpp`, no `room.cpp` e no `explorer.cpp` se fala com o UEVR |
 | `plugin/src/effects.*` | Efeitos desligados e correções da imagem. Ver [`perfil.md`](perfil.md) |
+| `plugin/src/screen.*`, `plugin/src/game_screen.*` | Qual tela do jogo está aberta. Ver [`painel.md`](painel.md) |
+| `plugin/src/panel.*`, `plugin/src/room.*` | Lugar do painel, origem do quarto e fundo escuro. Ver [`painel.md`](painel.md) |
 | `plugin/src/player.*` | Corpo sob a cabeça, câmera nivelada e botão Menu. Ver [`corpo.md`](corpo.md) |
 | `plugin/src/body.*`, `menu_button.*` | O cálculo disso, sem o jogo |
 | `plugin/src/turning.*` | Quanto girar com o analógico, contínuo ou em passos |
@@ -82,6 +84,7 @@ Arquivo opcional: `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini`, com uma o
 |---|---|---|---|
 | `main_hand` | `left`, `right` | `right` | Mão principal. Ainda sem efeito no jogo |
 | `follow_head` | `on`, `off` | `on` | O personagem acompanha a cabeça e os passos. Ver [`corpo.md`](corpo.md) |
+| `panel_distance`, `panel_height`, `panel_curve`, `panel_background` | | `2`, `1.5`, `60`, `85` | Forma do painel e fundo escuro. Ver [`painel.md`](painel.md) |
 | `turn` | `smooth`, `snap` | `smooth` | Giro contínuo ou em passos. Ver [`corpo.md`](corpo.md) |
 | `turn_speed` | 30 a 360 | `150` | Velocidade do giro contínuo, em graus por segundo |
 | `turn_angle` | 10 a 90 | `45` | Ângulo de cada passo, em graus |

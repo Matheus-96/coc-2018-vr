@@ -49,7 +49,9 @@ add_library(core STATIC
   plugin/src/engine_memory.cpp
   plugin/src/math.cpp
   plugin/src/menu_button.cpp
+  plugin/src/panel.cpp
   plugin/src/requests.cpp
+  plugin/src/screen.cpp
   plugin/src/steady.cpp
   plugin/src/turning.cpp
   plugin/src/vignette.cpp
@@ -57,7 +59,7 @@ add_library(core STATIC
   "${CMAKE_BINARY_DIR}/shaders/vignette_darken.h")
 target_include_directories(core PUBLIC plugin/src PRIVATE "${CMAKE_BINARY_DIR}/shaders")
 
-add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/player.cpp plugin/src/plugin.cpp)
+add_library(coc2018vr SHARED plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/player.cpp plugin/src/plugin.cpp plugin/src/room.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -121,6 +123,14 @@ add_test(NAME body COMMAND body_test)
 add_executable(menu_button_test plugin/tests/menu_button_test.cpp)
 target_link_libraries(menu_button_test PRIVATE core)
 add_test(NAME menu_button COMMAND menu_button_test)
+
+add_executable(screen_test plugin/tests/screen_test.cpp)
+target_link_libraries(screen_test PRIVATE core)
+add_test(NAME screen COMMAND screen_test)
+
+add_executable(panel_test plugin/tests/panel_test.cpp)
+target_link_libraries(panel_test PRIVATE core)
+add_test(NAME panel COMMAND panel_test)
 
 add_executable(turning_test plugin/tests/turning_test.cpp)
 target_link_libraries(turning_test PRIVATE core)

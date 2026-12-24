@@ -26,6 +26,11 @@ struct Settings {
     // Dark edges while the player moves with the stick, see vignette.hpp.
     bool vignette = false;
     float vignette_angle = 60; // degrees that stay clear
+    // The panel of the menus, see panel.hpp.
+    float panel_distance = 2; // metres, from the eyes to its middle
+    float panel_height = 1.5f; // metres. The width follows the image of the game
+    float panel_curve = 60; // degrees of the circle that it covers. 0 is flat
+    float panel_background = 85; // how dark the world behind it is, in percent
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;
     bool depth_of_field = false;

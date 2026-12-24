@@ -4,7 +4,10 @@
 #include "effects.hpp"
 #include "engine_memory.hpp"
 #include "explorer.hpp"
+#include "game_screen.hpp"
+#include "panel.hpp"
 #include "player.hpp"
+#include "room.hpp"
 #include "vignette.hpp"
 
 #include <uevr/Plugin.hpp>
@@ -21,6 +24,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 constexpr auto kConfigInterval = std::chrono::seconds(1);
+constexpr float kNothingClear = -60; // the angle of a vignette that covers all the view
 
 class CocPlugin : public uevr::Plugin {
 public:
@@ -30,6 +34,7 @@ public:
         guarded([&] {
             config_.emplace(api->get_persistent_dir(coc::kSettingsFile));
             poll_config();
+            next_poll_ = {}; // the rest of it, in the first tick
             explorer_ = coc::Explorer::from_environment();
         });
     }
@@ -38,17 +43,26 @@ public:
         fix_view_extensions(engine);
         if (explorer_) explorer_->tick();
         effects_.tick(settings_);
-        player_.tick(settings_, delta);
+        screen_.tick(delta);
+        player_.tick(settings_, screen_, delta);
+        const auto shown = screen_.stable();
+        const bool panel = shown && coc::on_panel(*shown);
+        if (!panel) room_.close_panel();
+        else if (!room_.panel_open() || player_.was_recentred()) room_.open_panel();
+        background_ = darkness_.update(panel, settings_.panel_background / 100, delta);
         vignette_ = player_.vignette();
         vignette_angle_ = settings_.vignette_angle;
         if (Clock::now() < next_poll_) return;
         guarded([&] { poll_config(); });
+        shape_panel();
     }
 
     // On the render thread, with the image of the game done and still not sent.
     void on_pre_slate_draw_window(UEVR_FSlateRHIRendererHandle, UEVR_FViewportInfoHandle) override {
         const float strength = vignette_;
-        if (strength > 0 && !vignette_failed_) draw_vignette(strength);
+        if (strength > 0 && !vignette_failed_) draw_vignette(strength, vignette_angle_);
+        const float background = background_;
+        if (background > 0 && !vignette_failed_) draw_vignette(background, kNothingClear);
     }
 
     void on_device_reset() override {
@@ -65,6 +79,7 @@ public:
         coc::Vec3 place{position->x, position->y, position->z};
         coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
         player_.move_camera(place, turn, units_per_meter);
+        room_.move_camera(place, turn, player_.units_per_meter(units_per_meter));
         *position = {place.x, place.y, place.z};
         *rotation = {turn.pitch, turn.yaw, turn.roll};
     }
@@ -100,7 +115,7 @@ private:
         }
     }
 
-    void draw_vignette(float strength) {
+    void draw_vignette(float strength, float clear_angle) {
         const auto& api = uevr::API::get();
         const auto* const renderer = api->param()->renderer;
         const auto* const target = uevr::API::StereoHook::get_scene_render_target();
@@ -114,8 +129,18 @@ private:
             eyes[eye] = *edges;
         }
         vignette_failed_ = renderer->renderer_type != UEVR_RENDERER_D3D11 ||
-                           !painter_.draw(static_cast<ID3D11Device*>(renderer->device), static_cast<ID3D11Texture2D*>(target->get_native_resource()), eyes, strength, vignette_angle_);
+                           !painter_.draw(static_cast<ID3D11Device*>(renderer->device), static_cast<ID3D11Texture2D*>(target->get_native_resource()), eyes, strength, clear_angle);
         if (vignette_failed_) api->log_warn("[coc2018vr] vignette: off, it could not be drawn");
+    }
+
+    // UEVR draws the panel, and the interface of the game on it. Not only once:
+    // UEVR reads its own options after the plugins start, and when asked to.
+    void shape_panel() const {
+        const auto set = uevr::API::get()->param()->vr->set_mod_value;
+        set("UI_OverlayType", settings_.panel_curve > 0 ? "1" : "0");
+        set("UI_Distance", std::to_string(settings_.panel_distance).c_str());
+        set("UI_Size", std::to_string(settings_.panel_height).c_str());
+        set("UI_Cylinder_Angle", std::to_string(settings_.panel_curve).c_str());
     }
 
     void poll_config() {
@@ -129,6 +154,8 @@ private:
         for (const auto& warning : loaded->warnings) {
             api->log_warn("[coc2018vr] config: %s", warning.c_str());
         }
+        api->log_info("[coc2018vr] config: panel_distance=%g panel_height=%g panel_curve=%g panel_background=%g",
+                      settings_.panel_distance, settings_.panel_height, settings_.panel_curve, settings_.panel_background);
         const auto word = [](bool on) { return on ? "on" : "off"; };
         api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
                       settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",
@@ -139,10 +166,13 @@ private:
     std::optional<coc::ConfigFile> config_;
     coc::Settings settings_;
     coc::Effects effects_;
-    coc::Player player_;
+    coc::GameScreen screen_;
+    coc::Room room_;
+    coc::Player player_{room_};
+    coc::PanelBackground darkness_;
     coc::ViewExtensionsFix view_extensions_;
     // Given to the render thread, that owns the other two.
-    std::atomic<float> vignette_ = 0, vignette_angle_ = 0;
+    std::atomic<float> vignette_ = 0, vignette_angle_ = 0, background_ = 0;
     coc::VignettePainter painter_;
     bool vignette_failed_ = false;
     std::unique_ptr<coc::Explorer> explorer_; // null unless a developer asks for it
