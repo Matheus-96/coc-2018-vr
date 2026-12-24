@@ -1,0 +1,14 @@
+{
+  "name": "coc-2018-vr",
+  "version": "0.0.0",
+  "private": true,
+  "description": "VR mod for Call of Cthulhu (2018)",
+  "type": "module",
+  "scripts": {
+    "sandcastle": "tsx .sandcastle/main.ts"
+  },
+  "devDependencies": {
+    "@ai-hero/sandcastle": "^0.20.0",
+    "tsx": "^4.23.16"
+  }
+}
