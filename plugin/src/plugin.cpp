@@ -2,11 +2,13 @@
 // the game goes in the core library.
 #include "config.hpp"
 #include "engine_memory.hpp"
+#include "explorer.hpp"
 
 #include <uevr/Plugin.hpp>
 
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <optional>
 
 namespace {
@@ -24,11 +26,13 @@ public:
         guarded([&] {
             config_.emplace(api->get_persistent_dir(kConfigName));
             poll_config();
+            explorer_ = coc::Explorer::from_environment();
         });
     }
 
     void on_pre_engine_tick(uevr::API::UGameEngine* engine, float) override {
         fix_view_extensions(engine);
+        if (explorer_) explorer_->tick();
         if (Clock::now() < next_poll_) return;
         guarded([&] { poll_config(); });
     }
@@ -76,6 +80,7 @@ private:
     std::optional<coc::ConfigFile> config_;
     coc::Settings settings_;
     coc::ViewExtensionsFix view_extensions_;
+    std::unique_ptr<coc::Explorer> explorer_; // null unless a developer asks for it
     Clock::time_point next_poll_{};
 };
 

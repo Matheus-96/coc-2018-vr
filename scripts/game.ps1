@@ -16,7 +16,10 @@ param(
     [Parameter(ParameterSetName = 'Run')][ValidateSet('plugin', 'uevr')][string]$Without,
     # Folder with the saves to use instead of the player's, like the "saves" of
     # an earlier test.
-    [Parameter(ParameterSetName = 'Run')][string]$Saves
+    [Parameter(ParameterSetName = 'Run')][string]$Saves,
+    # What to list of the classes and objects of the game, in explore.txt. See
+    # docs/mapa-do-jogo.md.
+    [Parameter(ParameterSetName = 'Run')][string]$Explore
 )
 $ErrorActionPreference = 'Stop'
 # UEVR takes some 20 seconds to start, in which the game reaches the title.
@@ -67,6 +70,11 @@ if ($Without) { $options.without = $Without }
 if ($Saves) {
     $options.saves = Resolve-FullPath $Saves
     if (-not (Test-Path -LiteralPath $options.saves)) { throw "Not found: $($options.saves)" }
+}
+if ($Explore) {
+    if ($Without) { throw '-Explore needs UEVR and the plugin.' }
+    $options.explore = Resolve-FullPath $Explore
+    if (-not (Test-Path -LiteralPath $options.explore)) { throw "Not found: $($options.explore)" }
 }
 $arguments = ($options.GetEnumerator() | ForEach-Object { "--$($_.Key) `"$($_.Value)`"" }) -join ' '
 

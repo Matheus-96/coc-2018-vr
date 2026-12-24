@@ -154,6 +154,8 @@ void play(const Options& options, const fs::path& out, const coc::sim::Script& s
     SetEnvironmentVariableW(L"XR_RUNTIME_JSON", options[L"--headset"].c_str());
     SetEnvironmentVariableW(L"COC2018VR_SIM_SCRIPT", options[L"--script"].c_str());
     SetEnvironmentVariableW(L"COC2018VR_SIM_OUT", out.c_str());
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE", options.has(L"--explore") ? options[L"--explore"].c_str() : nullptr);
+    SetEnvironmentVariableW(L"COC2018VR_EXPLORE_OUT", out.c_str());
 
     Game game(options[L"--game"], kGameArguments, sound_note(options), std::ref(log));
     game.wait_until("the window of the game did not open", kWindowSeconds, [&] { return game.has_window(); });

@@ -1,0 +1,38 @@
+// Lists classes, properties, functions and objects of the game in a file. A tool
+// for whoever develops the mod: it does nothing unless the process has the
+// variable COC2018VR_EXPLORE. See docs/mapa-do-jogo.md.
+#pragma once
+
+#include "requests.hpp"
+
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <memory>
+#include <vector>
+
+namespace coc {
+
+class Explorer {
+public:
+    // Null when the tool is off, which is the normal case.
+    static std::unique_ptr<Explorer> from_environment();
+
+    ~Explorer();
+    Explorer(const Explorer&) = delete;
+    Explorer& operator=(const Explorer&) = delete;
+
+    // To be called on the game thread, which owns the objects.
+    void tick();
+
+private:
+    Explorer(std::vector<Request> requests, std::FILE* out);
+    double time() const;
+
+    std::vector<Request> requests_;
+    std::size_t next_ = 0;
+    std::FILE* out_;
+    std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
+};
+
+} // namespace coc

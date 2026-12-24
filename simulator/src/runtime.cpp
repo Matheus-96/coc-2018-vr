@@ -1459,6 +1459,12 @@ XrResult api::GetInstanceProcAddr(XrInstance instance, const char* name, PFN_xrV
 } // namespace
 } // namespace coc::sim
 
+// For the exploration tool of the plugin, which follows the time of the script.
+extern "C" __declspec(dllexport) double coc2018vr_script_time() {
+    std::lock_guard lock(coc::sim::g.mutex);
+    return coc::sim::script_time(coc::sim::now());
+}
+
 extern "C" __declspec(dllexport) XrResult XRAPI_CALL xrNegotiateLoaderRuntimeInterface(const XrNegotiateLoaderInfo* loader,
                                                                                        XrNegotiateRuntimeRequest* request) {
     using namespace coc::sim;

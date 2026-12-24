@@ -33,10 +33,11 @@ set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
 add_library(core STATIC
   plugin/src/config.cpp
   plugin/src/engine_memory.cpp
-  plugin/src/math.cpp)
+  plugin/src/math.cpp
+  plugin/src/requests.cpp)
 target_include_directories(core PUBLIC plugin/src)
 
-add_library(coc2018vr SHARED plugin/src/plugin.cpp)
+add_library(coc2018vr SHARED plugin/src/explorer.cpp plugin/src/plugin.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -84,6 +85,10 @@ add_test(NAME config COMMAND config_test)
 add_executable(engine_memory_test plugin/tests/engine_memory_test.cpp)
 target_link_libraries(engine_memory_test PRIVATE core)
 add_test(NAME engine_memory COMMAND engine_memory_test)
+
+add_executable(requests_test plugin/tests/requests_test.cpp)
+target_link_libraries(requests_test PRIVATE core)
+add_test(NAME requests COMMAND requests_test)
 
 # Loads the real DLL the way UEVR does, with a fake UEVR.
 add_executable(plugin_test plugin/tests/plugin_test.cpp)
