@@ -27,7 +27,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
 | `run <comando>` | Comando do console da Unreal |
 
-- O assunto é `pawn`, `controller`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
+- O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
 - `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
@@ -134,7 +134,7 @@ O jogo mantém uma pilha de estados: `StateManager` da `GameInstance` (`CyaState
 | Menu principal | `CyaStatePreGame`, `CyaStateMainMenu` | [obs] |
 | Lugares para salvar | `CyaStatePreGame`, `CyaStateMainMenu`, `CyaStateNewGame`. Ao carregar, `CyaStateLoad` [hip] | [obs] |
 | Carga | Só `CyaStateLoading`. O tick da engine para por segundos | [obs] |
-| Jogo livre | Só `CyaStateInGame` | [obs] |
+| Jogo livre | Só `CyaStateInGame`, e `IsInputLocked()` falso | [obs] |
 | Pausa | `CyaStatePause` por cima | [obs] |
 | Inventário | `CyaStateDB`, `CyaStateDB_Inventory`, `CyaStateDB_Inventory_Base` | [obs] |
 | Diário e investigação | `CyaStateDB`, `CyaStateDB_Case`, `CyaStateDB_Case_Diary` | [obs] |
@@ -144,7 +144,8 @@ O jogo mantém uma pilha de estados: `StateManager` da `GameInstance` (`CyaState
 | Cena em vídeo | `CyaStateCinematic`, com um ator `CyaCinematic` | [obs] |
 | Cena em 3D | `CyaStateCutscene`, e `ViewTarget.Target` é um `CameraActor` | [obs] |
 | Esconderijo | A pilha não muda. `IsInHideout()` verdadeiro | [obs] |
-| Sequência especial | A pilha não muda. `AnimSyncComponent.Playing` não nulo | [obs] |
+| Sequência especial com um inimigo | A pilha não muda. `AnimSyncComponent.Playing` não nulo | [obs] |
+| Sequência especial sozinho | A pilha não muda e `Playing` é nulo. Só `IsInputLocked()` verdadeiro denuncia | [obs] |
 
 Detalhes que mudam a implementação:
 
@@ -154,7 +155,9 @@ Detalhes que mudam a implementação:
 - **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
 - **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.
-- **Sequência especial**: `Playing` é um `CyaSynchroAnim`, como `SA_FPS_Struggle_DS_C`. Quem começa é o inimigo. Andar, olhar e botões ficam presos, e o jogo inclina e gira muito a câmera (chegou a 86° para baixo com 116° de rolagem). É o caso que mais pede cuidado com conforto. A luta foi provocada pela ferramenta, chamando a função do inimigo.
+- **Sequência especial**: o sinal comum às duas é só `CyaStateInGame` na pilha com `IsInputLocked()` verdadeiro. No esconderijo ele é falso. Se vale para as outras sequências, e se fica verdadeiro em animações curtas, como abrir uma porta, falta ver [hip].
+- **Sozinho**: vista nas mãos que abrem a grade, logo depois do vídeo inicial. Andar, olhar e botões ficam presos, `ViewTarget.Target` continua sendo o personagem e a folha é `Camera_Idle_C`, como em jogo livre. A câmera se move com a animação.
+- **Com um inimigo**: `Playing` é um `CyaSynchroAnim`, como `SA_FPS_Struggle_DS_C`. Só começou quando chamada pelo inimigo, não pelo jogador. Andar, olhar e botões ficam presos, e o jogo inclina e gira muito a câmera (chegou a 86° para baixo com 116° de rolagem). É o caso que mais pede cuidado com conforto. A luta foi provocada pela ferramenta, chamando a função do inimigo.
 - A pilha tem estados que não foram vistos: `CyaStateGameOver`, `CyaStateSafe`, `CyaStateGlobe`, `CyaStatePhonograph`, `CyaStateBoat`, `CyaStateTutorial`, `CyaStatePopup`.
 
 ## API gráfica, fps e saves
@@ -179,7 +182,7 @@ Com o mapeamento padrão do UEVR [obs]:
 
 - Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
 - Mirar, atirar e recarregar. O Colt só foi visto na mão.
-- Sequências especiais além de uma luta: fobias, mergulho, escavação e válvulas.
+- Sequências especiais além de uma luta e da grade do início: fobias, mergulho, escavação e válvulas.
 - Uma luta começada pelo próprio jogo, e a que acontece dentro de um esconderijo.
 - Reconstrução de cena, cofre, globo, fonógrafo, escada e gazua.
 - `Character_Player_Artist` e `Character_Player_Thief`.
