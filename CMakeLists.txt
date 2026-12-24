@@ -135,6 +135,10 @@ target_include_directories(plugin_test SYSTEM PRIVATE plugin/third_party/uevr)
 add_test(NAME plugin COMMAND plugin_test $<TARGET_FILE:coc2018vr> ${PROJECT_VERSION})
 add_test(NAME plugin_explore COMMAND plugin_test $<TARGET_FILE:coc2018vr> ${PROJECT_VERSION} explore)
 
+# Installs and removes the mod in folders made for the test.
+add_test(NAME install COMMAND powershell -NoProfile -ExecutionPolicy Bypass
+  -File ${CMAKE_SOURCE_DIR}/scripts/test-install.ps1 -Plugin $<TARGET_FILE:coc2018vr> -Out ${CMAKE_SOURCE_DIR}/out/install-test)
+
 add_executable(script_test simulator/tests/script_test.cpp)
 target_link_libraries(script_test PRIVATE headset)
 add_test(NAME headset_script COMMAND script_test)

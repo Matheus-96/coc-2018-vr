@@ -35,6 +35,8 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | `plugin/src/effects.*` | Efeitos desligados e correções da imagem. Ver [`perfil.md`](perfil.md) |
 | `plugin/src/player.*` | Corpo sob a cabeça, câmera nivelada e botão Menu. Ver [`corpo.md`](corpo.md) |
 | `plugin/src/body.*`, `menu_button.*` | O cálculo disso, sem o jogo |
+| `plugin/src/turning.*` | Quanto girar com o analógico, contínuo ou em passos |
+| `plugin/src/vignette.*` | Vinheta: quando aparece, e o desenho em D3D11. O `vignette.hlsl` é compilado pelo `fxc` do SDK do Windows |
 | `plugin/src/steady.*` | Cálculo que tira o balanço da câmera |
 | `plugin/src/explorer.*` | Ferramenta que lista os objetos do jogo, desligada por padrão. Ver [`mapa-do-jogo.md`](mapa-do-jogo.md) |
 | `plugin/src/requests.*` | Leitura dos pedidos dessa ferramenta |
@@ -50,9 +52,23 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 
 Para um teste novo, crie o `.cpp` em `plugin/tests` e acrescente o `add_executable` e o `add_test` no `CMakeLists.txt`.
 
-## Instalar para testar
+## Instalar para jogar
 
-Com o jogo fechado, copie `coc2018vr.dll` para `%APPDATA%\UnrealVRMod\CallOfCthulhu\plugins`. Ao carregar, o plugin escreve em `log.txt`, na pasta acima dessa:
+`scripts\install.ps1` compila e instala, e `scripts\uninstall.ps1` desfaz. O passo a passo para quem joga está em [`como-jogar.md`](como-jogar.md). Os testes no jogo não precisam disso: o `game.ps1` usa o que está compilado e devolve o perfil no fim.
+
+| Arquivo | Como é instalado em `%APPDATA%\UnrealVRMod\CallOfCthulhu` |
+|---|---|
+| `coc2018vr.dll` | Em `plugins\`, sempre substituído |
+| `profile\config.txt` | Só as opções que estão nele trocam de valor. As outras do jogador ficam |
+| Qualquer outro arquivo de `profile\`, em qualquer subpasta | Copiado no mesmo lugar. Se o jogador o mudou depois de instalar, uma nova instalação o mantém |
+
+- **Um arquivo novo em `profile\` é instalado sem mudar o script.**
+- O que existia antes fica em `coc2018vr-backup\`, na mesma pasta, com um registro em `installed.json`. O registro é gravado antes de qualquer troca, então os dois scripts podem ser repetidos se forem interrompidos.
+- Instalar de novo não refaz a cópia: ela continua sendo a de antes do mod.
+- Os scripts se recusam a rodar com o jogo aberto ou durante um teste no jogo. Não abrem a pasta dos saves.
+- O teste `install`, no `verify.ps1`, usa pastas próprias no lugar das do usuário.
+
+Ao carregar, o plugin escreve em `log.txt`:
 
 ```
 [Plugin] [coc2018vr] version 0.1.0 loaded
@@ -66,6 +82,11 @@ Arquivo opcional: `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini`, com uma o
 |---|---|---|---|
 | `main_hand` | `left`, `right` | `right` | Mão principal. Ainda sem efeito no jogo |
 | `follow_head` | `on`, `off` | `on` | O personagem acompanha a cabeça e os passos. Ver [`corpo.md`](corpo.md) |
+| `turn` | `smooth`, `snap` | `smooth` | Giro contínuo ou em passos. Ver [`corpo.md`](corpo.md) |
+| `turn_speed` | 30 a 360 | `150` | Velocidade do giro contínuo, em graus por segundo |
+| `turn_angle` | 10 a 90 | `45` | Ângulo de cada passo, em graus |
+| `vignette` | `on`, `off` | `off` | Bordas escuras ao andar e girar com o analógico. Ver [`perfil.md`](perfil.md) |
+| `vignette_angle` | 30 a 100 | `60` | O que fica limpo, em graus de lado a lado |
 | `motion_blur` | `on`, `off` | `off` | Desfoque de movimento |
 | `depth_of_field` | `on`, `off` | `off` | Profundidade de campo |
 | `chromatic_aberration` | `on`, `off` | `off` | Aberração cromática |
