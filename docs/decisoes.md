@@ -74,7 +74,8 @@ Continuam em 3D. Os braços passam para a animação do jogo e voltam para o jog
 
 ## Processo
 
-- As tarefas rodam no Sandcastle, sem supervisão, direto no Windows e na instalação atual do jogo. Só rodam quando o usuário dá o comando, e o PC fica reservado enquanto isso.
+- As tarefas rodam no Sandcastle, sem supervisão, direto no Windows e na instalação atual do jogo. Só rodam quando o usuário dá o comando.
+- **Outra pessoa pode estar usando o PC.** Todo teste automático abre o jogo em segundo plano: área de trabalho oculta, sem som, sem tomar o foco, com cópia e restauração de saves e configuração. O jogo nunca abre na tela do usuário sem ele pedir. A forma testada está em [`sessao-uevr.md`](sessao-uevr.md). Medições de fps precisam do PC livre.
 - Não há autorização por fase, nem teste no headset por tarefa. Cada lote termina em uma issue de QA, feita pelo usuário no headset, e o trabalho segue para o próximo lote sem esperar.
 - Falha de QA vira issue com as labels `Sandcastle` e `correcao`. Ela passa na frente da fila e é corrigida na branch do lote em andamento.
 - Falha grave, como travamento ou enjoo, segura o merge do lote testado. As outras não.

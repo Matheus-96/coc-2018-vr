@@ -2,7 +2,7 @@
 
 ## O alvo, observado em 2026-12-23
 
-Leitura estática; o jogo não foi aberto.
+Leitura estática, feita antes da primeira sessão. O que se viu com o jogo aberto está em [`../sessao-uevr.md`](../sessao-uevr.md).
 
 | Item | Valor |
 |---|---|
@@ -22,7 +22,7 @@ Leitura estática; o jogo não foi aberto.
 
 Nos outros três jogos, a maior parte do esforço foi construir o que o UEVR oferece pronto: imagem no headset, estéreo, cabeça em 6DoF e interface no espaço [web]. Ele declara suporte de UE 4.8 a 5.4, e a 4.15 está dentro da faixa.
 
-Há [um relato](https://github.com/Respuit/VRDB/issues/379) de alguém jogando este título com o UEVR 1.05, em Linux. **Falta testar no Windows.** Esse teste decide o projeto.
+Há [um relato](https://github.com/Respuit/VRDB/issues/379) de alguém jogando este título com o UEVR 1.05, em Linux. No Windows, o teste no headset foi aprovado: ver [`../sessao-uevr.md`](../sessao-uevr.md).
 
 | Lição dos outros mods | Vale aqui? |
 |---|---|
@@ -41,6 +41,8 @@ Há [um relato](https://github.com/Respuit/VRDB/issues/379) de alguém jogando e
 O LOTD também é Unreal e adianta algumas buscas: a câmera e os efeitos sobre ela passam pelo controlador do jogador, e a interação passa por uma busca de alvo e uma chamada de "usar". Os nomes mudaram muito da Unreal 2 para a 4.
 
 ## Primeiro teste: UEVR sem modificações
+
+Feito em 2026-12-23. O roteiro fica como referência.
 
 Preparação, conforme o README do UEVR [web]: .NET 6 instalado, HDR desligado, sobreposições fechadas (RivaTuner e semelhantes). Antes, copie os saves e a pasta de configuração.
 
@@ -84,8 +86,6 @@ Lidos do índice dos 27 `.pak` (25.266 arquivos, nenhum criptografado). Nada foi
 
 ## Perguntas em aberto
 
-- O jogo roda em D3D11 no uso normal?
 - A malha dos braços é separada do corpo, ou os braços fazem parte dele?
 - O lampião e o isqueiro são luz dinâmica presa ao jogador?
 - Há limite de fps, e o que quebra acima dele?
-- Onde ficam saves e configuração? Ainda não há pasta em `%LOCALAPPDATA%`; ela deve surgir ao abrir o jogo [hipótese].

@@ -26,14 +26,20 @@ const list = (path: string): any[] =>
 const clean = (text: string) =>
   text.replaceAll(homedir(), "~").replaceAll(homedir().replaceAll("\\", "/"), "~");
 
+// GitHub lists can lag behind a change for a few seconds. What this run closed
+// or labelled is applied over the list, so no issue is worked on twice.
+const closedHere = new Set<number>();
+const labelledHere = new Map<number, string[]>();
+
 export function issues(state: "open" | "closed"): Issue[] {
-  return list(`issues?state=${state}&per_page=100`)
+  return list("issues?state=all&per_page=100")
     .filter((i) => !i.pull_request)
+    .filter((i) => (closedHere.has(i.number) ? "closed" : i.state) === state)
     .map((i) => ({
       number: i.number,
       title: i.title,
       body: i.body ?? "",
-      labels: i.labels.map((l: any) => l.name),
+      labels: [...new Set<string>([...i.labels.map((l: any) => l.name), ...(labelledHere.get(i.number) ?? [])])],
       milestone: i.milestone?.title ?? null,
       authorAssociation: i.author_association,
     }));
@@ -47,11 +53,15 @@ export const comments = (issue: number): string[] =>
 export const comment = (issue: number, body: string) =>
   void api("POST", `issues/${issue}/comments`, { body: clean(body) });
 
-export const close = (issue: number) =>
-  void api("PATCH", `issues/${issue}`, { state: "closed", state_reason: "completed" });
+export function close(issue: number) {
+  api("PATCH", `issues/${issue}`, { state: "closed", state_reason: "completed" });
+  closedHere.add(issue);
+}
 
-export const addLabel = (issue: number, label: (typeof LABEL)[keyof typeof LABEL]) =>
-  void api("POST", `issues/${issue}/labels`, { labels: [label] });
+export function addLabel(issue: number, label: (typeof LABEL)[keyof typeof LABEL]) {
+  api("POST", `issues/${issue}/labels`, { labels: [label] });
+  labelledHere.set(issue, [...(labelledHere.get(issue) ?? []), label]);
+}
 
 /** Opens the pull request of a branch, or updates the one already open. */
 export function pullRequest(branch: string, title: string, body: string): string {

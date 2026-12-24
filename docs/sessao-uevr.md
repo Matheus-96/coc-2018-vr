@@ -1,0 +1,58 @@
+# Primeira sessão com o UEVR sem modificações
+
+2026-12-23, cerca de 4 minutos e meio com o jogo aberto, no Quest 2 por Virtual Desktop.
+
+**Veredito do usuário no headset: "tudo funcionou muito bem".** O UEVR fica como base técnica. O usuário não detalhou item por item: escala, leitura, diálogos e defeitos em um olho só seguem para o QA do lote 1.
+
+## Configuração usada
+
+| Item | Valor |
+|---|---|
+| UEVR | 1.05, padrão de fábrica |
+| Runtime | OpenXR do Virtual Desktop (Streamer 1.34.25) |
+| Modo de renderização | **Native Stereo** (`VR_RenderingMethod=0`) |
+| Escala | `VR_WorldScale=1.0` |
+| Resolução por olho | 2112 × 2304 |
+| Gráficos do jogo | Todos os grupos `sg.*` em 3, `ResolutionQuality` 100, VSync ligado, sem limite de fps |
+
+O fps não foi medido.
+
+## Observado nos logs e no disco
+
+- O jogo roda em **D3D11**. O UEVR tenta D3D12 primeiro, desiste em cerca de 1 s e segue.
+- A versão exata da engine é **4.15.2**.
+- A entrada passa por `xinput1_3.dll`, e os dois Touch são reconhecidos.
+- Injeção feita cerca de 20 s depois de a janela do jogo aparecer. A janela ficou alguns segundos sem responder e voltou sozinha.
+- O log do UEVR traz erros que não impediram a sessão, entre eles `Failed to find stereo rendering device`, `Depth texture is null` e `Failed to find backbuffer format cvar`.
+- Configuração em `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config\WindowsNoEditor`, saves em `Saved\SaveGames` (`SaveSlot_00.sav`, `Configuration.sav`) e relatórios de erro em `Saved\Logs`.
+- Perfil e log do UEVR em `%APPDATA%\UnrealVRMod\CallOfCthulhu`.
+
+## Defeito: erro ao sair pelo menu
+
+Ao sair pelo menu, o jogo caiu com um erro de memória e o processo ficou preso por cerca de um minuto:
+
+```
+LowLevelFatalError [MallocBinned2.cpp, linha 1027]
+FMallocBinned2 Attempt to realloc an unrecognized block ... canary == 0x9b != 0xe3
+```
+
+O save tinha sido gravado 32 s antes. Aconteceu na única saída feita, então não se sabe se é sempre, nem se ocorre sem o UEVR. A mensagem indica memória reservada por um alocador e devolvida a outro, possivelmente entre o UEVR e o jogo [hipótese].
+
+## Abrir programas a partir de um agente
+
+O Claude Code desta máquina pode rodar na sessão 0 do Windows, de serviços. Um programa aberto dali não aparece na área de trabalho e não enxerga o headset. Antes de abrir o jogo, compare `(Get-Process -Id $PID).SessionId` com a sessão do `explorer`. Se for diferente, use uma tarefa agendada temporária com `LogonType Interactive`, e apague a tarefa depois.
+
+## Rodar o jogo sem aparecer na tela
+
+Testado em 2026-12-23, com outra pessoa usando o PC. Jogo sem UEVR, em janela de 1280 × 720.
+
+| Forma | Resultado |
+|---|---|
+| Sessão 0, de serviços | **Não funciona.** `CreateSwapChain` falha com `887A0022` e o jogo fecha com erro |
+| Área de trabalho oculta na sessão do usuário (`CreateDesktopW` e `lpDesktop = winsta0\nome`) | **Roda.** 48 s estáveis, cerca de 1,5 GB de memória e 19% da GPU, medidos uma vez |
+
+- `-nosound` não impediu o jogo de abrir uma sessão de áudio. Ela foi silenciada só para o processo do jogo, uns 7 s após abrir, e o volume foi devolvido no fim.
+- `PrintWindow` devolveu imagens brancas. A imagem tem de ser capturada por dentro, pelo headset simulado.
+- **Falta provar:** imagem correta, injeção do UEVR e controles simulados nessa área de trabalho oculta.
+- Sequência usada: copiar saves e configuração; criar a área oculta; abrir o jogo nela com `CreateProcessW`, em prioridade baixa; silenciar a sessão de áudio do processo assim que ela surgir; no fim, suspender o processo, devolver o volume, encerrar só esse processo e restaurar os arquivos.
+- O jogo reescreveu `Engine.ini`. Os testes devem copiar e restaurar `Saved\Config` e `Saved\SaveGames`.

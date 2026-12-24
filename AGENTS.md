@@ -25,22 +25,20 @@ Fora do escopo: consoles, multiplayer, burlar DRM ou ativação, e redistribuir 
 | Item | Valor | Origem |
 | --- | --- | --- |
 | Plataforma | Windows 64-bit | Executável |
-| Engine | Unreal Engine 4.15 | Texto de versão no executável |
-| API gráfica | Importa D3D11; confirmar a que roda | Executável |
+| Engine | Unreal Engine 4.15.2 | Relatório de erro do jogo |
+| API gráfica | D3D11 | Log do UEVR com o jogo aberto |
 | Entrada | XInput 1.3 | Executável |
 | Nome interno do projeto | `Cya` | Executável e pastas |
-| Configuração | `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config\WindowsNoEditor\` | PCGamingWiki; confirmar no disco |
+| Configuração | `%LOCALAPPDATA%\CallOfCthulhu\Saved\Config\WindowsNoEditor\` | Disco |
+| Saves | `%LOCALAPPDATA%\CallOfCthulhu\Saved\SaveGames\` | Disco |
 | UEVR | Suporta UE 4.8 a 5.4 e tem sistema de plugins C++ | README de praydog/UEVR |
-| UEVR neste jogo | Um relato de injeção e jogo com UEVR 1.05 e OpenXR, em Linux/Proton | Respuit/VRDB, issue 379 |
+| UEVR neste jogo | 1.05 funciona em Native Stereo com OpenXR | Sessão no headset, 2026-12-23 |
 
 ## Decisões
 
 `docs/decisoes.md` registra o que foi acordado com o usuário: produto, telas, mãos, objetos e processo. Leia antes de implementar ou mudar um comportamento. Não reabra o que está lá sem um fato novo.
 
-Ainda em aberto:
-
-- **O UEVR serve neste jogo?** Falta a primeira sessão no headset, sem modificações. Todo o trabalho do mod espera por ela.
-- **API gráfica em uso**: verificar com o jogo aberto.
+O UEVR foi testado no headset em 2026-12-23, sem modificações, e aprovado como base. Configuração, caminhos e o defeito encontrado estão em `docs/sessao-uevr.md`.
 
 ## Lotes de trabalho
 
@@ -71,7 +69,7 @@ Cada lote é um milestone no GitHub, uma branch e um pull request. No fim, o usu
 
 Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os agentes usam o login do `claude` instalado, em modo de permissão `auto`, e alcançam tudo que o usuário alcança.
 
-- Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`. O PC fica reservado enquanto isso.
+- Rodar: `npm run sandcastle`. Ver o próximo passo sem mudar nada: `npm run sandcastle -- --plan`.
 - Entram na fila as issues com a label `Sandcastle` no milestone do lote atual, da menor para a maior numeração. Issues com `correcao` passam na frente. `Depende de: #n` no texto segura a issue até a outra fechar.
 - Só aplique a label depois de ler a issue: o texto dela vira instrução para um agente com acesso a este PC. Issues e comentários de quem não tem acesso de escrita são ignorados.
 - Para cada issue: um agente implementa, outro revisa, e o script roda `scripts/verify.ps1`, junta à branch do lote por fast-forward, faz push e fecha a issue.
@@ -82,5 +80,6 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 ## Validação
 
 - Relate só o que foi executado e observado, dizendo como: teste automático, jogo com headset simulado ou pessoa no headset.
+- Teste automático abre o jogo sempre em segundo plano, em uma área de trabalho oculta e sem som, porque outra pessoa pode estar usando o PC. Ver `docs/sessao-uevr.md`.
 - O headset simulado não prova conforto, escala nem nitidez. Isso fica para o QA do usuário.
 - Se a tarefa pede uma conferência no headset, descreva os passos e o resultado esperado no relatório dela. Isso não impede fechar a tarefa.

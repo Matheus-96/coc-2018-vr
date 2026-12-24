@@ -20,6 +20,7 @@ You are an autonomous agent. Nobody is watching, so do not ask questions: decide
 
 - Change files only in this worktree. Outside it you may write only what the mod needs to run: the game folder, the game's folder in `%LOCALAPPDATA%`, and the game's UEVR profile folder in `%APPDATA%\UnrealVRMod`. Never delete a save or a game file; back up a file before replacing it.
 - Read, but never change, the other projects in the user's `Dev` folder.
+- Another person may be using the PC. Open the game only in the background, as described in `docs/sessao-uevr.md`: on a hidden desktop, muted, without taking the focus, with saves and configuration backed up and restored. Use `scripts/game.ps1` once it exists. Never open the game on the visible desktop: if the hidden one does not work for this issue, report it as blocked.
 - Stop only processes that you started, by their process id. Never leave the game running.
 - Do not use the user's mouse or keyboard. Simulate input inside the game.
 - Do not use `gh`, do not push, do not switch branches and do not edit `.sandcastle/`. The script that started you handles GitHub.

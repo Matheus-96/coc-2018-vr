@@ -29,6 +29,7 @@ Fix the problems you find and commit them. Then run `scripts/verify.ps1` if it e
 # Limits
 
 - Change files only in this worktree. Outside it you may write only what the mod needs to run: the game folder, the game's folder in `%LOCALAPPDATA%`, and the game's UEVR profile folder in `%APPDATA%\UnrealVRMod`. Never delete a save or a game file.
+- Another person may be using the PC. Open the game only in the background, as described in `docs/sessao-uevr.md`: on a hidden desktop, muted, without taking the focus, with saves and configuration backed up and restored. Use `scripts/game.ps1` once it exists. Never open the game on the visible desktop: if the hidden one does not work for this issue, report it as blocked.
 - Stop only processes that you started, by their process id. Never leave the game running.
 - Do not use the user's mouse or keyboard, do not use `gh`, do not push, do not switch branches and do not edit `.sandcastle/`.
 
