@@ -16,8 +16,8 @@ O que o jogo recebe de cada botão foi lido no log, com as duas mãos principais
 | Y (esquerdo) | B (direito) | Y | Luz, arma |
 | Gatilho direito | Gatilho esquerdo | RT | Atira. Nos menus, clica |
 | Gatilho esquerdo | Gatilho direito | LT | Corre |
-| Grip esquerdo | Grip direito | LB | Espia para a esquerda, aba anterior |
-| Grip direito | Grip esquerdo | RB | Espia para a direita, próxima aba |
+| Grip esquerdo | Grip direito | LB | Espia para a esquerda, aba anterior. Com a mão em um objeto, usa: ver [`maos.md`](maos.md) |
+| Grip direito | Grip esquerdo | RB | Espia para a direita, próxima aba. Com a mão em um objeto, usa |
 | Analógico esquerdo | Analógico direito | Esquerdo | Anda, navega nos menus |
 | Analógico direito | Analógico esquerdo | Direito | Gira |
 | Polegar no apoio direito e analógico esquerdo | Espelhado [hip] | Direcional | Cima: diário. Lados: troca de luz. Baixo: utilitário |

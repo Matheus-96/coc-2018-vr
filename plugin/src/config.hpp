@@ -19,6 +19,12 @@ inline constexpr wchar_t kSettingsFile[] = L"coc2018vr.ini"; // in the profile o
 struct Settings {
     Hand main_hand = Hand::right;
     bool follow_head = true; // the character, see body.hpp
+    // The hands of the character at the controllers, see hands.hpp.
+    bool hands = true;
+    float hand_size = 100; // percent
+    float hand_forward = 0, hand_out = 0, hand_up = 0; // centimetres, out is away from the other hand
+    float hand_pitch = 0, hand_yaw = 0, hand_roll = 0; // degrees, of the right one
+    bool grip_uses = true; // what the hand is at, or points at, see reach.hpp
     // Around the player, instead of flat on the panel. See docs/painel.md.
     bool dialogue_3d = false;
     bool scene_3d = false; // those that take the camera

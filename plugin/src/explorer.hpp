@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace coc {
@@ -32,6 +33,10 @@ public:
 private:
     Explorer(std::vector<Request> requests, std::FILE* out);
     double time() const;
+
+    // Both return what went wrong, or an empty text. See docs/mapa-do-jogo.md.
+    std::string go(const Request& request) const;
+    std::string touch(const Request& request) const;
 
     struct Eye {
         Vec3 position;

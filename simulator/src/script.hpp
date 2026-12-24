@@ -40,6 +40,8 @@ public:
     Pose head(double time) const;
     Pose hand(Hand hand, double time) const;
     Value value(Hand hand, Control control, double time) const;
+    // Until the script moves it again. For who knows where things are in the game.
+    void move_hand(Hand hand, const Pose& pose, double time) { moved_[static_cast<std::size_t>(hand)] = {pose, time}; }
 
     int eye_width = 2112;
     int eye_height = 2304;
@@ -60,6 +62,12 @@ private:
         std::vector<Step> steps; // in order of time, without overlaps
         Value at(double time) const;
     };
+
+    struct Moved {
+        Pose pose;
+        double time = -1; // negative if it was not
+    };
+    std::array<Moved, 2> moved_;
 
     static std::size_t index(Hand hand, Control control);
 
