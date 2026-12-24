@@ -34,6 +34,10 @@ private:
 // turned all of it, it is as far from the head as when it opened. Its height stays.
 Tracking turned_to(Pose headset, const Tracking& panel, float angle, float turn);
 
+// The panel brought along when the head walks further than this from where it
+// opened, in metres. Its height stays.
+Tracking kept_near(Pose headset, const Tracking& panel, float allowed, float seconds);
+
 // How dark the world behind the panel is, from 0 to 1.
 class PanelBackground {
 public:

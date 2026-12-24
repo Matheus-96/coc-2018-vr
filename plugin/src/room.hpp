@@ -18,8 +18,11 @@ public:
     // In front of the head. Again if it is already open.
     void open_panel();
     void close_panel();
-    // Once per frame. Brings it along when the head turns more than the angle.
-    void follow_panel(float allowed, float seconds);
+    // Once per frame. Brings it along when the head turns more than the angle,
+    // and, when asked, when the head walks away from where it opened.
+    void follow_panel(float allowed, float seconds, bool walks = false);
+    // What UEVR has now.
+    Tracking current(float units_per_meter) const;
     bool panel_open() const { return open_; }
     // The room of the panel, which is ahead at its -z.
     const Tracking& panel_room() const { return panel_; }

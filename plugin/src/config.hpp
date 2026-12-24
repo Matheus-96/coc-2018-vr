@@ -41,6 +41,10 @@ struct Settings {
     float subtitle_angle = 20; // degrees below the horizon
     float subtitle_size = 100; // percent
     float subtitle_follow = 30; // degrees the head turns before it comes along. 0 is never
+    // What the game writes during the action.
+    bool crosshair = false;
+    bool prompts = true; // at the object. Off leaves those of the game
+    float hud_follow = 30; // as panel_follow, for the rest of the interface
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;
     bool depth_of_field = false;

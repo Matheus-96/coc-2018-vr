@@ -78,6 +78,18 @@ void a_point_of_the_world() {
     CHECK(close_to(rotate(sign.rotation, {1, 0, 0}).y, 0)); // upright
 }
 
+void kept_close() {
+    const Tracking panel{{0, 1.6f, 0}, {}, 100};
+    const Pose near{{0.2f, 1.2f, 0.1f}, {}};
+    CHECK(length(kept_near(near, panel, 0.5f, 0.1f).origin - panel.origin) == 0);
+    const Pose far{{2, 1.2f, -1}, openxr({0, 20, 0})};
+    Tracking moved = panel;
+    for (int i = 0; i < 500; ++i) moved = kept_near(far, moved, 0.5f, 1.0f / 72);
+    Vec3 left = recentred(far, moved).origin - moved.origin;
+    CHECK(left.x * left.x + left.z * left.z < 0.51f * 0.51f);
+    CHECK(moved.origin.y == panel.origin.y);
+}
+
 std::uint32_t alpha(std::uint32_t pixel) { return pixel >> 24; }
 
 void the_caption() {
@@ -110,6 +122,7 @@ void the_caption() {
 int main() {
     the_subtitle();
     a_point_of_the_world();
+    kept_close();
     the_caption();
     return test_result();
 }

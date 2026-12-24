@@ -39,12 +39,13 @@ void parsing() {
     CHECK((parse_settings("chromatic_aberration = on").settings == Settings{.chromatic_aberration = true}));
     CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
     CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
-    // The subtitle of the mod, in the room.
+    // The subtitle of the mod, in the room, and what the game writes during the action.
     CHECK(Settings{}.subtitles && Settings{}.subtitle_distance == 1.2f && Settings{}.subtitle_angle == 20 && Settings{}.subtitle_size == 100 && Settings{}.subtitle_follow == 30);
-    CHECK((parse_settings("subtitles = off").settings == Settings{.subtitles = false}));
-    CHECK((parse_settings("subtitle_distance = 2\nsubtitle_angle = 0\nsubtitle_size = 150\nsubtitle_follow = 0").settings ==
-           Settings{.subtitle_distance = 2, .subtitle_angle = 0, .subtitle_size = 150, .subtitle_follow = 0}));
-    for (const char* bad : {"subtitle_distance = 0", "subtitle_angle = 60", "subtitle_size = 10", "subtitle_follow = 200"}) {
+    CHECK(!Settings{}.crosshair && Settings{}.prompts && Settings{}.hud_follow == 30);
+    CHECK((parse_settings("subtitles = off\ncrosshair = on\nprompts = off").settings == Settings{.subtitles = false, .crosshair = true, .prompts = false}));
+    CHECK((parse_settings("subtitle_distance = 2\nsubtitle_angle = 0\nsubtitle_size = 150\nsubtitle_follow = 0\nhud_follow = 45").settings ==
+           Settings{.subtitle_distance = 2, .subtitle_angle = 0, .subtitle_size = 150, .subtitle_follow = 0, .hud_follow = 45}));
+    for (const char* bad : {"subtitle_distance = 0", "subtitle_angle = 60", "subtitle_size = 10", "subtitle_follow = 200", "hud_follow = -1"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
     CHECK(Settings{}.follow_head && !parse_settings("follow_head = off").settings.follow_head);

@@ -19,6 +19,11 @@ struct String {
     int count, capacity;
 };
 
+struct Objects {
+    Object** data;
+    int count, capacity;
+};
+
 std::wstring string(const String& value) {
     if (!value.data || value.count <= 1 || value.count > 4096) return {};
     return {value.data, static_cast<std::size_t>(value.count) - 1};
@@ -72,9 +77,10 @@ std::wstring text(const Object* object, const wchar_t* name) {
 } // namespace
 
 void GameWriting::find_widgets() {
-    subtitles_.clear(), cinematics_.clear();
+    subtitles_.clear(), cinematics_.clear(), huds_.clear();
     const int subtitle = API::FName(L"Subtitle_C").comparison_index;
     const int cinematic = API::FName(L"Cinematic_C").comparison_index;
+    const int hud = API::FName(L"PlayerHud_C").comparison_index;
     const auto* const array = API::FUObjectArray::get();
     for (int i = 0; i < array->get_object_count(); ++i) {
         const auto* const item = array->get_item(i);
@@ -82,7 +88,7 @@ void GameWriting::find_widgets() {
         const auto* const type = object ? object->get_class() : nullptr;
         if (!type) continue;
         const int name = type->get_fname()->comparison_index;
-        auto* const list = name == subtitle ? &subtitles_ : name == cinematic ? &cinematics_ : nullptr;
+        auto* const list = name == subtitle ? &subtitles_ : name == cinematic ? &cinematics_ : name == hud ? &huds_ : nullptr;
         if (list && type->get_class_default_object() != object) list->push_back({object, i});
     }
 }
@@ -119,19 +125,55 @@ std::wstring GameWriting::subtitle(bool hidden) {
     return result;
 }
 
-Writing GameWriting::read(const Settings& settings, bool draws, float seconds) {
+std::vector<Prompt> GameWriting::prompts() {
+    std::vector<Prompt> result;
+    const Object* const controller = API::get()->get_player_controller(0);
+    const Object* const manager = property<Object*>(controller, L"InteractionManager");
+    const auto shown = property<Objects>(manager, L"Interactions");
+    const auto focus = property<Objects>(manager, L"Focus");
+    for (int i = 0; shown.data && i < shown.count; ++i) {
+        Object* const interaction = shown.data[i];
+        if (!interaction) continue;
+        Object* const icon = property<Object*>(interaction, L"UI");
+        for (const wchar_t* const part : {L"Interaction-icon", L"Interaction-input", L"Interaction-image"}) hide(property<Object*>(icon, part), true);
+        const bool focused = focus.data && std::find(focus.data, focus.data + focus.count, interaction) != focus.data + focus.count;
+        Prompt prompt;
+        if (Object* const place = property<Object*>(interaction, L"VisibleLocation")) place->call_function(L"K2_GetComponentLocation", &prompt.world);
+        else interaction->call_function(L"K2_GetActorLocation", &prompt.world);
+        if (focused) {
+            const std::wstring description = text(interaction, L"Description");
+            prompt.label = description.empty() ? L"Ⓐ" : L"Ⓐ " + description;
+        }
+        result.push_back(std::move(prompt));
+    }
+    return result;
+}
+
+void GameWriting::crosshair(bool shown) {
+    for (const auto& [hud, index] : huds_) {
+        if (alive(hud, index)) opacity(property<Object*>(hud, L"Center"), shown ? 1.0f : 0.0f);
+    }
+}
+
+Writing GameWriting::read(const Settings& settings, bool draws, bool playing, float seconds) {
     if ((until_search_ -= seconds) <= 0) {
         until_search_ = kSearchEvery;
         find_widgets();
     }
+    crosshair(settings.crosshair);
     Writing writing;
     writing.subtitle = subtitle(draws && settings.subtitles);
     if (!settings.subtitles || !draws) writing.subtitle.clear();
+    if (draws && settings.prompts && playing) writing.prompts = prompts();
 
     const auto& api = API::get();
     if (writing.subtitle != last_) {
         last_ = writing.subtitle;
         api->log_info("[coc2018vr] subtitle: \"%ls\"", last_.c_str());
+    }
+    if (writing.prompts.size() != last_prompts_) {
+        last_prompts_ = writing.prompts.size();
+        api->log_info("[coc2018vr] prompts: %d", static_cast<int>(last_prompts_));
     }
     return writing;
 }

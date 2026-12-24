@@ -420,7 +420,18 @@ bool write_argument(const Property* property, std::byte* address, const std::str
         std::memcpy(address, &object, sizeof(object));
         return object || text == "null";
     }
-    if (type == "StructProperty") return text == "zero"; // the memory already is
+    if (type == "StructProperty") {
+        if (text == "zero") return true; // the memory already is
+        const std::string name = narrow(static_cast<const API::FStructProperty*>(property)->get_struct()->get_fname()->to_string());
+        if (name != "Vector" && name != "Rotator") return false;
+        std::size_t start = 0;
+        for (int i = 0; i < 3; ++i) {
+            const std::size_t comma = i < 2 ? text.find(',', start) : text.size();
+            if (comma == std::string::npos || !write_number<float>(address + i * sizeof(float), text.substr(start, comma - start))) return false;
+            start = comma + 1;
+        }
+        return true;
+    }
     return false;
 }
 

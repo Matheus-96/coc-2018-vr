@@ -34,6 +34,8 @@ constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"scene_3d", &Settings::scene_3d},
     {"vignette", &Settings::vignette},
     {"subtitles", &Settings::subtitles},
+    {"crosshair", &Settings::crosshair},
+    {"prompts", &Settings::prompts},
     {"motion_blur", &Settings::motion_blur},
     {"depth_of_field", &Settings::depth_of_field},
     {"chromatic_aberration", &Settings::chromatic_aberration},
@@ -60,6 +62,7 @@ constexpr Number kNumbers[] = {
     {"subtitle_angle", &Settings::subtitle_angle, 0, 45, "subtitle_angle must be a number from 0 to 45"},
     {"subtitle_size", &Settings::subtitle_size, 50, 200, "subtitle_size must be a number from 50 to 200"},
     {"subtitle_follow", &Settings::subtitle_follow, 0, 90, "subtitle_follow must be a number from 0 to 90"},
+    {"hud_follow", &Settings::hud_follow, 0, 90, "hud_follow must be a number from 0 to 90"},
 };
 
 // Returns what is wrong with the line, or null. The text of the line stays out
