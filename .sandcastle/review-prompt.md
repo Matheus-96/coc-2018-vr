@@ -36,8 +36,9 @@ Give every run of `scripts/verify.ps1`, of a test and of `scripts/game.ps1` to t
 
 Game runs take most of the time of a review, so there is a limit:
 
-- If the change affects the game, do **one** run on the final commit. Put in it the criteria with the weakest evidence and the most likely bugs. Read the code first, so that you know what to look for.
-- If you fix something that affects the game, do **one** more run, to prove the fix.
+- If the change affects the game, open it **once** on the final commit. Put in it the criteria with the weakest evidence and the most likely bugs. Read the code first, so that you know what to look for.
+- Make that opening count: use `scripts/game.ps1 -Script <first> -Keep`, send what is still pending to the same scene with `-Next -Script <other>`, change options with the `config` request of `-Explore`, and leave what may crash or change the scene for last. Always end with `-Close`, also when you do not approve. See `docs/testes-no-jogo.md`.
+- If you fix something that affects the game, close it, and open it **once** more with the new build, to prove the fix.
 - A run that ended before the scenario started does not count.
 - Do not explore the game, and do not look for the origin of crashes that `docs/mapa-do-jogo.md` already describes.
 - After that, decide with what you have. Write in the report what was left unproven. If that is an acceptance criterion with no evidence from the implementer either, the review is blocked.
