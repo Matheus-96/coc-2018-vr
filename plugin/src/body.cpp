@@ -8,6 +8,7 @@ namespace {
 
 constexpr float kDegreesPerRadian = 57.2957795f;
 constexpr float kDeadZone = 30.0f; // of the body, when the head turns
+constexpr float kBehind = 90.0f; // of the head, where the game left the body looking elsewhere
 constexpr float kTurn = 360.0f; // of the body when walking, in degrees per second
 constexpr float kWalkable = 0.71f; // of the normal of a floor, as in Unreal
 
@@ -74,7 +75,7 @@ Rotator Body::follow(Rotator control, Quat head, float stick, bool walking, floa
     if (following_) {
         // Anything else that turns the character does not turn the player.
         if (turned * stick > 0) room_yaw_ = shortest(room_yaw_ + turned);
-    } else if (std::fabs(turned) > kDeadZone) {
+    } else if (std::fabs(turned) > kDeadZone && std::fabs(shortest(control.yaw - room_yaw_ - heading(head))) > kBehind) {
         room_yaw_ = shortest(control.yaw - heading(head));
     }
     following_ = true;

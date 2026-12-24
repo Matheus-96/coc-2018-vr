@@ -14,8 +14,8 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Andar | O tronco vira para onde a cabeça olha, a 360° por segundo, e o personagem anda nessa direção |
 | Passos no quarto | O corpo vai para baixo do pescoço, a 8 cm para trás e 10 cm abaixo dos olhos |
 | Parede | O corpo para nela ou escorrega ao longo. Os olhos vão até 15 cm além do centro do corpo; o resto do passo é esquecido, e voltar conta na hora |
-| Porta, esconderijo e outras animações curtas | A visão não gira com a animação. Se no fim o jogo deixou o personagem virado mais de 30°, a visão passa de uma vez para a frente dele |
-| Pausa, inventário e diálogo | O personagem não é movido. Se o jogo troca de câmera, a visão vai para a câmera nova, nivelada |
+| Porta, esconderijo e outras animações curtas | A visão não gira com a animação, e o corpo não é movido pelo mod. Se no fim o jogo virou o personagem para trás de onde a cabeça olha (mais de 90°), a visão passa de uma vez para a frente dele |
+| Pausa, inventário e diálogo | O personagem não é movido. Se o jogo troca de câmera, a visão vai para a câmera nova, nivelada. Em diálogo, não foi visto no jogo [hip] |
 | Cena com outra câmera | O mod não mexe nela |
 
 A chave `follow_head`, em `coc2018vr.ini`, desliga tudo isso e deixa a visão como o UEVR a faz. Recentrar funciona nos dois casos.
@@ -44,6 +44,42 @@ O UEVR soma a cabeça à câmera que recebe. O mod entrega a ele uma câmera niv
 - `profile\config.txt` desliga as opções do UEVR que fariam o mesmo: `VR_AimMethod`, `VR_MovementOrientation`, `VR_RoomscaleMovement` e `VR_DecoupledPitch`.
 
 O cálculo está em `plugin/src/body.*` e `menu_button.*`, com testes sem o jogo. `player.*` fala com o jogo.
+
+## O que foi medido
+
+Roteiro `body.txt`, na caverna do sonho, conferido por `scripts\check-body.ps1`: ver [`testes-no-jogo.md`](testes-no-jogo.md). As posições são as lidas no jogo [obs].
+
+| Conferência | Resultado |
+|---|---|
+| Abrir a grade: a câmera do jogo se inclina 43,8° | A visão ficou em 0,0°, sem girar |
+| Andar com a cabeça a 153° de onde o jogo começou | Desvio de 0,5° entre a direção do passo e a da cabeça |
+| Virar a cabeça 20° | O corpo não se mexeu |
+| Virar a cabeça 153° | O corpo ficou 30,0° atrás |
+| Analógico direito para cima e para baixo | A visão ficou em 0,0° |
+| Passo de 50 cm no quarto | O corpo andou 50,0 cm, na mesma direção |
+| 300 cm na direção da parede | O corpo parou. Os olhos nunca passaram de 15,00 cm dele |
+| 50 cm de volta | Os olhos voltaram 50,0 cm na hora |
+| Cabeça 15 cm mais alta, e Menu por 1,3 s | Os olhos voltaram à altura inicial, com 0,3 cm de diferença. O corpo virou para a cabeça, e a pausa não abriu |
+| Toque em Menu | A pausa abriu |
+
+No despertar do começo do jogo, a câmera do jogo vai do chão até em pé, com 56° de inclinação e 24° de rolagem. A visão ficou nivelada e na direção da cabeça, virada 70° para o lado [obs]. Para repetir, use `new-game.txt` com `-Explore runner\scripts\opening-requests.txt`.
+
+Com `follow_head = off`, a visão voltou a ser a do UEVR, com a inclinação do jogo, e recentrar funcionou [obs].
+
+## Limites conhecidos
+
+- O jogo escolhe o objeto do botão A pela direção do corpo, que pode estar até 30° ao lado da cabeça quando o jogador está parado. Andar alinha os dois [hip].
+- Um degrau para o corpo no passo físico, como uma parede. Com o analógico, o personagem sobe [hip].
+- Só o analógico gira a visão. O mouse não gira mais, com `follow_head` ligado [hip].
+- Durante uma animação ou na pausa, a cabeça não é contida pelas paredes.
+- O Start do gamepad só tem teste sem o jogo. No jogo foi usado o Menu do Touch.
+- Não foram testados: esconderijo, agachar, escada, luta e diálogo.
+
+## Falta ver no headset
+
+- Se o corpo parado até 30° parece natural, e se o giro ao começar a andar incomoda.
+- Se a parada dos olhos na parede incomoda.
+- Se a altura depois de recentrar parece certa.
 
 ## O que se soube do jogo
 

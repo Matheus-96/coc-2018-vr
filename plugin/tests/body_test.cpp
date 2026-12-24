@@ -127,6 +127,19 @@ void keeps_the_view_while_the_game_moves_the_character() {
     CHECK(same_angle(control.yaw, 230));
 }
 
+// As in the opening of the game: the character had followed the head for a
+// moment, and the scene puts it back where it was.
+void a_scene_that_ends_does_not_take_the_view() {
+    Body body;
+    body.start(-140, {0, -140, 0}, 0);
+    const Rotator before = body.follow({0, -140, 0}, turned(70), 0, false, kFrame);
+    CHECK(same_angle(before.yaw, -100));
+    body.rest();
+    const Rotator control = body.follow({0, -140, 0}, turned(70), 0, false, kFrame);
+    CHECK(same_angle(body.view_yaw(Play::free, -140), -140));
+    CHECK(same_angle(control.yaw, -100));
+}
+
 void follows_the_cameras_of_a_dialogue() {
     Body body;
     body.start(0, {0, 0, 0}, 40);
@@ -179,6 +192,7 @@ int main() {
     walks_to_where_the_head_looks();
     only_the_stick_turns_the_world();
     keeps_the_view_while_the_game_moves_the_character();
+    a_scene_that_ends_does_not_take_the_view();
     follows_the_cameras_of_a_dialogue();
     recentring_turns_the_body_and_not_the_view();
     stays_close_to_the_body();

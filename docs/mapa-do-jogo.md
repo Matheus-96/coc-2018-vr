@@ -161,7 +161,7 @@ Detalhes que mudam a implementação:
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
 - **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.
 - **Sequência especial**: o sinal comum às duas é só `CyaStateInGame` na pilha com `IsInputLocked()` verdadeiro. No esconderijo ele é falso. Se vale para as outras sequências, e se fica verdadeiro em animações curtas, como abrir uma porta, falta ver [hip].
-- **Entre o vídeo inicial e a sequência** que vem depois, o estado parece jogo livre por alguns quadros [obs]. Espere 0,15 s antes de confiar nele.
+- **Entre o vídeo inicial e a sequência** que vem depois, o estado parece jogo livre por mais de 0,15 s [obs]. O que se fizer com o personagem ali, o jogo desfaz.
 - **Sozinho**: vista no despertar do personagem, logo depois do vídeo inicial, em que a câmera sai do chão. Andar, olhar e botões ficam presos, `ViewTarget.Target` continua sendo o personagem e a folha é `Camera_Idle_C`, como em jogo livre. A câmera se move com a animação.
 - **Com um inimigo**: `Playing` é um `CyaSynchroAnim`, como `SA_FPS_Struggle_DS_C`. Só começou quando chamada pelo inimigo, não pelo jogador. Andar, olhar e botões ficam presos, e o jogo inclina e gira muito a câmera (chegou a 86° para baixo com 116° de rolagem). É o caso que mais pede cuidado com conforto. A luta foi provocada pela ferramenta, chamando a função do inimigo.
 - A pilha tem estados que não foram vistos: `CyaStateGameOver`, `CyaStateSafe`, `CyaStateGlobe`, `CyaStatePhonograph`, `CyaStateBoat`, `CyaStateTutorial`, `CyaStatePopup`.
