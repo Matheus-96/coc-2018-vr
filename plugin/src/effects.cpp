@@ -83,10 +83,13 @@ void Effects::set_shakes(bool on) {
 // left one a beam of light. Without it the background is black.
 void Effects::hide_menu_fog() {
     const Object* const controller = API::get()->get_player_controller(0);
-    if (controller == controller_) return;
-    controller_ = controller; // each map has its own
     const Object* const level = controller ? controller->get_outer() : nullptr;
     const Object* const world = level ? level->get_outer() : nullptr;
+    const int map = world ? world->get_fname()->comparison_index : 0;
+    // Each map has its own controller, but it may be where the last one was.
+    if (controller == controller_ && map == map_) return;
+    controller_ = controller;
+    map_ = map;
     if (!world || world->get_fname()->to_string() != L"MainMenu_P") return;
     Object* const fog = find_actor(level, L"Sphere_5");
     if (!fog) return;

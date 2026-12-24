@@ -70,12 +70,12 @@ Como: capturas dos dois olhos do mesmo quadro, olhadas lado a lado e com brilho 
 | Lugar | Mapa | Resultado |
 |---|---|---|
 | Caverna do sonho: grade, túnel, e andando com o lampião | S05 | Iguais. Sem par, só o que a grade, o lampião e o braço escondem |
-| Porto | `Retake_M02_S08_P` | Iguais. Visto com os efeitos ligados e antes das correções abaixo |
-| Hospital | S09 | Iguais. Sem par, só o brilho e as barras perto da janela |
+| Porto, nas quatro direções | `Retake_M02_S08_P` | Iguais. Visto com o vídeo de abertura no painel |
+| Hospital, nas quatro direções e no primeiro diálogo | `M04_S09_P` | Iguais. Sem par, só o brilho e as barras perto da janela |
 | Mansão, nas quatro direções | `M06_S13_P` | Um defeito no teto, **corrigido** |
 | Menu principal | `MainMenu_P` | Névoa diferente em cada olho, **corrigida** |
 
-Sombras, luzes, névoa e reflexos desses lugares aparecem nos dois olhos [obs]. A mansão e a caverna foram repetidas depois da correção do teto, e a caverna e o menu, com a versão final do plugin.
+Sombras, luzes, névoa e reflexos desses lugares aparecem nos dois olhos [obs]. Todos foram vistos com as correções abaixo.
 
 ### Corrigido: teto mais escuro no olho direito
 

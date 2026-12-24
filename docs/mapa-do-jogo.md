@@ -180,7 +180,7 @@ Com o mapeamento padrão do UEVR [obs]:
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogo em andamento; a partir do menu principal, o jogo caiu. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em três situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, e ao apertar A 36 a 42 s depois de carregar o hospital. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## O que não foi alcançado
 

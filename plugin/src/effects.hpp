@@ -46,6 +46,7 @@ private:
     // Only to be compared.
     const void* pawn_ = nullptr; // of the view above
     const void* controller_ = nullptr;
+    int map_ = 0; // the name of its map
 };
 
 } // namespace coc
