@@ -43,6 +43,21 @@ target_link_libraries(coc2018vr PRIVATE core)
 # which includes the name of the Windows user.
 target_link_options(coc2018vr PRIVATE /INCREMENTAL:NO /PDBALTPATH:%_PDB%)
 
+# The simulated headset, an OpenXR runtime for the tests in the game. Not part
+# of what players install. See docs/headset-simulado.md.
+add_library(headset STATIC
+  simulator/src/image.cpp
+  simulator/src/recorder.cpp
+  simulator/src/script.cpp)
+target_include_directories(headset PUBLIC simulator/src)
+target_include_directories(headset SYSTEM PUBLIC simulator/third_party/openxr)
+target_link_libraries(headset PUBLIC core windowscodecs ole32)
+
+add_library(coc2018vr_headset SHARED simulator/src/runtime.cpp)
+target_link_libraries(coc2018vr_headset PRIVATE headset d3d11 dxgi)
+target_link_options(coc2018vr_headset PRIVATE /INCREMENTAL:NO /PDBALTPATH:%_PDB%)
+configure_file(simulator/coc2018vr_headset.json coc2018vr_headset.json COPYONLY)
+
 enable_testing()
 
 add_executable(math_test plugin/tests/math_test.cpp)
@@ -57,3 +72,17 @@ add_test(NAME config COMMAND config_test)
 add_executable(plugin_test plugin/tests/plugin_test.cpp)
 target_include_directories(plugin_test SYSTEM PRIVATE plugin/third_party/uevr)
 add_test(NAME plugin COMMAND plugin_test $<TARGET_FILE:coc2018vr> ${PROJECT_VERSION})
+
+add_executable(script_test simulator/tests/script_test.cpp)
+target_link_libraries(script_test PRIVATE headset)
+add_test(NAME headset_script COMMAND script_test)
+
+add_executable(image_test simulator/tests/image_test.cpp)
+target_link_libraries(image_test PRIVATE headset)
+add_test(NAME headset_image COMMAND image_test)
+
+# Uses the simulated headset the way UEVR does, with a software D3D11 device.
+add_executable(runtime_test simulator/tests/runtime_test.cpp)
+target_link_libraries(runtime_test PRIVATE headset d3d11)
+add_dependencies(runtime_test coc2018vr_headset)
+add_test(NAME headset_runtime COMMAND runtime_test ${CMAKE_BINARY_DIR}/coc2018vr_headset.json ${CMAKE_BINARY_DIR}/headset-test)

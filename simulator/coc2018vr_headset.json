@@ -1,0 +1,7 @@
+{
+    "file_format_version": "1.0.0",
+    "runtime": {
+        "name": "coc-2018-vr simulated headset",
+        "library_path": ".\\coc2018vr_headset.dll"
+    }
+}
