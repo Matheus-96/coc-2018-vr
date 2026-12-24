@@ -15,6 +15,8 @@ Marca **[não testado]**: passo tirado da documentação de outro programa, que 
 
 ## 2. Instalar o mod
 
+Se ainda não tem este repositório, baixe em <https://github.com/Matheus-96/coc-2018-vr>, em **Code**, **Download ZIP**, e extraia.
+
 Com o jogo fechado, abra o PowerShell na pasta deste repositório e rode:
 
 ```powershell

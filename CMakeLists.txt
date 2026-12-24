@@ -29,7 +29,7 @@ if(NOT show_includes MATCHES "\n([^\n]*: +)[^\n]*show_includes\\.hpp")
 endif()
 set(CMAKE_CL_SHOWINCLUDES_PREFIX "${CMAKE_MATCH_1}")
 
-# Logic that needs neither the game nor UEVR.
+# The shaders of the vignette, as headers with their bytes.
 find_program(FXC fxc REQUIRED)
 foreach(shader IN ITEMS "cover vs_4_0" "darken ps_4_0")
   separate_arguments(shader)
@@ -42,6 +42,7 @@ foreach(shader IN ITEMS "cover vs_4_0" "darken ps_4_0")
     DEPENDS plugin/src/vignette.hlsl VERBATIM)
 endforeach()
 
+# Logic that needs neither the game nor UEVR.
 add_library(core STATIC
   plugin/src/body.cpp
   plugin/src/config.cpp
