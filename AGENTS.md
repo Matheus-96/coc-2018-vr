@@ -79,6 +79,7 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 
 ## Validação
 
+- `scripts/verify.ps1` compila e roda os testes que não precisam do jogo. Ver `docs/build.md`.
 - Relate só o que foi executado e observado, dizendo como: teste automático, jogo com headset simulado ou pessoa no headset.
 - Teste automático abre o jogo sempre em segundo plano, em uma área de trabalho oculta e sem som, porque outra pessoa pode estar usando o PC. Ver `docs/sessao-uevr.md`.
 - O headset simulado não prova conforto, escala nem nitidez. Isso fica para o QA do usuário.

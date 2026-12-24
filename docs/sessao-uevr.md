@@ -53,6 +53,19 @@ Testado em 2026-12-23, com outra pessoa usando o PC. Jogo sem UEVR, em janela de
 
 - `-nosound` não impediu o jogo de abrir uma sessão de áudio. Ela foi silenciada só para o processo do jogo, uns 7 s após abrir, e o volume foi devolvido no fim.
 - `PrintWindow` devolveu imagens brancas. A imagem tem de ser capturada por dentro, pelo headset simulado.
-- **Falta provar:** imagem correta, injeção do UEVR e controles simulados nessa área de trabalho oculta.
 - Sequência usada: copiar saves e configuração; criar a área oculta; abrir o jogo nela com `CreateProcessW`, em prioridade baixa; silenciar a sessão de áudio do processo assim que ela surgir; no fim, suspender o processo, devolver o volume, encerrar só esse processo e restaurar os arquivos.
 - O jogo reescreveu `Engine.ini`. Os testes devem copiar e restaurar `Saved\Config` e `Saved\SaveGames`.
+
+### Com o UEVR e o plugin
+
+Testado em 2026-12-23, uma vez, por 48 s, na área de trabalho oculta e sem headset. `XR_RUNTIME_JSON` apontava para um arquivo inexistente, para não acordar o Virtual Desktop nem o SteamVR.
+
+- **A injeção funciona na área oculta.** A janela surgiu em 7 s. Com mais 15 s de espera, `openxr_loader.dll` e depois `UEVRBackend.dll` foram carregadas no processo por `LoadLibraryW`, sem o `UEVRInjector.exe`.
+- O UEVR achou o nosso plugin na pasta `plugins` do perfil e o iniciou menos de 1 s depois. A versão saiu no `log.txt`.
+- Com `openxr_loader.dll` já carregada, o UEVR não tenta o OpenVR: `OpenVR failed to load: OpenXR already loaded`.
+- **Sem runtime, o tick da engine não chega aos plugins.** O UEVR registrou `Could not create openxr instance: -51` e não interceptou `UGameEngine::Tick`. Na sessão com o headset, o log mostra `Hooked UGameEngine::Tick!` e a primeira chamada. O que depende do tick, como reler a configuração, só pode ser visto no jogo com o headset simulado.
+- O áudio foi silenciado cerca de 1 s depois de a janela aparecer, procurando a sessão do processo a cada 0,15 s.
+- `conhost.exe --headless powershell.exe ...` na tarefa agendada evita que uma janela de console pisque na tela [hipótese: ninguém estava olhando].
+- Saves, configuração e perfil do UEVR foram restaurados e conferidos por hash, sem diferenças.
+
+**Ainda falta provar:** imagem correta e controles simulados na área oculta.
