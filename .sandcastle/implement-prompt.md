@@ -22,6 +22,7 @@ You are an autonomous agent. Nobody is watching, so do not ask questions: decide
 - Read, but never change, the other projects in the user's `Dev` folder.
 - Another person may be using the PC. Open the game only in the background, as described in `docs/sessao-uevr.md`: on a hidden desktop, muted, without taking the focus, with saves and configuration backed up and restored. Use `scripts/game.ps1` once it exists. Never open the game on the visible desktop: if the hidden one does not work for this issue, report it as blocked.
 - Stop only processes that you started, by their process id. Never leave the game running.
+- If `scripts/game.ps1` says that the game is already open and is not the test's to close, a person is using it. Leave it alone and do not wait for it to close: the script that started you does the waiting. Finish and commit what does not need the game, with the scenarios still to run in `runner/scripts/`, because `out/` is not kept. Then end with the `GAME_BUSY` signal. A new session continues from your commits when the game is free.
 - Do not use the user's mouse or keyboard. Simulate input inside the game.
 - Do not use `gh`, do not push, do not switch branches and do not edit `.sandcastle/`. The script that started you handles GitHub.
 - This repository is public. Never commit game files, decompiled code, captures of the game, tokens, personal data or paths with the user's name. Put temporary output in `out/`, which git ignores.
@@ -77,4 +78,5 @@ Short steps for the user, with the expected result. Leave the section out if the
 Then output exactly one signal on its own line:
 
 - `<promise>COMPLETE</promise>` if every acceptance criterion is met and committed.
-- `<promise>BLOCKED</promise>` if not.
+- `<promise>GAME_BUSY</promise>` if all that stops you is a person using the game. In the report, say what is left to do.
+- `<promise>BLOCKED</promise>` if not met for any other reason.
