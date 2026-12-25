@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <utility>
 
 namespace coc {
 namespace {
@@ -21,8 +22,8 @@ constexpr float kLost = 100.0f; // units in one frame that neither the player no
 constexpr float kSettled = 0.15f; // seconds until the state is trusted
 constexpr int kTicksBetweenScales = 72; // UEVR looks for it by name
 constexpr std::uint8_t kWalking = 1; // EMovementMode
-constexpr float kHeadRadius = 12; // units, of what looks for the ceiling
 constexpr double kAnswers = 0.3; // seconds the game has to take what it was told
+constexpr float kHeadRadius = 12; // units, of what looks for the ceiling
 constexpr float kLooksUp = 200; // units over the feet where a ceiling matters
 
 Vec3 location_of(Object* actor) {
@@ -129,6 +130,13 @@ void Player::step_under_head(Object* pawn) {
     if (length(back) > 0) room_.set_origin(room.origin + origin_shift(rotate(inverse(world), back * -1.0f), room));
 }
 
+// Until the player has the character again, after coming out.
+bool Player::hides(Object* pawn) {
+    const bool hidden = ask(pawn, L"IsInHideout");
+    if (hidden != hidden_) API::get()->log_info("[coc2018vr] body: %s", hidden ? "goes into a hiding place" : "is out of the hiding place");
+    return std::exchange(hidden_, hidden) || hidden;
+}
+
 // Tells the game to crouch or to stand up. It is the game that keeps the
 // character down while there is no room over it, and that crouches at the button.
 void Player::crouch(Object* pawn) {
@@ -194,6 +202,7 @@ void Player::follow_crouch(Object* pawn, float seconds) {
     const bool crouched = pawn->get_bool_property(L"bIsCrouched");
     if (!crouch_started_) crouch_.start(crouched);
     crouch_started_ = true;
+    if (hidden_) return crouch_.rest(seconds);
     crouch_.tick(crouched, camera_.z + feet, crouched ? ceiling_over(pawn, feet) : Crouch::kNoCeiling, units_per_meter_, seconds);
 }
 
@@ -229,7 +238,7 @@ bool Player::walk_and_turn(Object* pawn, Object* controller, float seconds) {
         body_.rest();
     }
     step_under_head(pawn);
-    crouch(pawn);
+    if (!hidden_) crouch(pawn);
     return walking || turn != 0;
 }
 
@@ -285,6 +294,9 @@ bool Player::move(const Settings& settings, const GameScreen& screen, float seco
             body_.let_go();
         }
         place_ = place;
+        // The character turns around to look out, and again to leave. The player
+        // does that alone.
+        if (hides(pawn) && play_ != Play::free) body_.keep_view();
         follow_crouch(pawn, seconds);
     }
     if (play_ == Play::free) return walk_and_turn(pawn, controller, seconds);

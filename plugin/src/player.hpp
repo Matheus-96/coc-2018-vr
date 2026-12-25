@@ -58,6 +58,7 @@ private:
     void settle(bool height);
     void step_under_head(Object* pawn);
     Vec3 push(Object* pawn, Vec3 wanted);
+    bool hides(Object* pawn);
     void crouch(Object* pawn);
     float ceiling_over(Object* pawn, float feet);
     void follow_crouch(Object* pawn, float seconds);
@@ -74,17 +75,18 @@ private:
     Body body_;
     SteadyView steady_;
     Vec3 camera_; // of the game, from the character
-    Vec3 reach_from_; // what the eyes stay close to, from the character
     Lean lean_;
+    Vec3 reach_from_; // what the eyes stay close to, from the character
+    bool hidden_ = false; // in a hiding place, or on the way in or out
     Vec3 place_; // of the character, in the last frame
     bool settled_ = false, height_set_ = false;
     Crouch crouch_;
     bool crouch_started_ = false, crouch_missing_ = false; // the second is already in the log
+    bool crouch_told_ = false; // what the game was
+    double crouch_waits_ = 0; // until when it may not have taken it
     Turning turning_;
     VignetteFade fade_;
     float vignette_ = 0;
-    bool crouch_told_ = false; // what the game was
-    double crouch_waits_ = 0; // until when it may not have taken it
     bool recentred_ = false;
     Show show_ = Show::world;
     bool cut_ = false; // a conversation, a scene or a video
