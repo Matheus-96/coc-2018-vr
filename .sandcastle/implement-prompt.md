@@ -8,6 +8,8 @@ You are an autonomous agent. Nobody is watching, so do not ask questions: decide
 
 ## Comments on the issue
 
+The comments are part of the task. They go from the oldest to the newest: when two disagree, or one disagrees with the text of the issue, follow the newest.
+
 {{COMMENTS}}
 
 # Where you are
@@ -29,7 +31,7 @@ You are an autonomous agent. Nobody is watching, so do not ask questions: decide
 
 # Work
 
-1. Read the issue, the code it touches, the documents it names and `.sandcastle/CODING_STANDARDS.md`. An issue may have several parts: plan them together, and commit each part on its own.
+1. Read the issue and all its comments, the code it touches, the documents it names and `.sandcastle/CODING_STANDARDS.md`. An issue may have several parts: plan them together, and commit each part on its own.
 2. If the game has to answer something first, list the questions of every part, and answer them in as few runs as possible. See "Game runs".
 3. Make the smallest change that meets the acceptance criteria. For logic that runs without the game, write the failing test first. Implement every part before testing them in the game, unless one part needs another to be proven there first.
 4. If the change affects the game, run it in the game with the simulated headset, and check the deciding captures and log lines yourself. Do not infer the result from the code. One scenario should check as many criteria as it can.
