@@ -111,7 +111,10 @@ void Player::step_under_head(Object* pawn) {
     const Tracking room = tracking();
     const Pose head = room_from_headset(headset(), room);
     const Quat world = turn_of(body_.room_yaw());
-    const Vec3 neck = flat(camera_ + rotate(world, neck_of(head, room.units_per_meter)));
+    // The game peeks around a corner with the camera alone, so that the character
+    // stays behind it. Going under the eyes would show it.
+    const Vec3 leaned = lean_.offset(camera_, property<Rotator>(API::get()->get_player_controller(0), L"ControlRotation").yaw, property<float>(pawn, L"LeanWeight") != 0);
+    const Vec3 neck = flat(camera_ - leaned + rotate(world, neck_of(head, room.units_per_meter)));
     // The first time in the game the player is already standing.
     if (!height_set_ || length(neck) > kLost) return settle(!height_set_);
 
@@ -119,7 +122,7 @@ void Player::step_under_head(Object* pawn) {
     const Vec3 moved = walks && length(neck) > kStill ? flat(push(pawn, neck)) : Vec3{};
     // Where the character cannot walk, as in a hiding place, the game may put the
     // eyes away from the body. Pulling them back would put them in the furniture.
-    reach_from_ = walks ? Vec3{} : flat(camera_);
+    reach_from_ = walks ? leaned : flat(camera_);
     // The view moves with the character, so the head has to move back in the
     // room by as much. What a wall kept from it is lost beyond the reach.
     const Vec3 back = moved + beyond_reach(camera_ - reach_from_ + rotate(world, head.position) - moved);
