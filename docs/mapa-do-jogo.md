@@ -209,6 +209,14 @@ Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de h
 
 `call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
+## Reconstrução e sanidade: por onde procurar
+
+Só nomes lidos nos arquivos do jogo. **Nada disto foi visto com o jogo aberto** [hip].
+
+- **Onde**: `M03_S02` (mansão) tem o subnível `M03_S02_Reconstitution`, com `CyaReconstitutionVolume`, `Reconstitution_Enter_C`, `Reconstitution_Exit_C` e `BP_ReconstitutionMaster_C` [hip]. Há um save de teste desse capítulo.
+- **Imagem da reconstrução**: a folha `PP_Reconstitution_C`, com o material `M_Reconstitution_Inst`, e os materiais `SHD_PP_Recon` e `SHD_PP_Glitch` de `BP_ReconstitutionMaster_C` [hip].
+- **Imagem da sanidade**: `PhobiaEffect_Sanity_C` aplica a folha `PP_Sanity_C`, com `M_PP_Fx_San_Inst` (parâmetros `FADE`, `PANIC`, `DistortionIntensity`) e `PPM_Psychosis2`, que lê `MPC_Psychosis` [hip]. Outros candidatos: `BP_SanMax_C`, `BP_Dizzy_C` e `MPC_LowSan` [hip].
+
 ## O que não foi alcançado
 
 - Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
