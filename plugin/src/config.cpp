@@ -53,6 +53,7 @@ struct Number {
 };
 
 constexpr Number kNumbers[] = {
+    {"crouch_depth", &Settings::crouch_depth, 0, 100, "crouch_depth must be a number from 0 to 100"},
     {"turn_speed", &Settings::turn_speed, 30, 360, "turn_speed must be a number from 30 to 360"},
     {"turn_angle", &Settings::turn_angle, 10, 90, "turn_angle must be a number from 10 to 90"},
     {"vignette_angle", &Settings::vignette_angle, 30, 100, "vignette_angle must be a number from 30 to 100"},

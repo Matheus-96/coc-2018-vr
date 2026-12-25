@@ -153,13 +153,13 @@ int main(int argc, char** argv) {
 
     // Changing the file while the game runs changes the settings.
     CHECK(g_options["UI_OverlayType"] == "1" && std::stof(g_options["UI_Distance"]) == 2);
-    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\nmotion_blur = on\npanel_curve = 0\npanel_height = 1.25\n";
+    std::ofstream(g_directory / "coc2018vr.ini") << "main_hand = left\ncrouch_depth = 35\nmotion_blur = on\npanel_curve = 0\npanel_height = 1.25\n";
     g_log.clear();
     for (int i = 0; g_tick && i < 50 && g_log.empty(); ++i) {
         Sleep(100);
         g_tick(nullptr, 0.1f);
     }
-    CHECK(logged("main_hand=left follow_head=on turn=smooth turn_speed=150 turn_angle=45 vignette=off vignette_angle=60 motion_blur=on depth_of_field=off"));
+    CHECK(logged("main_hand=left follow_head=on crouch_depth=35 turn=smooth turn_speed=150 turn_angle=45 vignette=off vignette_angle=60 motion_blur=on depth_of_field=off"));
     if (g_tick) g_tick(nullptr, 0.1f);
     CHECK(g_options["UI_OverlayType"] == "0" && std::stof(g_options["UI_Size"]) == 1.25f);
     CHECK(g_motion_blur == 4); // what it was before the plugin

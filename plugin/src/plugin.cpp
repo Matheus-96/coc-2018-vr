@@ -115,6 +115,7 @@ public:
         player_.read_gamepad(*result, index, *state);
         using_.read_gamepad(*result, index, *state);
         controls_.read_gamepad(*result, index, *state);
+        player_.see_buttons(*result, index, *state);
     }
 
     void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float units_per_meter, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
@@ -279,8 +280,8 @@ private:
         api->log_info("[coc2018vr] config: subtitles=%s subtitle_distance=%g subtitle_angle=%g subtitle_size=%g subtitle_follow=%g crosshair=%s prompts=%s hud_follow=%g",
                       word(settings_.subtitles), settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_size, settings_.subtitle_follow,
                       word(settings_.crosshair), word(settings_.prompts), settings_.hud_follow);
-        api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s sanity_effects=%g",
-                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",
+        api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s crouch_depth=%g turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s sanity_effects=%g",
+                      settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.crouch_depth, settings_.turn == coc::Turn::snap ? "snap" : "smooth",
                       settings_.turn_speed, settings_.turn_angle, word(settings_.vignette), settings_.vignette_angle, word(settings_.motion_blur), word(settings_.depth_of_field),
                       word(settings_.chromatic_aberration), word(settings_.camera_shake), settings_.sanity_effects);
     }

@@ -1,0 +1,28 @@
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+61       right a 1
+61.3     right a 0
+80       capture livre
+# Crouch with the button, and up again.
+90       right b 1
+90.2     right b 0
+93       capture agachado
+96       right b 1
+96.2     right b 0
+# The lean of the game, with each grip.
+101      left grip 1
+103      capture esquerda
+104      left grip 0
+107      right grip 1
+109      capture direita
+110      right grip 0
+114      capture fim

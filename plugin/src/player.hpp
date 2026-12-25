@@ -4,6 +4,7 @@
 
 #include "body.hpp"
 #include "config.hpp"
+#include "crouch.hpp"
 #include "game_screen.hpp"
 #include "menu_button.hpp"
 #include "room.hpp"
@@ -37,6 +38,8 @@ public:
     void move_camera(Vec3& position, Rotator& rotation, float units_per_meter);
     // What the game is about to read, after UEVR put the Touch in it.
     void read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_STATE& state);
+    // The same, when the buttons are already the ones that the game gets.
+    void see_buttons(std::uint32_t result, std::uint32_t index, const XINPUT_STATE& state);
 
 private:
     using Object = uevr::API::UObject;
@@ -55,6 +58,9 @@ private:
     void settle(bool height);
     void step_under_head(Object* pawn);
     Vec3 push(Object* pawn, Vec3 wanted);
+    void crouch(Object* pawn);
+    float ceiling_over(Object* pawn, float feet);
+    void follow_crouch(Object* pawn, float seconds);
     Sweep sweep(Object* pawn, Vec3 wanted);
 
     Room& room_;
@@ -71,6 +77,8 @@ private:
     Vec3 reach_from_; // what the eyes stay close to, from the character
     Vec3 place_; // of the character, in the last frame
     bool settled_ = false, height_set_ = false;
+    Crouch crouch_;
+    bool crouch_started_ = false, crouch_missing_ = false; // the second is already in the log
     Turning turning_;
     VignetteFade fade_;
     float vignette_ = 0;
@@ -83,6 +91,8 @@ private:
     MenuButton menu_;
     std::atomic<bool> recentre_ = false;
     std::atomic<float> stick_ = 0; // that turns, positive to the right
+    std::atomic<bool> crouch_pressed_ = false;
+    bool crouch_down_ = false; // the button
     std::atomic<bool> turns_ = false; // with the stick, instead of the game
 };
 
