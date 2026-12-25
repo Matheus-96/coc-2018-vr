@@ -39,6 +39,16 @@ Tracking turned_to(Pose headset, const Tracking& panel, float angle, float turn)
     return result;
 }
 
+Tracking kept_near(Pose headset, const Tracking& panel, float allowed, float seconds) {
+    Vec3 way = recentred(headset, panel).origin - panel.origin;
+    way.y = 0;
+    const float away = length(way);
+    if (away <= allowed) return panel;
+    Tracking result = panel;
+    result.origin = panel.origin + way * ((away - allowed) / away * std::min(1.0f, kApproach * std::min(seconds, kLongestFrame)));
+    return result;
+}
+
 float PanelBackground::update(bool open, float darkness, float seconds) {
     const float wanted = open ? darkness : 0, step = seconds / kFade;
     return strength_ = std::clamp(wanted, strength_ - step, strength_ + step);

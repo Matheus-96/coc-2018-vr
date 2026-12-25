@@ -1,0 +1,173 @@
+# The object inspected with the main hand, with each of the two, and every button
+# pressed in both configurations. Use it with -Explore runner\scripts\inspect-requests.txt
+# and -Saves with the save of the arrival at the port. See docs/inspecao.md.
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+42       right a 1
+42.3     right a 0
+50       right a 1
+50.3     right a 0
+
+60       right b 1
+61.2     right b 0
+64       right b 1
+65.2     right b 0
+68       right b 1
+69.2     right b 0
+72       right b 1
+73.2     right b 0
+76       right b 1
+77.2     right b 0
+80       right b 1
+81.2     right b 0
+84       right b 1
+85.2     right b 0
+88       right b 1
+89.2     right b 0
+92       right b 1
+93.2     right b 0
+96       right b 1
+97.2     right b 0
+100      right b 1
+101.2    right b 0
+104      right b 1
+105.2    right b 0
+
+
+58       right a 1
+58.3     right a 0
+66       right a 1
+66.3     right a 0
+74       right a 1
+74.3     right a 0
+
+
+# The file of the investigation, that a request opened: to the tab of the clues.
+117 right grip 1
+117.2 right grip 0
+118.2 right grip 1
+118.4 right grip 0
+119.4 right grip 1
+119.6 right grip 0
+120.6 right grip 1
+120.8 right grip 0
+122 left grip 1
+122.2 left grip 0
+
+# The wooden leg, with the right hand.
+125 right pos 0.2 1.3 -0.3
+125 right rot 0 0 0
+125 left pos -0.2 1.3 -0.3
+125 left rot 0 0 0
+126 right a 1
+126.2 right a 0
+131 capture start
+133..134 right rot 30 0 0
+136 capture yaw
+137..138 right rot 30 30 0
+140 capture pitch
+141..142 right rot 30 30 30
+144 capture roll
+# The grip lets go, and the hand comes back without the object.
+145 right grip 1
+146..147 right rot 0 0 0
+149 right grip 0
+# The other hand does nothing, and the stick still turns.
+151..152 left rot 40 0 0
+154 left stick 1 0
+154.25 left stick 0 0
+158 right b 1
+158.2 right b 0
+
+# The same, after a request made the left hand the main one.
+162 left rot 0 0 0
+162 right rot 0 0 0
+163 left x 1
+163.2 left x 0
+167 capture left-start
+168..169 left rot 30 0 0
+171 capture left-yaw
+172..173 right rot 40 0 0
+175 left y 1
+175.2 left y 0
+
+# A document, the next of the list.
+178 right stick 0 -1
+178.2 right stick 0 0
+179.5 left x 1
+179.7 left x 0
+184 capture document
+185..186 left rot 30 -20 15
+188 capture document-turned
+190 left y 1
+190.2 left y 0
+
+# Out of the file, as right-handed again.
+195 right b 1
+195.2 right b 0
+
+# Every button and stick, right-handed.
+200 right a 1
+200.3 right a 0
+200.6 right b 1
+200.9 right b 0
+201.2 left x 1
+201.5 left x 0
+201.8 left y 1
+202.1 left y 0
+202.4 left grip 1
+202.7 left grip 0
+203 right grip 1
+203.3 right grip 0
+203.6 left trigger 1
+203.9 left trigger 0
+204.2 right trigger 1
+204.5 right trigger 0
+205 right thumbrest 1
+205.3 left stick 0 1
+205.6 left stick 0 0
+205.8 right thumbrest 0
+206.3 left stick 0 1
+206.6 left stick 0 0
+207 right stick 1 0
+207.3 right stick 0 0
+
+# The mirror image of it, left-handed: the log has to say the same.
+212 left x 1
+212.3 left x 0
+212.6 left y 1
+212.9 left y 0
+213.2 right a 1
+213.5 right a 0
+213.8 right b 1
+214.1 right b 0
+214.4 right grip 1
+214.7 right grip 0
+215 left grip 1
+215.3 left grip 0
+215.6 right trigger 1
+215.9 right trigger 0
+216.2 left trigger 1
+216.5 left trigger 0
+217 left thumbrest 1
+217.3 right stick 0 1
+217.6 right stick 0 0
+217.8 left thumbrest 0
+218.3 right stick 0 1
+218.6 right stick 0 0
+219 left stick 1 0
+219.3 left stick 0 0
+223 capture end
+
+# The only object found with points to discover is of another chapter. Tries to
+# open its map; the next scripts go on from what this one shows.
+260 capture other-map

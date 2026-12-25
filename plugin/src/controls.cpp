@@ -1,6 +1,6 @@
 #include "controls.hpp"
 
-#include "gamepad.hpp"
+#include "joystick.hpp"
 
 #include <uevr/API.hpp>
 
@@ -28,7 +28,8 @@ const Actions& actions() {
 bool down(UEVR_ActionHandle action) { return VR::is_action_active_any_joystick(action); }
 
 bool trigger_of(bool left) {
-    return VR::is_action_active(actions().trigger, left ? VR::get_left_joystick_source() : VR::get_right_joystick_source());
+    const Hand main = left ? Hand::left : Hand::right;
+    return VR::is_action_active(actions().trigger, joystick_of(main, main_side(main)));
 }
 
 // -1, 0 or 1, so that the log does not follow a stick.
@@ -66,7 +67,7 @@ void Controls::tick(const Settings& settings, std::optional<Screen> screen, cons
     left_handed_ = settings.main_hand == Hand::left;
     confirms_ = screen == Screen::loading;
     // The menu of UEVR keeps the controllers for itself.
-    const bool works = screen && takes_pointer(*screen) && room.panel_open() && !API::get()->param()->functions->is_drawing_ui();
+    const bool works = screen && takes_pointer(*screen, settings.inspect_by_hand) && room.panel_open() && !API::get()->param()->functions->is_drawing_ui();
     if (works) return point(settings, room);
     pointing_ = false;
     pointer_.reset();
@@ -78,8 +79,8 @@ void Controls::read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_ST
     const bool left = left_handed_;
     const Actions& touch = actions();
     XINPUT_GAMEPAD& pad = state.Gamepad;
-    pad.wButtons = relabel(pad.wButtons, {down(left ? touch.a_left : touch.a_right), down(left ? touch.b_left : touch.b_right),
-                                          down(left ? touch.a_right : touch.a_left), down(left ? touch.b_right : touch.b_left)});
+    pad.wButtons = relabel(pad.wButtons, faces_of(left ? Hand::left : Hand::right, {down(touch.a_left), down(touch.a_right)},
+                                                  {down(touch.b_left), down(touch.b_right)}));
     // While the hand points, its trigger clicks. UEVR gives the one of the main
     // hand as the right one, whichever it is.
     const bool pulled = trigger_of(left);

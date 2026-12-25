@@ -109,6 +109,9 @@ Pose Script::head(double time) const {
 }
 
 Pose Script::hand(Hand hand, double time) const {
+    const Moved& moved = moved_[static_cast<std::size_t>(hand)];
+    const auto later = [&](const Step& step) { return step.start > moved.time && step.start <= time; };
+    if (moved.time >= 0 && time >= moved.time && std::ranges::none_of(tracks_[index(hand, Control::position)].steps, later)) return moved.pose;
     return make_pose(value(hand, Control::position, time), value(hand, Control::rotation, time));
 }
 

@@ -19,6 +19,13 @@ inline constexpr wchar_t kSettingsFile[] = L"coc2018vr.ini"; // in the profile o
 struct Settings {
     Hand main_hand = Hand::right;
     bool follow_head = true; // the character, see body.hpp
+    // The hands of the character at the controllers, see hands.hpp.
+    bool hands = true;
+    float hand_size = 100; // percent
+    float hand_forward = 0, hand_out = 0, hand_up = 0; // centimetres, out is away from the other hand
+    float hand_pitch = 0, hand_yaw = 0, hand_roll = 0; // degrees, of the right one
+    bool grip_uses = true; // what the hand is at, or points at, see reach.hpp
+    bool inspect_by_hand = true; // what is inspected turns with the main hand, instead of the hand pointing
     // Around the player, instead of flat on the panel. See docs/painel.md.
     bool dialogue_3d = false;
     bool scene_3d = false; // those that take the camera
@@ -35,6 +42,16 @@ struct Settings {
     float panel_curve = 60; // degrees of the circle that it covers. 0 is flat
     float panel_follow = 35; // degrees the head turns before it comes along. 0 is never
     float panel_background = 85; // how dark the world behind it is, in percent
+    // The subtitle that the mod draws in the room, see overlay.hpp.
+    bool subtitles = true; // off leaves the ones of the game
+    float subtitle_distance = 1.2f; // metres
+    float subtitle_angle = 20; // degrees below the horizon
+    float subtitle_size = 100; // percent
+    float subtitle_follow = 30; // degrees the head turns before it comes along. 0 is never
+    // What the game writes during the action.
+    bool crosshair = false;
+    bool prompts = true; // at the object. Off leaves those of the game
+    float hud_follow = 30; // as panel_follow, for the rest of the interface
     // What the game does to the image and is bad for comfort in VR.
     bool motion_blur = false;
     bool depth_of_field = false;

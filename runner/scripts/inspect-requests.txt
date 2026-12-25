@@ -1,0 +1,31 @@
+# For inspect.txt: skips the video and the conversations, gives two clues, opens
+# the file of the investigation, changes the main hand and writes down how the
+# object on display is turned.
+
+53       call CyaCinematic Skip
+61       call CyaCinematic Skip
+69       call CyaCinematic Skip
+77       call CyaCinematic Skip
+109.5    call pawn AddItem M02S08_PegLeg_C 1 true
+109.7    call pawn AddItem M02S08_HawkinsDocument_C 1 true
+113      call controller Request_InvestigationFile
+132 values CyaItemInspector Items
+135 values CyaItemInspector Items
+139 values CyaItemInspector Items
+143 values CyaItemInspector Items
+148 values CyaItemInspector Items
+150 values CyaItemInspector Items
+153 values CyaItemInspector Items
+156 values CyaItemInspector Items
+160 config main_hand = left
+167.5 values CyaItemInspector Items
+170.5 values CyaItemInspector Items
+174 values CyaItemInspector Items
+184.5 values CyaItemInspector Items
+187.5 values CyaItemInspector Items
+191 config main_hand = right
+198.5 config main_hand = right
+210 config main_hand = left
+222 config main_hand = right
+224 objects CyaInspectionPointComponent
+225 run open /Game/Game/Maps/Missions/S02/M03/M03_S02_P

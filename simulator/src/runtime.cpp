@@ -1520,6 +1520,15 @@ extern "C" __declspec(dllexport) double coc2018vr_script_time() {
     return coc::sim::script_time(coc::sim::now());
 }
 
+// From the head, in OpenXR's axes and metres. Zero is the left hand.
+extern "C" __declspec(dllexport) void coc2018vr_move_hand(int hand, const float* position, const float* rotation) {
+    using namespace coc::sim;
+    std::lock_guard lock(g.mutex);
+    const double time = script_time(now());
+    const Pose place{{rotation[0], rotation[1], rotation[2], rotation[3]}, {position[0], position[1], position[2]}};
+    g.script.move_hand(hand == 0 ? coc::Hand::left : coc::Hand::right, g.script.head(time) * place, time);
+}
+
 // Changes when another script begins.
 extern "C" __declspec(dllexport) int coc2018vr_script_number() {
     std::lock_guard lock(coc::sim::g.mutex);

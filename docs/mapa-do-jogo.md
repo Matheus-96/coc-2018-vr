@@ -27,13 +27,18 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 | `cvars r.*Blur*` | Variáveis do console da Unreal e seus valores |
 | `view` | De onde a imagem de cada olho foi feita, depois do UEVR e do plugin |
 | `call pawn IsInHideout [argumentos]` | Chama a função e mostra o que ela devolve |
+| `bones pawn.CharacterMesh0 [filtro]` | Ossos da malha, com o pai e a pose, e em que listas do componente a pose está |
+| `goto @IO_Paper 80 45` | Leva o personagem a 80 cm do objeto, do lado de quem o olha na direção 45°. `front` no lugar do ângulo usa a frente do objeto, que nem sempre é a certa. A visão nem sempre vira junto [obs] |
+| `set @IO_Paper bHidden on` | Muda uma propriedade: número, `on` ou `off` |
+| `touch @IO_Paper left 0` | Põe a mão do headset simulado no objeto, ou a tantos centímetros dele, na linha dos olhos, apontada para ele. Vale até o roteiro mover a mão |
 | `run <comando>` | Comando do console da Unreal |
 | `config turn = snap` | Acrescenta a linha ao `coc2018vr.ini` do perfil, que o plugin relê em cerca de 1 s. Serve para testar várias opções na mesma execução |
 
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
+- `@Nome` é um ator pelo nome dele, como `@IO_Actor_Door_Bar`.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
-- Um argumento de `call` que seja uma estrutura só pode ser `zero`.
+- Um argumento de `call` que seja uma estrutura pode ser `zero`, ou `x,y,z` para `Vector` e `Rotator`. Um que seja enumeração vai pelo número: `call Classe SetVisibility 2`.
 - `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
 - Só aparece o que está carregado. Uma classe de outro capítulo não existe para a ferramenta.
 
@@ -65,7 +70,8 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 - **Os braços não são uma malha separada.** Fazem parte do corpo, com um material próprio para as mãos.
 - A malha muda com a roupa: `SKM_private` no sonho (156 ossos), `SKM_private_coat` no porto e na galeria. Não guarde o nome dela.
 - A referência do corpo à câmera é o osso `Dummy_Camera`.
-- Para esconder só os braços há `HideBoneByName`, da engine. Não foi testado [hip].
+- `FirstPersonMesh` não tem pose própria: copia a de `CharacterMesh0`, por `MasterPoseComponent` [obs].
+- Os braços originais somem com o mod, que escreve a pose. Ver [`maos.md`](maos.md).
 
 ## Câmera
 
@@ -125,10 +131,27 @@ A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada
 | `Interactions` | As que estão ao alcance |
 | `Progressing` | As que pedem segurar o botão [hip] |
 
-- Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). Distâncias em cm. São os valores de uma delas, e podem variar.
+- Cada `CyaInteraction` tem seus limites: `InteractRadius` (100), `VisibleDistance` (200), `NearDistance` (300), `InteractHalfAngle` (75). `InteractionConeHalfAngle` (45) é quanto o olhar pode se afastar dela. Distâncias em cm, da câmera [obs]. Variam: a gaveta tem raio 120, e uma pessoa, 150.
+- Uma `CyaInteraction` é um ator, no ponto de uso. `GetAttachParentActor` dá o objeto dela, e `Interaction` diz a ação: 0 é o botão A, 1 é o X [obs para o A, hip para o X].
+- Nada no gerente é função: para usar algo por fora, escreve-se em `Focus` e aperta-se o botão [obs].
 - Os objetos são `CyaIO_Actor_Base`: portas, esconderijos, escadas, cofres e itens (`IO_Item_Simple_C`).
 - O objeto em uso fica em `InteractiveObjectComponent.InteractiveObject` do personagem: a porta durante a animação de abrir, o esconderijo enquanto se está nele. Fora disso é nulo. **É o único sinal de uma porta**: `IsInputLocked()` fica falso enquanto ela abre [obs].
 - A grade do começo da caverna é uma porta comum, `IO_Actor_Door_C`, e serve para testar uma sem trocar de mapa [obs].
+
+## Textos sobre a tela
+
+| Item | Nome | |
+|---|---|---|
+| Legenda de fala | `Subtitle_C`: texto em `Subtitle-formater.FinalText`, desenhado no `Container` do formatador e em `Subtitle-text.SubTitle` | [obs] |
+| Legenda de vídeo | `Cinematic_C`: `Subtitle-formater` e `SubTitle` | [obs] |
+| Mira | `PlayerHud_C.Center`. `SetCursorVisibility true` a mostra | [obs] |
+| Ícone de interação | `CyaInteraction.UI`, com `Interaction-icon`, `Interaction-input` e `Interaction-image` | [obs] |
+| Avisos | `Notifications_C`, um widget por tipo. `Notification-objective_C` tem os estados `Hidden`, `Main`, `MainSuccess` e `Secondary` | [obs] |
+
+- Mudar a cor de um `UserWidget` (`SetColorAndOpacity`) não o esconde. `SetVisibility` de um filho esconde [obs].
+- Para provocar avisos: `call pawn AddItem M02S08_HawkinsDocument_C 1 true` (item e pista), `call PlayerHud_C UpdateSanity true` (sanidade) e `call Notification-objective_C[1] GotoState Main true` (objetivo, com texto de exemplo) [obs].
+- O texto vem no idioma do jogo, que o argumento `-culture=pt-BR` muda. Ver [`legendas.md`](legendas.md).
+- O `M02_S08` abre com um vídeo sem legenda e uma conversa com Fitzroy, depois o porto livre. O vídeo de abertura do `M01_S05` tem legenda [obs].
 
 ## Em que estado o jogo está
 
@@ -157,7 +180,7 @@ Detalhes que mudam a implementação:
 
 - **Menu**: a base é `CyaStatePreGame`, ou há por cima de `CyaStateInGame` algo que não é cena nem diálogo. Os estados não vistos precisam de conferência.
 - **Documento e inspeção são o mesmo estado.** A ficha em `ItemSheetClass` diz qual item é. O `Type` não separa os dois: um dossiê e um quadro são `Clue` (0), e as pastas de casos são `Bonus` (3) [obs]. O mod decide pelo nome da ficha, ver [`painel.md`](painel.md). `bFromInventory` diz se foi aberto pelo inventário.
-- **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana.
+- **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana. O jogo refaz o ator a cada quadro a partir de `CyaItemInspector.Items` (`Offset`, `Radius`, `Rotation`, `Move`, `Zoom`): para girar o objeto, muda-se `Rotation`. Ver [`inspecao.md`](inspecao.md) [obs].
 - **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
 - **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.

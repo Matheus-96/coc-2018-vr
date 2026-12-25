@@ -5,6 +5,11 @@
 
 namespace coc {
 
+TouchFaces faces_of(Hand main, const std::array<bool, 2>& a, const std::array<bool, 2>& b) {
+    const int side = main_side(main), other = 1 - side;
+    return {a[side], b[side], a[other], b[other]};
+}
+
 std::uint16_t relabel(std::uint16_t buttons, const TouchFaces& touch) {
     std::uint16_t taken = 0, given = 0;
     if (touch.main_b) taken |= kPadX, given |= kPadB;

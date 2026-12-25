@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cmath>
 #include <cstring>
 #include <format>
 #include <fstream>
@@ -289,6 +290,12 @@ Object* find_object(const std::string& path) {
     if (steps[0].name == "pawn") object = API::get()->get_local_pawn(0);
     else if (steps[0].name == "controller") object = API::get()->get_player_controller(0);
     else if (steps[0].name == "engine") object = API::get()->get_engine();
+    else if (steps[0].name.starts_with('@')) {
+        object = nullptr;
+        each_object([&](Object* each) {
+            if (!object && matches(steps[0].name.substr(1), name_of(each)) && each->get_class()->find_function(L"K2_GetActorLocation")) object = each;
+        });
+    }
     else {
         auto* const type = find_class(steps[0].name);
         const auto found = instances(type);
@@ -420,7 +427,18 @@ bool write_argument(const Property* property, std::byte* address, const std::str
         std::memcpy(address, &object, sizeof(object));
         return object || text == "null";
     }
-    if (type == "StructProperty") return text == "zero"; // the memory already is
+    if (type == "StructProperty") {
+        if (text == "zero") return true; // the memory already is
+        const std::string name = narrow(static_cast<const API::FStructProperty*>(property)->get_struct()->get_fname()->to_string());
+        if (name != "Vector" && name != "Rotator") return false;
+        std::size_t start = 0;
+        for (int i = 0; i < 3; ++i) {
+            const std::size_t comma = i < 2 ? text.find(',', start) : text.size();
+            if (comma == std::string::npos || !write_number<float>(address + i * sizeof(float), text.substr(start, comma - start))) return false;
+            start = comma + 1;
+        }
+        return true;
+    }
     return false;
 }
 
@@ -450,6 +468,70 @@ void call_function(const Request& request, Lines& out) {
     }
 }
 
+// The bones of a mesh, in the space of its component, and where in the component
+// there are lists with as many elements as it has bones.
+void list_bones(const Request& request, Lines& out) {
+    auto* const mesh = find_object(request.subject);
+    if (!mesh || !mesh->get_class()->find_function(L"GetBoneName")) return;
+    out.push_back(full_name(mesh));
+    int count = 0;
+    std::vector<std::array<float, 12>> places;
+    for (; count < 1024; ++count) {
+        struct {
+            std::int64_t index; // 4 bytes, and the name aligned to 8
+            API::FName name;
+        } bone{count, {}};
+        mesh->call_function(L"GetBoneName", &bone);
+        const std::string name = narrow(bone.name.to_string());
+        if (name == "None") break;
+        struct {
+            API::FName child, parent;
+        } family{bone.name, {}};
+        mesh->call_function(L"GetParentBone", &family);
+        struct alignas(16) {
+            API::FName name;
+            std::uint64_t space; // a byte, and the transform aligned to 16
+            std::array<float, 12> transform;
+        } place{bone.name, 2, {}}; // RTS_Component
+        mesh->call_function(L"GetSocketTransform", &place);
+        places.push_back(place.transform);
+        if (!matches(request.filter, name)) continue;
+        const auto& t = place.transform;
+        out.push_back(std::format("  {} {} < {}: Q={:.4f},{:.4f},{:.4f},{:.4f} T={:.3f},{:.3f},{:.3f} S={:.3f},{:.3f},{:.3f}", count, name, narrow(family.parent.to_string()),
+                                  t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[8], t[9], t[10]));
+    }
+    // Which of its lists have the pose, by comparing them with what was asked above.
+    const auto* const base = reinterpret_cast<const std::byte*>(mesh);
+    for (int offset = 0; offset < mesh->get_class()->get_properties_size(); offset += 8) {
+        ArrayHeader list{};
+        if (!read(base + offset, &list) || list.count != count || list.capacity < count || list.capacity > 4 * count) continue;
+        std::vector<std::array<float, 12>> pose(count);
+        int same = 0;
+        if (read(list.data, pose.data(), pose.size())) {
+            for (int i = 0; i < count; ++i) same += std::fabs(pose[i][4] - places[i][4]) + std::fabs(pose[i][5] - places[i][5]) + std::fabs(pose[i][6] - places[i][6]) < 0.1f;
+        }
+        std::array<std::int32_t, 24> around{};
+        read(base + offset - 32, around.data(), around.size());
+        std::string text;
+        for (const auto word : around) text += std::format(" {:x}", static_cast<std::uint32_t>(word));
+        out.push_back(std::format("  list at {:#x}: {} bones in the same place. From 32 bytes before:{}", offset, same, text));
+    }
+}
+
+// Numbers that are not of single precision are not written.
+void list_set(const Request& request, Lines& out) {
+    Object* const object = find_object(request.subject);
+    if (!object) return;
+    const std::wstring name = widen(request.filter);
+    const auto* const property = object->get_class()->find_property(name);
+    const auto type = property ? property->get_class()->get_fname()->to_string() : std::wstring{};
+    const std::string& value = request.arguments[0];
+    if (type == L"BoolProperty" && (value == "on" || value == "off")) object->set_bool_property(name, value == "on");
+    else if (type == L"FloatProperty" && value != "on" && value != "off") *object->get_property_data<float>(name) = std::stof(value);
+    else return out.push_back("ERROR no such property for this value");
+    out.push_back("done");
+}
+
 void answer(const Request& request, Lines& out) {
     switch (request.verb) {
     case Verb::classes: list_classes(request, out); break;
@@ -458,6 +540,10 @@ void answer(const Request& request, Lines& out) {
     case Verb::values: list_values(request, out); break;
     case Verb::components: list_components(request, out); break;
     case Verb::cvars: list_variables(request, out); break;
+    case Verb::bones: list_bones(request, out); break;
+    case Verb::set: list_set(request, out); break;
+    case Verb::go:
+    case Verb::touch:
     case Verb::view: break; // answered by the explorer itself
     case Verb::call: call_function(request, out); break;
     case Verb::run:
@@ -475,6 +561,18 @@ void answer(const Request& request, Lines& out) {
 
 // The lists follow pointers of a game nobody has the source of. A mistake in one
 // of them costs that list, not the game.
+Object* find_guarded(const std::string& path) {
+    Object* const object = find_object(path);
+    return object && object->get_class()->find_function(L"K2_GetActorLocation") ? object : nullptr;
+}
+
+void walk_to(Vec3 place, float yaw) {
+    Object* const cheats = find_object("controller.CheatManager");
+    if (!cheats) return;
+    std::array<float, 6> call{place.x, place.y, place.z, 0, yaw, 0};
+    cheats->call_function(L"BugItGo", call.data());
+}
+
 bool answer_guarded(const Request& request, Lines& out) {
     __try {
         answer(request, out);
@@ -496,6 +594,10 @@ const char* verb_name(Verb verb) {
     case Verb::call: return "call";
     case Verb::run: return "run";
     case Verb::config: return "config";
+    case Verb::bones: return "bones";
+    case Verb::go: return "goto";
+    case Verb::touch: return "touch";
+    case Verb::set: return "set";
     }
     return "";
 }
@@ -548,9 +650,50 @@ double Explorer::time() const {
 
 void Explorer::see(int eye, Vec3 position, Rotator rotation) { eyes_[eye] = {position, rotation}; }
 
+std::string Explorer::go(const Request& request) const {
+    Object* const object = find_guarded(request.subject);
+    if (!object) return "no such actor";
+    Vec3 place;
+    object->call_function(L"K2_GetActorLocation", &place);
+    const float distance = std::stof(request.arguments[0]);
+    float yaw;
+    if (request.arguments[1] == "front") {
+        Rotator facing;
+        object->call_function(L"K2_GetActorRotation", &facing);
+        yaw = shortest(facing.yaw + 180);
+    } else {
+        yaw = std::stof(request.arguments[1]);
+    }
+    place = place + rotate(quat_from_rotator({0, yaw, 0}), {-distance, 0, 0}) + Vec3{0, 0, 20};
+    walk_to(place, yaw);
+    return {};
+}
+
+// Moves a hand of the simulated headset to a point between the object and the
+// eyes, this far from the object, and aims it at the object.
+std::string Explorer::touch(const Request& request) const {
+    using Move = void (*)(int, const float*, const float*);
+    const HMODULE headset = GetModuleHandleW(L"coc2018vr_headset.dll");
+    const auto move = headset ? reinterpret_cast<Move>(GetProcAddress(headset, "coc2018vr_move_hand")) : nullptr;
+    if (!move) return "only with the simulated headset";
+    Object* const object = find_guarded(request.subject);
+    if (!object) return "no such actor";
+    if (eyes_.size() != 2) return "no view yet";
+    Vec3 place;
+    object->call_function(L"K2_GetActorLocation", &place);
+    const Eye &one = eyes_.begin()->second, &other = eyes_.rbegin()->second;
+    const Vec3 thing = rotate(inverse(quat_from_rotator(one.rotation)), place - (one.position + other.position) * 0.5f);
+    const float away = length(thing);
+    if (away < 1) return "it is at the eyes";
+    const Vec3 hand = position_to_openxr(thing * (1 - std::stof(request.arguments[1]) / away));
+    const Quat turn = rotation_to_openxr(quat_from_rotator({std::asin(thing.z / away) * 57.2957795f, std::atan2(thing.y, thing.x) * 57.2957795f, 0}));
+    move(request.arguments[0] == "left" ? 0 : 1, &hand.x, &turn.x);
+    return {};
+}
+
 void Explorer::tick() {
-    if (next_ == requests_.size()) return;
     const double now = time();
+    if (next_ == requests_.size()) return;
     while (next_ < requests_.size() && requests_[next_].time <= now) {
         const Request& request = requests_[next_++];
         Lines lines;
@@ -559,6 +702,10 @@ void Explorer::tick() {
                 lines.push_back(std::format("  eye {}: X={} Y={} Z={} Pitch={} Yaw={} Roll={}", eye, seen.position.x, seen.position.y, seen.position.z,
                                             seen.rotation.pitch, seen.rotation.yaw, seen.rotation.roll));
             }
+        }
+        if (request.verb == Verb::go || request.verb == Verb::touch) {
+            const std::string problem = request.verb == Verb::go ? go(request) : touch(request);
+            lines.push_back(problem.empty() ? "done" : "ERROR " + problem);
         }
         const bool complete = answer_guarded(request, lines);
         std::string asked = std::string(verb_name(request.verb)) + " " + request.subject;

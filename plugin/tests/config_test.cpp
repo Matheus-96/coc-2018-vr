@@ -39,6 +39,15 @@ void parsing() {
     CHECK((parse_settings("chromatic_aberration = on").settings == Settings{.chromatic_aberration = true}));
     CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
     CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
+    // The subtitle of the mod, in the room, and what the game writes during the action.
+    CHECK(Settings{}.subtitles && Settings{}.subtitle_distance == 1.2f && Settings{}.subtitle_angle == 20 && Settings{}.subtitle_size == 100 && Settings{}.subtitle_follow == 30);
+    CHECK(!Settings{}.crosshair && Settings{}.prompts && Settings{}.hud_follow == 30);
+    CHECK((parse_settings("subtitles = off\ncrosshair = on\nprompts = off").settings == Settings{.subtitles = false, .crosshair = true, .prompts = false}));
+    CHECK((parse_settings("subtitle_distance = 2\nsubtitle_angle = 0\nsubtitle_size = 150\nsubtitle_follow = 0\nhud_follow = 45").settings ==
+           Settings{.subtitle_distance = 2, .subtitle_angle = 0, .subtitle_size = 150, .subtitle_follow = 0, .hud_follow = 45}));
+    for (const char* bad : {"subtitle_distance = 0", "subtitle_angle = 60", "subtitle_size = 10", "subtitle_follow = 200", "hud_follow = -1"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     CHECK(Settings{}.follow_head && !parse_settings("follow_head = off").settings.follow_head);
     CHECK((parse_settings("vignette = on").settings == Settings{.vignette = true}));
 
@@ -50,6 +59,12 @@ void parsing() {
     }
     CHECK((parse_settings("panel_distance = 1.5\npanel_height = 1\npanel_curve = 0\npanel_background = 100").settings == Settings{.panel_distance = 1.5f, .panel_height = 1, .panel_curve = 0, .panel_background = 100}));
     for (const char* bad : {"panel_distance = 0", "panel_height = 20", "panel_curve = 270", "panel_background = -1"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
+    CHECK(Settings{}.hands && Settings{}.grip_uses && Settings{}.inspect_by_hand);
+    CHECK((parse_settings("inspect_by_hand = off").settings == Settings{.inspect_by_hand = false}));
+    CHECK((parse_settings("hands = off\ngrip_uses = off\nhand_size = 110\nhand_out = -2.5\nhand_pitch = -30").settings == Settings{.hands = false, .hand_size = 110, .hand_out = -2.5f, .hand_pitch = -30, .grip_uses = false}));
+    for (const char* bad : {"hand_size = 10", "hand_up = 21", "hand_roll = 200", "hands = left"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
     CHECK(warnings("motion_blur = off") == 0);

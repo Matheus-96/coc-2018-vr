@@ -69,6 +69,7 @@ Os arquivos são refeitos a cada roteiro, e as imagens que o roteiro pede são a
 - Depois da última instrução, e com as imagens gravadas, sai no log a linha `script finished`. É o sinal de que o jogo pode ser fechado.
 - A captura espera o primeiro quadro com imagem depois do momento pedido. O log diz o momento real.
 - Capturas do jogo não vão para o repositório.
+- A DLL exporta também `coc2018vr_move_hand`, que põe uma mão em um lugar a partir da cabeça, até o roteiro movê-la de novo. O pedido `touch` a usa.
 - A DLL exporta `coc2018vr_script_time`, o momento atual do roteiro em segundos, e `coc2018vr_script_number`, que muda quando outro roteiro começa. A ferramenta de [`mapa-do-jogo.md`](mapa-do-jogo.md) a usa para seguir o mesmo relógio.
 - Transparências saem um pouco mais escuras que no headset, porque a mistura é feita sobre as cores já codificadas.
 - A captura copia a imagem da placa de vídeo e atrasa o quadro em que acontece. Descarte esse quadro ao medir tempo.

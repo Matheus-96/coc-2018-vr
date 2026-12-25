@@ -51,8 +51,11 @@ void finding() {
     CHECK(opens_panel(Screen::dialogue));
     CHECK(opens_panel(Screen::scene));
     // Where the pointer of the hand works.
-    for (const Screen screen : {Screen::menu, Screen::inventory, Screen::document, Screen::inspection}) CHECK(takes_pointer(screen));
-    for (const Screen screen : {Screen::game, Screen::sequence, Screen::dialogue, Screen::scene, Screen::video, Screen::loading}) CHECK(!takes_pointer(screen));
+    for (const bool by_hand : {true, false}) {
+        for (const Screen screen : {Screen::menu, Screen::inventory}) CHECK(takes_pointer(screen, by_hand));
+        for (const Screen screen : {Screen::document, Screen::inspection}) CHECK(takes_pointer(screen, by_hand) == !by_hand);
+        for (const Screen screen : {Screen::game, Screen::sequence, Screen::dialogue, Screen::scene, Screen::video, Screen::loading}) CHECK(!takes_pointer(screen, by_hand));
+    }
 }
 
 void reading() {

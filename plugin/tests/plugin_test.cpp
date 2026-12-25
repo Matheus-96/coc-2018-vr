@@ -103,6 +103,10 @@ int main(int argc, char** argv) {
     param.sdk = &sdk;
     UEVR_VRData vr{};
     vr.set_mod_value = [](const char* key, const char* value) { g_options[key] = value; };
+    // The controllers, which nobody holds.
+    vr.get_action_handle = [](const char*) -> UEVR_ActionHandle { return nullptr; };
+    vr.get_left_joystick_source = vr.get_right_joystick_source = []() -> UEVR_InputSourceHandle { return nullptr; };
+    vr.is_action_active = [](UEVR_ActionHandle, UEVR_InputSourceHandle) { return false; };
     param.vr = &vr;
     UEVR_FMallocFunctions malloc_functions{};
     malloc_functions.get = [] { return reinterpret_cast<UEVR_FMallocHandle>(&g_malloc); };

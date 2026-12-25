@@ -49,9 +49,11 @@ O comando compila o mod e o copia para `%APPDATA%\UnrealVRMod\CallOfCthulhu`, a 
 |---|---|
 | Analógico esquerdo | Anda para onde você olha |
 | Analógico direito, para os lados | Gira |
-| A | Usa e confirma |
+| Mão em um objeto e grip | Usa: abre, pega, lê, conversa. De longe, aponte a mão |
+| A | Usa e confirma, pelo olhar |
 | B | Volta, pula falas e agacha |
 | Mão direita e gatilho, nos menus | Aponta e clica |
+| Girar a mão direita, ao inspecionar | Gira o objeto. O grip o solta |
 | Menu, um toque | Pausa |
 | Menu, 1 segundo | Recentra |
 
@@ -68,8 +70,13 @@ Abra `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini` no Bloco de Notas. Pode
 | `turn_angle` | 10 a 90 | Tamanho de cada passo, em graus. Padrão: 45 |
 | `vignette` | `on` ou `off` | Escurece as bordas enquanto você anda ou gira com o analógico. Padrão: `off` |
 | `vignette_angle` | 30 a 100 | Quanto do meio fica limpo, em graus. Menor escurece mais. Padrão: 60 |
+| `main_hand` | `right` ou `left` | Mão principal. `left` espelha todos os controles. Padrão: `right` |
+| `inspect_by_hand` | `on` ou `off` | O objeto inspecionado gira com a mão. Padrão: `on` |
+| `hands` | `on` ou `off` | As mãos do personagem nos controles. Padrão: `on` |
+| `hand_pitch`, `hand_forward` e outras | | Acertam a mão no controle. Ver [`maos.md`](maos.md) |
 | `dialogue_3d` | `on` ou `off` | Diálogos em volta de você, e não no painel. Padrão: `off` |
 | `scene_3d` | `on` ou `off` | O mesmo para as cenas em que o jogo toma a câmera. Padrão: `off` |
+| `subtitle_size`, `subtitle_distance`, `subtitle_angle` | Ver [`legendas.md`](legendas.md) | Tamanho e lugar das legendas. Padrão: 100, 1.2 e 20 |
 
 Se sentir enjoo, comece por `turn = snap` e `vignette = on`. As outras opções estão em [`build.md`](build.md).
 

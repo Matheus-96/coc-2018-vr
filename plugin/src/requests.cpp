@@ -14,7 +14,9 @@ constexpr std::pair<std::string_view, Verb> kVerbs[] = {
     {"classes", Verb::classes}, {"class", Verb::describe},        {"objects", Verb::objects},
     {"values", Verb::values},   {"components", Verb::components}, {"call", Verb::call},
     {"run", Verb::run},         {"cvars", Verb::cvars},           {"view", Verb::view},
-    {"config", Verb::config},
+    {"config", Verb::config},    {"bones", Verb::bones},
+    {"goto", Verb::go},         {"touch", Verb::touch},
+    {"set", Verb::set},
 };
 
 std::string_view trim(std::string_view text) {
@@ -45,7 +47,7 @@ const char* parse_line(std::string_view line, Request& request) {
     if (!time || !std::isfinite(*time) || *time < 0) return "invalid time";
     request.time = *time;
     const auto verb = std::ranges::find(kVerbs, next_word(line), &std::pair<std::string_view, Verb>::first);
-    if (verb == std::end(kVerbs)) return "expected classes, class, objects, values, components, cvars, view, call, run or config";
+    if (verb == std::end(kVerbs)) return "expected classes, class, objects, values, components, cvars, view, call, run, config, bones, goto, touch or set";
     request.verb = verb->second;
     if (request.verb == Verb::view) return line.empty() ? nullptr : "too many words";
     if (line.empty()) return "expected what to look for";
@@ -55,6 +57,20 @@ const char* parse_line(std::string_view line, Request& request) {
     }
     request.subject = next_word(line);
     if (request.verb == Verb::call && line.empty()) return "expected the function to call";
+    if (request.verb == Verb::go || request.verb == Verb::touch) {
+        while (!line.empty()) request.arguments.emplace_back(next_word(line));
+        if (request.verb == Verb::go) {
+            return request.arguments.size() == 2 && number<float>(request.arguments[0]) && (request.arguments[1] == "front" || number<float>(request.arguments[1])) ? nullptr : "expected a distance, and a direction or front";
+        }
+        const bool hand = !request.arguments.empty() && (request.arguments[0] == "left" || request.arguments[0] == "right");
+        return hand && request.arguments.size() == 2 && number<float>(request.arguments[1]) ? nullptr : "expected left or right and a distance";
+    }
+    if (request.verb == Verb::set) {
+        request.filter = next_word(line);
+        request.arguments.emplace_back(next_word(line));
+        const std::string& value = request.arguments[0];
+        return line.empty() && (value == "on" || value == "off" || number<float>(value)) ? nullptr : "expected a property, and a number, on or off";
+    }
     if (!line.empty()) request.filter = next_word(line);
     while (request.verb == Verb::call && !line.empty()) request.arguments.emplace_back(next_word(line));
     return line.empty() ? nullptr : "too many words";

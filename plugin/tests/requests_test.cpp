@@ -34,7 +34,7 @@ void reads_requests() {
 }
 
 void tells_what_is_wrong() {
-    for (const char* line : {"classes *", "-1 classes *", "nan classes *", "1 list *", "1 values", "1 run", "1 config", "1 class A b c", "1 call pawn", "1 view a", "1"}) {
+    for (const char* line : {"classes *", "-1 classes *", "nan classes *", "1 list *", "1 values", "1 run", "1 config", "1 class A b c", "1 call pawn", "1 view a", "1", "1 goto a 5", "1 goto a 5 b", "1 touch a up 3", "1 touch a left", "1 set a B", "1 set a B yes"}) {
         const auto parsed = parse_requests(std::string("\n") + line);
         CHECK(parsed.requests.empty());
         CHECK(parsed.errors.size() == 1 && parsed.errors[0].starts_with("line 2: "));
@@ -42,6 +42,15 @@ void tells_what_is_wrong() {
     // One bad line does not hide the others.
     CHECK(parse_requests("x\n1 classes *").requests.size() == 1);
     CHECK(parse_requests("").requests.empty());
+}
+
+void reads_places() {
+    const auto parsed = parse_requests("1 goto @Door 90 -45\n2 touch @Door left 2.5");
+    CHECK(parse_requests("1 set pawn.A Radius 2.5\n1 set pawn.A bNeed off").errors.empty());
+    CHECK(parse_requests("1 goto @Door 90 front").errors.empty());
+    CHECK(parsed.errors.empty() && parsed.requests.size() == 2);
+    CHECK(parsed.requests[0].verb == Verb::go && parsed.requests[0].subject == "@Door" && parsed.requests[0].arguments == (std::vector<std::string>{"90", "-45"}));
+    CHECK(parsed.requests[1].verb == Verb::touch && parsed.requests[1].arguments == (std::vector<std::string>{"left", "2.5"}));
 }
 
 void matches_names() {
@@ -68,6 +77,7 @@ void reads_paths() {
 int main() {
     reads_requests();
     tells_what_is_wrong();
+    reads_places();
     matches_names();
     reads_paths();
     return test_result();
