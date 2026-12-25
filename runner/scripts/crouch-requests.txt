@@ -1,11 +1,11 @@
 80 values CyaStateGame StateStack
-80.5 class pawn *Crouch*
-80.6 class pawn *Lean*
-80.7 class pawn *Hid*
-80.8 class pawn *Detect*
-81 class controller *Crouch*
-81.1 class controller *Lean*
-81.2 class controller *Request*
+80.5 class CyaPlayerCharacter *Crouch*
+80.6 class CyaPlayerCharacter *Lean*
+80.7 class CyaPlayerCharacter *Hid*
+80.8 class CyaPlayerCharacter *Detect*
+81 class CyaPlayerController *Crouch*
+81.1 class CyaPlayerController *Lean*
+81.2 class CyaPlayerController *Request*
 81.4 class CyaVisualDetectionComponent
 81.6 class CyaAudioDetectionComponent
 81.8 class CyaDetectionComponent
@@ -16,32 +16,94 @@
 82.8 objects CyaIO_Actor_Base
 83 objects CyaCharacter
 83.5 classes Cya*AI*
-84 values pawn *Crouch*
-84.1 values pawn.CharacterMovement *Crouch*
-84.2 values pawn *Lean*
-84.3 values pawn *Hid*
-84.5 components pawn
-85 class pawn.HidingComponent
+84 components pawn
+85 class CyaHidingComponent
 85.3 class CyaLevelLoader
-85.6 class KismetSystemLibrary *Trace*
-85.8 class pawn *Eye*
-86 call pawn K2_GetActorLocation
-86 view
-89 values pawn.CapsuleComponent *Capsule*
+85.8 objects StaticMeshActor *able*
+86 objects StaticMeshActor *esk*
+87 values pawn *Crouch*
+87 values pawn.CapsuleComponent CapsuleHalfHeight
+87 call pawn K2_GetActorLocation
+87 view
 93 values pawn *Crouch*
-93 values pawn.CharacterMovement *Crouch*
-93 values pawn.CapsuleComponent *Capsule*
+93 values pawn.CapsuleComponent CapsuleHalfHeight
 93 call pawn K2_GetActorLocation
 93 view
-93 call pawn IsCrouching
 99 values pawn *Crouch*
+99 values pawn.CapsuleComponent CapsuleHalfHeight
 99 call pawn K2_GetActorLocation
 99 view
-103 view
 103 values pawn *Lean*
 103 call pawn K2_GetActorLocation
-103 values controller.PlayerCameraManager TargetCamera
-109 view
+103 view
 109 values pawn *Lean*
 109 call pawn K2_GetActorLocation
+109 view
+113 values pawn *Crouch*
+113 values pawn.CapsuleComponent CapsuleHalfHeight
+113 call pawn K2_GetActorLocation
 113 view
+117 values pawn *Crouch*
+117 values pawn.CapsuleComponent CapsuleHalfHeight
+117 call pawn K2_GetActorLocation
+117 view
+121 values pawn *Crouch*
+121 values pawn.CapsuleComponent CapsuleHalfHeight
+121 call pawn K2_GetActorLocation
+121 view
+125 values pawn *Crouch*
+125 values pawn.CapsuleComponent CapsuleHalfHeight
+125 call pawn K2_GetActorLocation
+125 view
+129 values pawn *Crouch*
+129 values pawn.CapsuleComponent CapsuleHalfHeight
+129 call pawn K2_GetActorLocation
+129 view
+133 values pawn *Crouch*
+133 values pawn.CapsuleComponent CapsuleHalfHeight
+133 call pawn K2_GetActorLocation
+133 view
+136 values pawn *Crouch*
+136 values pawn.CapsuleComponent CapsuleHalfHeight
+136 call pawn K2_GetActorLocation
+136 view
+140 values pawn *Crouch*
+140 values pawn.CapsuleComponent CapsuleHalfHeight
+140 call pawn K2_GetActorLocation
+140 view
+144 values pawn *Crouch*
+144 values pawn.CapsuleComponent CapsuleHalfHeight
+144 call pawn K2_GetActorLocation
+144 view
+148 values pawn *Crouch*
+148 values pawn.CapsuleComponent CapsuleHalfHeight
+148 call pawn K2_GetActorLocation
+148 view
+152 values pawn *Crouch*
+152 values pawn.CapsuleComponent CapsuleHalfHeight
+152 call pawn K2_GetActorLocation
+152 view
+156 values pawn *Crouch*
+156 values pawn.CapsuleComponent CapsuleHalfHeight
+156 call pawn K2_GetActorLocation
+156 view
+159 values pawn *Crouch*
+159 values pawn.CapsuleComponent CapsuleHalfHeight
+159 call pawn K2_GetActorLocation
+159 view
+163 values pawn *Crouch*
+163 values pawn.CapsuleComponent CapsuleHalfHeight
+163 call pawn K2_GetActorLocation
+163 view
+167 values pawn *Crouch*
+167 values pawn.CapsuleComponent CapsuleHalfHeight
+167 call pawn K2_GetActorLocation
+167 view
+170.5 values pawn *Crouch*
+170.5 values pawn.CapsuleComponent CapsuleHalfHeight
+170.5 call pawn K2_GetActorLocation
+170.5 view
+174 values pawn *Crouch*
+174 values pawn.CapsuleComponent CapsuleHalfHeight
+174 call pawn K2_GetActorLocation
+174 view
