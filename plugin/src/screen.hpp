@@ -36,7 +36,7 @@ enum class Show { world, panel, flat };
 Show show_of(Screen screen, bool dialogue_3d, bool scene_3d);
 // Whether the interface of the game is brought in front of the player.
 bool opens_panel(Screen screen);
-// The menus, where the main hand points.
+// The menus, where the main hand points. Not while it holds an object to inspect.
 bool takes_pointer(Screen screen);
 
 // Believes in another screen only after it lasts: while the game changes from

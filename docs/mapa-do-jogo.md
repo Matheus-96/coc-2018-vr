@@ -165,7 +165,7 @@ Detalhes que mudam a implementação:
 
 - **Menu**: a base é `CyaStatePreGame`, ou há por cima de `CyaStateInGame` algo que não é cena nem diálogo. Os estados não vistos precisam de conferência.
 - **Documento e inspeção são o mesmo estado.** A ficha em `ItemSheetClass` diz qual item é. O `Type` não separa os dois: um dossiê e um quadro são `Clue` (0), e as pastas de casos são `Bonus` (3) [obs]. O mod decide pelo nome da ficha, ver [`painel.md`](painel.md). `bFromInventory` diz se foi aberto pelo inventário.
-- **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana.
+- **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana. O jogo refaz o ator a cada quadro a partir de `CyaItemInspector.Items` (`Offset`, `Radius`, `Rotation`, `Move`, `Zoom`): para girar o objeto, muda-se `Rotation`. Ver [`inspecao.md`](inspecao.md) [obs].
 - **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
 - **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.

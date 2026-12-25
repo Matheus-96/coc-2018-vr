@@ -20,13 +20,17 @@ O que o jogo recebe de cada botão foi lido no log, com as duas mãos principais
 | Grip direito | Grip esquerdo | RB | Espia para a direita, próxima aba. Com a mão em um objeto, usa |
 | Analógico esquerdo | Analógico direito | Esquerdo | Anda, navega nos menus |
 | Analógico direito | Analógico esquerdo | Direito | Gira |
-| Polegar no apoio direito e analógico esquerdo | Espelhado [hip] | Direcional | Cima: diário. Lados: troca de luz. Baixo: utilitário |
+| Polegar no apoio direito e analógico esquerdo | Polegar no apoio esquerdo e analógico direito | Direcional | Cima: diário. Lados: troca de luz. Baixo: utilitário |
 | Menu, um toque | O mesmo | Start | Pausa |
 | Menu, 0,5 a 1 s | O mesmo | Back | Arquivo da investigação |
 | Menu, 1 s | O mesmo | | Recentra |
 | Os dois analógicos apertados | O mesmo | | Menu do UEVR |
 
 O botão Menu só existe no Touch esquerdo, então não se espelha. Para canhotos, use `main_hand = left` no `coc2018vr.ini`. Vale na hora.
+
+Com `main_hand = left`, o mod liga no UEVR a troca dos controles (`VR_SwapControllerInputs`) e passa o direcional para o polegar no apoio esquerdo (`VR_DPadShiftingMethod`). Ponteiro, mãos e inspeção seguem a mão principal. As duas configurações são comparadas em `plugin/tests/gamepad_test.cpp` e, no jogo, apertando cada botão e o seu espelho: o log mostrou a mesma sequência [obs].
+
+Os objetos que o próprio jogo põe na mão do personagem, como o isqueiro e o lampião, continuam na mão em que o jogo os coloca [hip].
 
 ## Ícones
 
@@ -38,7 +42,7 @@ O UEVR sozinho entrega o B do Touch como X e o X como B. O mod desfaz a troca, p
 
 ## Ponteiro
 
-- Funciona no menu, na pausa, no inventário, em documentos e na inspeção.
+- Funciona no menu, na pausa e no inventário. Em documentos e na inspeção a mão gira o objeto e não aponta: ver [`inspecao.md`](inspecao.md).
 - O jogo desenha o próprio cursor onde a mão aponta [obs]. Só o jogo vê esse mouse: o do PC não se mexe.
 - O analógico continua navegando. Depois dele, o ponteiro só volta com um movimento largo da mão ou com o gatilho.
 - O primeiro clique depois do gamepad era perdido, porque o jogo só trocava de entrada [obs]. Agora o mod aperta antes um botão lateral do mouse, que o jogo não usa, e só então clica [hip].

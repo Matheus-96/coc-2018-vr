@@ -49,6 +49,7 @@ add_library(core STATIC
   plugin/src/engine_memory.cpp
   plugin/src/gamepad.cpp
   plugin/src/hands.cpp
+  plugin/src/inspect.cpp
   plugin/src/math.cpp
   plugin/src/menu_button.cpp
   plugin/src/panel.cpp
@@ -63,7 +64,7 @@ add_library(core STATIC
   "${CMAKE_BINARY_DIR}/shaders/vignette_darken.h")
 target_include_directories(core PUBLIC plugin/src PRIVATE "${CMAKE_BINARY_DIR}/shaders")
 
-add_library(coc2018vr SHARED plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/using.cpp)
+add_library(coc2018vr SHARED plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/inspecting.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/using.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -148,6 +149,10 @@ add_test(NAME pointer COMMAND pointer_test)
 add_executable(hands_test plugin/tests/hands_test.cpp)
 target_link_libraries(hands_test PRIVATE core)
 add_test(NAME hands COMMAND hands_test)
+
+add_executable(inspect_test plugin/tests/inspect_test.cpp)
+target_link_libraries(inspect_test PRIVATE core)
+add_test(NAME inspect COMMAND inspect_test)
 
 add_executable(reach_test plugin/tests/reach_test.cpp)
 target_link_libraries(reach_test PRIVATE core)

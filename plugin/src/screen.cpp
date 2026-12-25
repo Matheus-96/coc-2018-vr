@@ -72,7 +72,7 @@ Show show_of(Screen screen, bool dialogue_3d, bool scene_3d) {
 bool opens_panel(Screen screen) { return screen != Screen::game && screen != Screen::sequence; }
 
 bool takes_pointer(Screen screen) {
-    return screen == Screen::menu || screen == Screen::inventory || screen == Screen::document || screen == Screen::inspection;
+    return screen == Screen::menu || screen == Screen::inventory;
 }
 
 bool ScreenWatch::update(std::optional<Screen> seen, float seconds) {

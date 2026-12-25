@@ -6,6 +6,7 @@
 #include "engine_memory.hpp"
 #include "explorer.hpp"
 #include "game_screen.hpp"
+#include "inspecting.hpp"
 #include "panel.hpp"
 #include "player.hpp"
 #include "player_hands.hpp"
@@ -53,6 +54,7 @@ public:
         player_.tick(settings_, screen_, show, delta);
         hands_.tick(settings_, screen_, show, delta);
         using_.tick(settings_, screen_, hands_);
+        inspecting_.tick(settings_, shown, room_);
         const bool flat = show == coc::Show::flat;
         if (flat != flat_) {
             flat_ = flat;
@@ -214,6 +216,7 @@ private:
     coc::Player player_{room_};
     coc::PlayerHands hands_;
     coc::Using using_;
+    coc::Inspecting inspecting_;
     coc::PanelBackground darkness_;
     coc::ViewExtensionsFix view_extensions_;
     // Given to the render thread, that owns the other two.
