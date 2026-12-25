@@ -173,6 +173,8 @@ private:
         const auto set = uevr::API::get()->param()->vr->set_mod_value;
         show_flat();
         set("VR_SwapControllerInputs", settings_.main_hand == coc::Hand::left ? "true" : "false");
+        // The thumb rest of the main hand, with the stick of the other, is the d-pad.
+        set("VR_DPadShiftingMethod", settings_.main_hand == coc::Hand::left ? "1" : "0");
         set("UI_OverlayType", settings_.panel_curve > 0 ? "1" : "0");
         set("UI_Distance", std::to_string(settings_.panel_distance).c_str());
         set("UI_Size", std::to_string(settings_.panel_height).c_str());

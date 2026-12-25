@@ -78,8 +78,8 @@ void Controls::read_gamepad(std::uint32_t result, std::uint32_t index, XINPUT_ST
     const bool left = left_handed_;
     const Actions& touch = actions();
     XINPUT_GAMEPAD& pad = state.Gamepad;
-    pad.wButtons = relabel(pad.wButtons, {down(left ? touch.a_left : touch.a_right), down(left ? touch.b_left : touch.b_right),
-                                          down(left ? touch.a_right : touch.a_left), down(left ? touch.b_right : touch.b_left)});
+    pad.wButtons = relabel(pad.wButtons, faces_of(left ? Hand::left : Hand::right, {down(touch.a_left), down(touch.a_right)},
+                                                  {down(touch.b_left), down(touch.b_right)}));
     // While the hand points, its trigger clicks. UEVR gives the one of the main
     // hand as the right one, whichever it is.
     const bool pulled = trigger_of(left);

@@ -165,9 +165,7 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
             pressed |= know(*used).button;
             if (!held) API::get()->log_info("[coc2018vr] using: the %s grip uses %s, %.0f units away", side == kLeft ? "left" : "right", name_of(owner_of(*used)).c_str(), length(location_of(*used) - hand.value_or(PlayerHands::Place{}).palm));
         }
-        // UEVR gives the grip of the main hand as the right one.
-        const bool main = (settings.main_hand == Hand::left) == (side == kLeft);
-        if (grip.taken()) taken |= main ? XINPUT_GAMEPAD_RIGHT_SHOULDER : XINPUT_GAMEPAD_LEFT_SHOULDER;
+        if (grip.taken()) taken |= shoulder_of(settings.main_hand, side);
     }
     pressed_ = pressed;
     taken_ = taken;
