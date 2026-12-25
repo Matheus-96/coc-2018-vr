@@ -36,7 +36,7 @@ O cálculo está em `plugin/src/inspect.*`, com testes sem o jogo. `inspecting.*
 ## Pistas e pontos do objeto
 
 - A inspeção aberta pelo mundo (o sapato da Sarah, capítulo 3) mostra o texto de descrição à direita, legível na captura [obs].
-- Ao sair dela, depois de girar o sapato com a mão, o objeto do mundo passa a `bInspected = true` [obs]. Ele tem `bAutoAddClue = true` [obs]. A entrada da pista na aba de pistas não foi conferida.
+- Ao sair dela, depois de girar o sapato com a mão, o objeto do mundo passa a `bInspected = true` [obs]. Ele tem `bAutoAddClue = true` [obs]. Depois, o sapato aparece na aba de pistas do arquivo da investigação, com o nome e a descrição [obs].
 - Os pontos do sapato (`CyaInspectionPointComponent` `Dent` e `Blood`) giram junto com a mão: a posição deles no mundo muda [obs].
 - **Nenhum ponto apareceu como descoberto**: não houve marca, texto novo nem aviso em 60 orientações, 30 delas capturadas, abrindo pelo inventário e pelo mundo [obs].
 - Nos arquivos do jogo, só o sapato tem componentes de ponto. O `InspectionPointManager`, que trata os pontos, é usado pelas fichas `*_Analyse`, que não têm pontos, e a ficha do sapato não o usa. Parece um recurso que não chegou ao jogo [hip].
@@ -45,4 +45,6 @@ O cálculo está em `plugin/src/inspect.*`, com testes sem o jogo. `inspecting.*
 
 `runner\scripts\inspect.txt`, com `-Explore runner\scripts\inspect-requests.txt` e `-Saves` no save da chegada ao porto (`M02_S08`). Ele abre o arquivo da investigação, inspeciona com as duas mãos, aperta todos os botões nas duas configurações e abre o capítulo 3.
 
-Para o sapato pelo mundo, com o jogo ainda aberto: A para passar da tela do capítulo e, nos pedidos, `goto @IO_Item_Simple_SarahShoes 80 front` e depois `call @IO_Item_Simple_SarahShoes InspectStart false`.
+Para o sapato pelo mundo, é mais seguro partir do save `M03_S02` dos saves de teste, sem trocar de mapa. Aberto o mapa pelo roteiro, o jogo caiu três vezes: com o porto em diálogo, com o porto ainda na tela do capítulo e ao apertar A cerca de 60 s depois do pedido [obs].
+
+Pelo mapa, com o jogo ainda aberto: A para passar da tela do capítulo e, nos pedidos, `goto @IO_Item_Simple_SarahShoes 80 front` e depois `call @IO_Item_Simple_SarahShoes InspectStart false`.
