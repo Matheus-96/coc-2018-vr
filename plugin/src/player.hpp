@@ -82,6 +82,8 @@ private:
     Turning turning_;
     VignetteFade fade_;
     float vignette_ = 0;
+    bool crouch_told_ = false; // what the game was
+    double crouch_waits_ = 0; // until when it may not have taken it
     bool recentred_ = false;
     Show show_ = Show::world;
     bool cut_ = false; // a conversation, a scene or a video

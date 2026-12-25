@@ -15,6 +15,8 @@ struct Scene {
     float camera = kUp, ceiling = Crouch::kNoCeiling;
     float head = 0; // metres
     bool pressed = false;
+    float answers = 0; // seconds that the game takes to see the button
+    float toggles = -1; // seconds until then
     float biggest_step = 0;
 
     float eyes() const { return camera + head * 100 + crouch.lift({camera, head * 100}); }
@@ -22,7 +24,10 @@ struct Scene {
     void run(float seconds) {
         for (float t = 0; t < seconds; t += kFrame) {
             const float before = eyes();
-            if (pressed) asked = !asked;
+            if (pressed) toggles = answers;
+            if (toggles >= 0 && toggles < kFrame) asked = !asked;
+            if (toggles >= 0) toggles -= kFrame;
+            if (toggles < 0) toggles = -1;
             asked = crouch.update(-head, kDepth, asked, pressed);
             pressed = false;
             crouched = asked || (crouched && ceiling < 176);
@@ -116,6 +121,28 @@ void the_button_while_the_body_is_down() {
     CHECK(scene.biggest_step < 8); // changing from one to the other is not a jump
 }
 
+// The mod sees the button some frames before the game does what it asks.
+void the_game_answers_the_button_later() {
+    Scene scene;
+    scene.answers = 0.1f;
+    scene.run(1);
+    scene.head_to(-0.6f);
+    scene.press();
+    scene.run(1);
+    scene.head_to(0);
+    CHECK(scene.crouched && scene.crouch.latched());
+    // A press that the game did nothing with is forgotten.
+    scene.press();
+    scene.run(1);
+    CHECK(!scene.crouched);
+    scene.head_to(-0.6f);
+    scene.crouch.update(0.6f, kDepth, true, true);
+    scene.run(1);
+    scene.asked = false;
+    scene.run(1);
+    CHECK(scene.crouched && !scene.crouch.latched());
+}
+
 // Running, for one, may stand the character up without the button.
 void the_game_does_not_latch() {
     Scene scene;
@@ -155,6 +182,27 @@ void leaves_the_camera_of_the_game_alone_when_up() {
     CHECK(scene.crouch.lift({40, 0}) == 0);
 }
 
+// It takes the character crouched, and shows the room from a standing height.
+void a_hiding_place_puts_the_eyes_where_it_wants() {
+    Scene scene;
+    scene.run(1);
+    scene.head_to(-0.6f);
+    float before = scene.eyes(), step = 0;
+    for (int i = 0; i < 72; ++i) {
+        scene.camera = std::fmin(scene.camera + 3, 173.0f);
+        scene.crouch.rest(kFrame);
+        step = std::fmax(step, std::fabs(scene.eyes() - before));
+        before = scene.eyes();
+    }
+    CHECK(close_to(scene.eyes(), 173 - 60, 0.01f));
+    CHECK(step < 8);
+    // Out of it, the body still holds the character down.
+    scene.biggest_step = 0;
+    scene.run(2);
+    CHECK(scene.crouched && close_to(scene.eyes(), kUp - 60, 0.01f));
+    CHECK(scene.biggest_step < 8);
+}
+
 void a_character_may_appear_crouched() {
     Crouch crouch;
     crouch.start(true);
@@ -171,9 +219,11 @@ int main() {
     the_button_crouches_the_character();
     the_body_goes_down_after_the_button();
     the_button_while_the_body_is_down();
+    the_game_answers_the_button_later();
     the_game_does_not_latch();
     waits_for_room_to_stand();
     leaves_the_camera_of_the_game_alone_when_up();
+    a_hiding_place_puts_the_eyes_where_it_wants();
     a_character_may_appear_crouched();
     return test_result();
 }

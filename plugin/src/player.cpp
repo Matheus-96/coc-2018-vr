@@ -22,6 +22,7 @@ constexpr float kSettled = 0.15f; // seconds until the state is trusted
 constexpr int kTicksBetweenScales = 72; // UEVR looks for it by name
 constexpr std::uint8_t kWalking = 1; // EMovementMode
 constexpr float kHeadRadius = 12; // units, of what looks for the ceiling
+constexpr double kAnswers = 0.3; // seconds the game has to take what it was told
 constexpr float kLooksUp = 200; // units over the feet where a ceiling matters
 
 Vec3 location_of(Object* actor) {
@@ -126,22 +127,37 @@ void Player::step_under_head(Object* pawn) {
 }
 
 // Tells the game to crouch or to stand up. It is the game that keeps the
-// character down while there is no room over it.
+// character down while there is no room over it, and that crouches at the button.
 void Player::crouch(Object* pawn) {
-    static auto* const tell = pawn->get_class()->find_function(L"SetDesiredCrouch");
-    static const bool known = tell && tell->get_properties_size() == sizeof(bool) && pawn->get_class()->find_property(L"bNeedCrouch") && pawn->get_class()->find_property(L"bIsCrouched");
+    Object* const movement = property<Object*>(pawn, L"CharacterMovement");
+    static auto* const tell = movement->get_class()->find_function(L"SetDesiredCrouch");
+    static const int value = offset_of(tell, L"bValue"), immediate = offset_of(tell, L"bImmediate");
+    static const bool known = value >= 0 && immediate >= 0 && movement->get_class()->find_property(L"bWantsToCrouch") && pawn->get_class()->find_property(L"bIsCrouched");
     if (!known) {
         if (!crouch_missing_) API::get()->log_warn("[coc2018vr] crouch: the character cannot be told to crouch, only the button does it");
         crouch_missing_ = true;
         return;
     }
-    const bool asked = pawn->get_bool_property(L"bNeedCrouch");
+    // Until the game takes what it was told, it still has the old answer, which
+    // would look like the button.
+    const bool asked = movement->get_bool_property(L"bWantsToCrouch");
+    const double time = now();
+    if (asked != crouch_told_ && time < crouch_waits_) return;
+    crouch_waits_ = 0;
     const float lowered = tracking().origin.y - headset().position.y;
     const bool wanted = crouch_.update(lowered, height_set_ ? settings_.crouch_depth / 100 : 0, asked, crouch_pressed_.exchange(false));
-    if (wanted == asked) return;
-    bool value = wanted;
-    pawn->process_event(tell, &value);
-    API::get()->log_info("[coc2018vr] crouch: %s, the head is %.0f cm lower", wanted ? "down" : "up", lowered * 100);
+    if (wanted == asked) {
+        crouch_told_ = wanted;
+        return;
+    }
+    std::vector<std::byte> values(tell->get_properties_size() + sizeof(void*));
+    values[value] = std::byte{wanted};
+    values[immediate] = std::byte{0};
+    movement->process_event(tell, values.data());
+    // Some places do not let the character crouch. There it is told again, quietly.
+    if (wanted != crouch_told_) API::get()->log_info("[coc2018vr] crouch: %s, the head is %.0f cm lower", wanted ? "down" : "up", lowered * 100);
+    crouch_told_ = wanted;
+    crouch_waits_ = time + kAnswers;
 }
 
 // Over the feet, what the head of a character that crouches would hit first.
@@ -239,7 +255,8 @@ bool Player::move(const Settings& settings, const GameScreen& screen, float seco
         pawn_ = pawn;
         body_.stop();
         steady_.reset();
-        crouch_started_ = false;
+        crouch_started_ = crouch_told_ = false;
+        crouch_waits_ = 0;
     }
     play_ = ours ? play_in(screen) : Play::other;
     // The game looks free for some frames between a video and what follows it.

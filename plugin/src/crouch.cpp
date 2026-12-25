@@ -23,10 +23,12 @@ void Crouch::start(bool crouched) {
 }
 
 bool Crouch::update(float lowered, float depth, bool asked, bool pressed) {
+    if (pressed) pressed_for_ = 0;
     if (asked != told_) {
         if (asked) latched_ = true;
         else if (latched_) latched_ = false;
-        else latched_ = pressed; // to stay down after the body gets up
+        else latched_ = pressed_for_ < kForgotten; // to stay down after the body gets up
+        pressed_for_ = kForgotten;
     }
     low_ = depth > 0 && lowered > (low_ ? depth * kRise : depth);
     told_ = low_ || latched_;
@@ -35,15 +37,23 @@ bool Crouch::update(float lowered, float depth, bool asked, bool pressed) {
 
 void Crouch::tick(bool crouched, float camera, float ceiling, float units_per_meter, float seconds) {
     units_ = units_per_meter;
+    pressed_for_ += seconds;
     up_for_ = crouched ? 0 : up_for_ + seconds;
-    if (up_for_ < kStandsUp) active_ = 1;
-    else active_ = approach(active_, 0, seconds / kBlend);
+    if (up_for_ >= kStandsUp) active_ = approach(active_, 0, seconds / kBlend);
+    else active_ = resting_ ? approach(active_, 1, seconds / kBlend) : 1;
+    if (active_ == 0 || active_ == 1) resting_ = false;
     if (active_ == 0) standing_ = camera;
     sunk_ = approach(sunk_, latched_ ? 1.0f : 0.0f, seconds / kBlend);
     const float limit = ceiling - kClear * units_;
     // From nowhere to the ceiling, and away from it, without a jump.
     const float highest = standing_ + units_;
     limit_ = approach(std::min(limit_, highest), std::min(limit, highest), kSpeed * units_ * seconds);
+}
+
+void Crouch::rest(float seconds) {
+    resting_ = true;
+    active_ = approach(active_, 0, seconds / kBlend);
+    limit_ = kNoCeiling;
 }
 
 float Crouch::lift(EyeHeights now) const {
