@@ -1,6 +1,6 @@
 #include "inspecting.hpp"
 
-#include "gamepad.hpp"
+#include "joystick.hpp"
 #include "objects.hpp"
 
 namespace coc {
@@ -44,7 +44,7 @@ void Inspecting::tick(const Settings& settings, std::optional<Screen> screen, co
     const bool left = settings.main_hand == Hand::left;
     // The grip lets go of the object, to take the hand back without turning it.
     const bool turns = inspecting && room.panel_open() && !API::get()->param()->functions->is_drawing_ui() &&
-                       !VR::is_action_active(grip, left ? VR::get_left_joystick_source() : VR::get_right_joystick_source()) &&
+                       !VR::is_action_active(grip, joystick_of(settings.main_hand, main_side(settings.main_hand))) &&
                        (inspector_ || find());
     const auto pose = turns ? VR::get_aim_pose(left ? VR::get_left_controller_index() : VR::get_right_controller_index()) : VR::Pose{};
     Object* const camera = turns ? property<Object*>(inspector_, L"SceneCapture2D") : nullptr;

@@ -1,5 +1,6 @@
 #include "player_hands.hpp"
 
+#include "joystick.hpp"
 #include "objects.hpp"
 
 #include <windows.h>
@@ -57,8 +58,8 @@ Object* leader_of(Object* mesh) {
     return item && item->object && item->serial_number == leader.serial ? static_cast<Object*>(item->object) : mesh;
 }
 
-bool active(UEVR_ActionHandle action, int side) {
-    return VR::is_action_active(action, side == kLeft ? VR::get_left_joystick_source() : VR::get_right_joystick_source());
+bool active(UEVR_ActionHandle action, Hand main, int side) {
+    return VR::is_action_active(action, joystick_of(main, side));
 }
 
 } // namespace
@@ -219,7 +220,7 @@ void PlayerHands::tick(const Settings& settings, const GameScreen& screen, Show 
     read_items(mesh);
     static const auto trigger = VR::get_action_handle("/actions/default/in/Trigger"), grip = VR::get_action_handle("/actions/default/in/Grip");
     for (const int side : {kLeft, kRight}) {
-        grasps_[side] = fingers_[side].update(active(trigger, side), active(grip, side), seconds);
+        grasps_[side] = fingers_[side].update(active(trigger, settings.main_hand, side), active(grip, settings.main_hand, side), seconds);
         grasps_[side].keep = holding_[side];
     }
 }

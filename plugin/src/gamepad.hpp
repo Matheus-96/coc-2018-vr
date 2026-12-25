@@ -23,6 +23,10 @@ struct TouchFaces {
 
 // Everything of one side of the body changes sides with the main hand.
 constexpr int main_side(Hand main) { return main == Hand::left ? kLeft : kRight; }
+// With the controllers swapped, as for the left-handed, UEVR also swaps its
+// joysticks: the trigger, the grip, the touches and the vibration of a hand are
+// asked of the other side. The poses are not swapped.
+constexpr int joystick_side(Hand main, int side) { return main == Hand::left ? kLeft + kRight - side : side; }
 // From the buttons of each side.
 TouchFaces faces_of(Hand main, const std::array<bool, 2>& a, const std::array<bool, 2>& b);
 // The shoulder button that the grip of this side is: UEVR gives the one of the

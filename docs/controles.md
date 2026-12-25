@@ -30,6 +30,8 @@ O botão Menu só existe no Touch esquerdo, então não se espelha. Para canhoto
 
 Com `main_hand = left`, o mod liga no UEVR a troca dos controles (`VR_SwapControllerInputs`) e passa o direcional para o polegar no apoio esquerdo (`VR_DPadShiftingMethod`). Ponteiro, mãos e inspeção seguem a mão principal. As duas configurações são comparadas em `plugin/tests/gamepad_test.cpp` e, no jogo, apertando cada botão e o seu espelho: o log mostrou a mesma sequência [obs].
 
+Ligada a troca, o UEVR também troca as fontes dos analógicos: `get_left_joystick_source()` responde pelo Touch direito, e o mesmo vale para gatilho, grip, toque e vibração de cada lado. As poses não se trocam. Sem contar com isso, o gatilho do clique, o grip e a vibração iam para a outra mão [obs para o gatilho e o grip, no código do UEVR para o resto]. O mod pede sempre por `joystick_of`, em `plugin/src/joystick.hpp`.
+
 Os objetos que o próprio jogo põe na mão do personagem, como o isqueiro e o lampião, continuam na mão em que o jogo os coloca [hip].
 
 ## Ícones

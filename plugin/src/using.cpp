@@ -1,6 +1,6 @@
 #include "using.hpp"
 
-#include "gamepad.hpp"
+#include "joystick.hpp"
 #include "objects.hpp"
 
 #include <algorithm>
@@ -48,8 +48,6 @@ float distance_to(Object* mesh, Vec3 point) {
     mesh->call_function(L"GetClosestPointOnCollision", &call);
     return call.distance;
 }
-
-UEVR_InputSourceHandle source_of(int side) { return side == kLeft ? VR::get_left_joystick_source() : VR::get_right_joystick_source(); }
 
 } // namespace
 
@@ -146,13 +144,13 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
         if (hand) reach.update(things);
         else reach.reset();
         if (reach.arrived()) {
-            API::get()->param()->vr->trigger_haptic_vibration(0, kPulse, kFrequency, kStrength, source_of(side));
+            API::get()->param()->vr->trigger_haptic_vibration(0, kPulse, kFrequency, kStrength, joystick_of(settings.main_hand, side));
             API::get()->log_info("[coc2018vr] using: the %s hand is at %s", side == kLeft ? "left" : "right", name_of(owner_of(const_cast<Object*>(static_cast<const Object*>(reach.at())))).c_str());
         }
 
         Grip& grip = grips_[side];
         const bool held = grip.holds();
-        grip.update(VR::is_action_active(grip_action, source_of(side)), reach.target(), allowed);
+        grip.update(VR::is_action_active(grip_action, joystick_of(settings.main_hand, side)), reach.target(), allowed);
         if (grip.missed()) {
             const auto closest = std::ranges::min_element(things, {}, &Thing::distance);
             if (closest != things.end()) API::get()->log_info("[coc2018vr] using: the %s grip is at nothing, the closest is %.0f units away and %.0f degrees aside", side == kLeft ? "left" : "right", closest->distance, closest->angle);

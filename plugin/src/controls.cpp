@@ -1,6 +1,6 @@
 #include "controls.hpp"
 
-#include "gamepad.hpp"
+#include "joystick.hpp"
 
 #include <uevr/API.hpp>
 
@@ -28,7 +28,8 @@ const Actions& actions() {
 bool down(UEVR_ActionHandle action) { return VR::is_action_active_any_joystick(action); }
 
 bool trigger_of(bool left) {
-    return VR::is_action_active(actions().trigger, left ? VR::get_left_joystick_source() : VR::get_right_joystick_source());
+    const Hand main = left ? Hand::left : Hand::right;
+    return VR::is_action_active(actions().trigger, joystick_of(main, main_side(main)));
 }
 
 // -1, 0 or 1, so that the log does not follow a stick.

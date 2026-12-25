@@ -65,6 +65,11 @@ void the_two_configurations_mirror_each_other() {
     CHECK(shoulder_of(Hand::left, kRight) == kPadLeftShoulder);
     CHECK(main_side(Hand::right) == kRight);
     CHECK(main_side(Hand::left) == kLeft);
+    // Swapped, UEVR answers about one hand when asked for the other.
+    for (const int side : {kLeft, kRight}) {
+        CHECK(joystick_side(Hand::right, side) == side);
+        CHECK(joystick_side(Hand::left, side) != side);
+    }
 }
 
 } // namespace
