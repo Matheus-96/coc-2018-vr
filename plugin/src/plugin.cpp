@@ -119,6 +119,7 @@ public:
 
     void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int, float units_per_meter, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override {
         if (is_double || !position || !rotation) return; // not Unreal 4
+        effects_.soften_sanity(settings_);
         coc::Vec3 place{position->x, position->y, position->z};
         coc::Rotator turn{rotation->pitch, rotation->yaw, rotation->roll};
         player_.move_camera(place, turn, units_per_meter);

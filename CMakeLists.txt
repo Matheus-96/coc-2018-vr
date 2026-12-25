@@ -125,6 +125,10 @@ add_executable(steady_test plugin/tests/steady_test.cpp)
 target_link_libraries(steady_test PRIVATE core)
 add_test(NAME steady COMMAND steady_test)
 
+add_executable(share_test plugin/tests/share_test.cpp)
+target_link_libraries(share_test PRIVATE core)
+add_test(NAME share COMMAND share_test)
+
 add_executable(body_test plugin/tests/body_test.cpp)
 target_link_libraries(body_test PRIVATE core)
 add_test(NAME body COMMAND body_test)

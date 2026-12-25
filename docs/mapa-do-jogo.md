@@ -36,6 +36,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 
 - O assunto é `pawn`, `controller`, `engine`, uma classe (o primeiro objeto vivo dela) ou `Classe[2]`. Dá para seguir propriedades e funções sem argumento: `pawn.GetInventory().Items[0]`.
 - `@Nome` é um ator pelo nome dele, como `@IO_Actor_Door_Bar`.
+- `%Dono/Nome` é qualquer objeto, pelo nome dele e de quem o contém, com `*`: `%PP_Sanity_C_*/MaterialInstanceDynamic*`. O número em `Classe[2]` muda enquanto o jogo cria objetos.
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
 - Um argumento de `call` que seja uma estrutura pode ser `zero`, ou `x,y,z` para `Vector` e `Rotator`. Um que seja enumeração vai pelo número: `call Classe SetVisibility 2`.
@@ -209,21 +210,37 @@ Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de h
 
 `call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
-## Reconstrução e sanidade: por onde procurar
+## Reconstrução de cena
 
-Só nomes lidos nos arquivos do jogo. **Nada disto foi visto com o jogo aberto** [hip].
+Vista na mansão, com o save de teste `M03_S02`, em 2026-12-25. É a cena do incêndio.
 
-- **Onde**: `M03_S02` (mansão) tem o subnível `M03_S02_Reconstitution`, com `CyaReconstitutionVolume`, `Reconstitution_Enter_C`, `Reconstitution_Exit_C` e `BP_ReconstitutionMaster_C` [hip]. Há um save de teste desse capítulo.
-- **Imagem da reconstrução**: a folha `PP_Reconstitution_C`, com o material `M_Reconstitution_Inst`, e os materiais `SHD_PP_Recon` e `SHD_PP_Glitch` de `BP_ReconstitutionMaster_C` [hip].
-- **Imagem da sanidade**: `PhobiaEffect_Sanity_C` aplica a folha `PP_Sanity_C`, com `M_PP_Fx_San_Inst` (parâmetros `FADE`, `PANIC`, `DistortionIntensity`) e `PPM_Psychosis2`, que lê `MPC_Psychosis` [hip]. Outros candidatos: `BP_SanMax_C`, `BP_Dizzy_C` e `MPC_LowSan` [hip].
+- **Aviso**: perto de `CyaReconstitution_Firescene_Enter`, a folha `PP_Reconstitution_C` põe um anel de luz nas bordas, e o jogo mostra o tutorial [obs].
+- **Entrar**: os dois gatilhos, segurados por cerca de 3 s. `State` de `Reconstitution_Enter_C` passa por 2 e 3 e volta a 0. A vista fica toda branca por um instante [obs]. O personagem vai para uma cópia da sala, abaixo do mapa, em Z ≈ -1957 [obs].
+- **Estado**: `IsOnRecon`, em `BP_ReconstitutionMasterFireScene`, é `true` lá dentro [obs].
+- **Pistas**: seis, usadas com a mão e o grip. Cada uma tem sua fala, com legenda [obs]. Depois da sexta, o anel e o tutorial de saída aparecem.
+- **Sair**: os dois gatilhos de novo. Vêm um vídeo no painel (`CyaStateCinematic`) e um diálogo com o policial Bradley, que ganha opções com as pistas [obs].
+- **Dois olhos**: a luz das bordas é quase a mesma nos dois. A névoa fixa muda de lugar entre eles tanto quanto o cenário, como um objeto da sala [obs]. O material `SHD_PP_Recon` também destaca as pistas [obs], então não dá para desligá-lo.
 
+O roteiro `reconstruction.txt` refaz a entrada, as pistas e a saída. Ver [`testes-no-jogo.md`](testes-no-jogo.md).
+
+## Medo e sanidade
+
+Os efeitos foram provocados pela ferramenta de exploração, na mansão. **Nenhuma fobia verdadeira, disparada pelo jogo, foi vista ainda.**
+
+- **Medo**: a folha `PP_Sanity_C`, em `Entries` do `PostProcessManager` da câmera. `call PostProcessManager_C AddPostProcess pawn PP_Sanity_C` a põe, e `RemovePostProcess` a tira [obs]. No jogo, quem a põe é `PhobiaEffect_Sanity_C`, que escreve os valores a cada quadro [hip].
+- **`FADE` e `PANIC`**, nos dois materiais da folha: o primeiro escurece e esverdeia. O segundo põe fumaça nas bordas e, em 1, deixa a vista toda preta [obs].
+- **Fobias**: `Claustrophobia`, `Scotophobia` e `Thanatophobia`, em `MPC_Psychosis`. Valem para o mapa todo e continuam depois que a folha sai [obs]. A primeira entorta e escurece a imagem, diferente em cada olho; a segunda tira a cor [obs].
+- **Perda de sanidade máxima**: `call pawn.GetSanityManager() ChangeSanityMax -500 Feedback_MaxSanityChange_C`. Cria `BP_SanMax_C`, com um clarão (`PP_Ef`) e uma distorção (`PP_Mat`) de cerca de 1 s [obs].
+- Não vistos: `BP_Dizzy_C`, `MPC_LowSan` e os efeitos do Leviatã e do Shambler [hip].
+
+O que o mod faz com eles está em [`perfil.md`](perfil.md).
 ## O que não foi alcançado
 
 - Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
 - Mirar, atirar e recarregar. O Colt só foi visto na mão.
 - Sequências especiais além de uma luta e da grade do início: fobias, mergulho, escavação e válvulas.
 - Uma luta começada pelo próprio jogo, e a que acontece dentro de um esconderijo.
-- Reconstrução de cena, cofre, globo, fonógrafo, escada e gazua.
+- Cofre, globo, fonógrafo, escada e gazua.
 - `Character_Player_Artist` e `Character_Player_Thief`.
 - Fim de jogo e créditos.
 - fps acima de 72.

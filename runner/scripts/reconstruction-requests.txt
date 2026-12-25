@@ -1,0 +1,24 @@
+# What runner\scripts\reconstruction.txt needs: it puts the character and the hand
+# at the clues, and writes whether the reconstruction is on.
+75       goto @CyaReconstitution_Firescene_Enter 20 0
+77.5     values Reconstitution_Enter_C[1] State
+81       values Reconstitution_Enter_C[1] State
+90       values @BP_ReconstitutionMasterFireScene IsOnRecon
+
+92       goto @IO_Actor_Repeat_SimonBurntShape2 80 157
+93.6     touch @IO_Actor_Repeat_SimonBurntShape2 right 5
+101      goto @IO_Item_Simple_CharlesHand2 80 91
+102.6    touch @IO_Item_Simple_CharlesHand2 right 5
+110      goto @IO_Item_Simple_BurntClock2 80 -158
+111.6    touch @IO_Item_Simple_BurntClock2 right 5
+119      goto @IO_Item_Simple_BrokenLamp2 80 -114
+120.6    touch @IO_Item_Simple_BrokenLamp2 right 5
+128      goto @IO_Item_Simple_PaintingReconstitution 80 5
+129.6    touch @IO_Item_Simple_PaintingReconstitution right 5
+137      goto @IO_Item_Simple_WhiskyBottle2 80 35
+138.6    touch @IO_Item_Simple_WhiskyBottle2 right 5
+
+147.5    values @BP_ReconstitutionMasterFireScene IsOnRecon
+159      values CyaStateGame StateStack
+175      values @BP_ReconstitutionMasterFireScene IsOnRecon
+175.5    values CyaStateGame StateStack

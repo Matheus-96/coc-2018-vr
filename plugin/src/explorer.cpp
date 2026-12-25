@@ -296,6 +296,12 @@ Object* find_object(const std::string& path) {
             if (!object && matches(steps[0].name.substr(1), name_of(each)) && each->get_class()->find_function(L"K2_GetActorLocation")) object = each;
         });
     }
+    else if (steps[0].name.starts_with('%')) {
+        object = nullptr;
+        each_object([&](Object* each) {
+            if (!object && matches(steps[0].name.substr(1), name_of(each->get_outer()) + "/" + name_of(each))) object = each;
+        });
+    }
     else {
         auto* const type = find_class(steps[0].name);
         const auto found = instances(type);

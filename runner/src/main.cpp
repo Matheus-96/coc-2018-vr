@@ -290,7 +290,7 @@ void play(const Options& options, Turn& turn, const coc::sim::Script& script, Lo
 
     Game game(options[L"--game"], kGameArguments, sound_note(options), options.has(L"--visible"), std::ref(log));
     game.wait_until("the window of the game did not open", kWindowSeconds, [&] { return game.has_window(); });
-    log("the window is open, on the hidden desktop");
+    log("the window is open");
     game.wait(std::stod(options[L"--settle"]));
 
     if (without == L"uevr") {

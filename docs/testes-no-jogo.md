@@ -163,6 +163,16 @@ Todos os botões dos Touch, o ponteiro no menu, vídeo, diálogos no painel e em
 
 As mãos nos controles e o grip em gaveta, tábua, alavanca, cartaz e pessoa. Usa o mesmo save de `screens.txt`. Comando e conferências em [`maos.md`](maos.md).
 
+## Roteiro `reconstruction.txt`
+
+Entra na reconstrução do incêndio, usa as seis pistas e sai. Leva cerca de 3 min. O primeiro lugar precisa de um save da mansão, como o de `M03_S02` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\reconstruction.txt -Explore runner\scripts\reconstruction-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M03_S02 -Out out\game\reconstrucao
+```
+
+Em `explore.txt`, `IsOnRecon` deve ser `true` depois de entrar e depois das pistas, e `false` no fim. O que se vê está em [`mapa-do-jogo.md`](mapa-do-jogo.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).
