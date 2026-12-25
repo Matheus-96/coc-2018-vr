@@ -1,0 +1,148 @@
+# What runner\scripts\hide.txt needs.
+1 goto @IO_Actor_Hideout_Cave10 90 front
+2.5 touch @Interaction_Hideout_Enter_C_0 right 0
+3.5 call pawn IsInHideout
+3.5 call pawn K2_GetActorLocation
+3.5 view
+3.5 values controller ControlRotation
+3.5 values pawn bIsCrouched
+4.5 call pawn IsInHideout
+4.5 call pawn K2_GetActorLocation
+4.5 view
+4.5 values controller ControlRotation
+4.5 values pawn bIsCrouched
+5 call pawn IsInHideout
+5 call pawn K2_GetActorLocation
+5 view
+5 values controller ControlRotation
+5 values pawn bIsCrouched
+5.5 call pawn IsInHideout
+5.5 call pawn K2_GetActorLocation
+5.5 view
+5.5 values controller ControlRotation
+5.5 values pawn bIsCrouched
+6 call pawn IsInHideout
+6 call pawn K2_GetActorLocation
+6 view
+6 values controller ControlRotation
+6 values pawn bIsCrouched
+6.5 call pawn IsInHideout
+6.5 call pawn K2_GetActorLocation
+6.5 view
+6.5 values controller ControlRotation
+6.5 values pawn bIsCrouched
+7 call pawn IsInHideout
+7 call pawn K2_GetActorLocation
+7 view
+7 values controller ControlRotation
+7 values pawn bIsCrouched
+8.5 call pawn IsInHideout
+8.5 call pawn K2_GetActorLocation
+8.5 view
+8.5 values controller ControlRotation
+8.5 values pawn bIsCrouched
+13 call pawn IsInHideout
+13 call pawn K2_GetActorLocation
+13 view
+13 values controller ControlRotation
+13 values pawn bIsCrouched
+16 call pawn IsInHideout
+16 call pawn K2_GetActorLocation
+16 view
+16 values controller ControlRotation
+16 values pawn bIsCrouched
+20 call pawn IsInHideout
+20 call pawn K2_GetActorLocation
+20 view
+20 values controller ControlRotation
+20 values pawn bIsCrouched
+21 touch @Interaction_Hideout_Exit_C_* right 0
+24 call pawn IsInHideout
+24 call pawn K2_GetActorLocation
+24 view
+24 values controller ControlRotation
+24 values pawn bIsCrouched
+24.5 call pawn IsInHideout
+24.5 call pawn K2_GetActorLocation
+24.5 view
+24.5 values controller ControlRotation
+24.5 values pawn bIsCrouched
+25 call pawn IsInHideout
+25 call pawn K2_GetActorLocation
+25 view
+25 values controller ControlRotation
+25 values pawn bIsCrouched
+26 call pawn IsInHideout
+26 call pawn K2_GetActorLocation
+26 view
+26 values controller ControlRotation
+26 values pawn bIsCrouched
+28 call pawn IsInHideout
+28 call pawn K2_GetActorLocation
+28 view
+28 values controller ControlRotation
+28 values pawn bIsCrouched
+31.5 call pawn IsInHideout
+31.5 call pawn K2_GetActorLocation
+31.5 view
+31.5 values controller ControlRotation
+31.5 values pawn bIsCrouched
+32 goto @IO_Actor_Hideout_Cave10 90 front
+33.4 objects Interaction_Hideout_Enter_C
+33.5 touch @Interaction_Hideout_Enter_C_4 right 0
+34.5 call pawn IsInHideout
+34.5 call pawn K2_GetActorLocation
+34.5 view
+34.5 values controller ControlRotation
+34.5 values pawn bIsCrouched
+36 call pawn IsInHideout
+36 call pawn K2_GetActorLocation
+36 view
+36 values controller ControlRotation
+36 values pawn bIsCrouched
+37 call pawn IsInHideout
+37 call pawn K2_GetActorLocation
+37 view
+37 values controller ControlRotation
+37 values pawn bIsCrouched
+38 call pawn IsInHideout
+38 call pawn K2_GetActorLocation
+38 view
+38 values controller ControlRotation
+38 values pawn bIsCrouched
+40.5 call pawn IsInHideout
+40.5 call pawn K2_GetActorLocation
+40.5 view
+40.5 values controller ControlRotation
+40.5 values pawn bIsCrouched
+42 touch @Interaction_Hideout_Exit_C_* right 0
+43.5 call pawn IsInHideout
+43.5 call pawn K2_GetActorLocation
+43.5 view
+43.5 values controller ControlRotation
+43.5 values pawn bIsCrouched
+45.5 call pawn IsInHideout
+45.5 call pawn K2_GetActorLocation
+45.5 view
+45.5 values controller ControlRotation
+45.5 values pawn bIsCrouched
+46 call pawn IsInHideout
+46 call pawn K2_GetActorLocation
+46 view
+46 values controller ControlRotation
+46 values pawn bIsCrouched
+47 call pawn IsInHideout
+47 call pawn K2_GetActorLocation
+47 view
+47 values controller ControlRotation
+47 values pawn bIsCrouched
+49 call pawn IsInHideout
+49 call pawn K2_GetActorLocation
+49 view
+49 values controller ControlRotation
+49 values pawn bIsCrouched
+52.5 call pawn IsInHideout
+52.5 call pawn K2_GetActorLocation
+52.5 view
+52.5 values controller ControlRotation
+52.5 values pawn bIsCrouched

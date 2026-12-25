@@ -1,0 +1,28 @@
+# What runner\scripts\peek.txt needs. The door is put 45 cm ahead of the character,
+# with its edge 12 cm to the right of it. The point that looks is 105 cm behind it.
+0.5 call pawn K2_GetActorLocation
+0.5 view
+1 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+1.5 call @IO_Actor_Door_1610 K2_SetActorLocationAndRotation -30,1652,0 0,160.5,0 false true
+4 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+4 call pawn K2_GetActorLocation
+4 view
+4 values pawn LeanWeight
+8.5 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+8.5 call pawn K2_GetActorLocation
+8.5 view
+8.5 values pawn LeanWeight
+12 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+12 call pawn K2_GetActorLocation
+12 view
+12 values pawn LeanWeight
+16.5 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+16.5 call pawn K2_GetActorLocation
+16.5 view
+16.5 values pawn LeanWeight
+21.5 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false
+21.5 call pawn K2_GetActorLocation
+21.5 view
+21.5 values pawn LeanWeight
+22.5 call @IO_Actor_Door_1610 K2_SetActorLocationAndRotation 1164,1472,0 0,90,0 false true
+23 call pawn IsVisibleFromLocation &-20,1537,160 true true 0 false 0 null false

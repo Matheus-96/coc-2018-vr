@@ -1,0 +1,62 @@
+# Crouching with the button, with the body and with both, with something low over
+# the head, and leaning. Use it with -Explore runner\scripts\crouch-requests.txt.
+# Loads the first of the four slots, that has to have the save of the gallery,
+# M06_S13_galeria. Leave the game open with -Keep to go on with peek.txt and
+# hide.txt. See docs/testes-no-jogo.md.
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+61       right a 1
+61.3     right a 0
+66       capture free
+# The button, down and up.
+70       right b 1
+70.2     right b 0
+73       capture button_down
+76       right b 1
+76.2     right b 0
+# The body: 35 cm is not enough, 60 is, 35 still is, 20 no longer.
+80..81       head pos 0 1.35 0
+84..85       head pos 0 1.10 0
+88           capture body_down
+88.5..89     head pos 0 1.35 0
+92..93       head pos 0 1.50 0
+96..97       head pos 0 1.70 0
+# The button first, then the body too, and up: the button still holds it.
+100      right b 1
+100.2    right b 0
+103..104     head pos 0 1.10 0
+107..108     head pos 0 0.60 0
+111..112     head pos 0 1.70 0
+115      right b 1
+115.2    right b 0
+# The body first, then the button: down until the button is pressed again.
+119..120     head pos 0 1.10 0
+123      right b 1
+123.2    right b 0
+126..127     head pos 0 1.70 0
+130      right b 1
+130.2    right b 0
+# Leaning with the body, 25 cm to the side and back.
+134..134.5   head pos 0.25 1.65 0
+137.5..138   head pos 0 1.70 0
+# The requests put a door flat over the head at 142, and take it away at 150.
+# The button asks to stand under it.
+140      right b 1
+140.2    right b 0
+144      right b 1
+144.2    right b 0
+148      capture under_button
+# The body gets up under it: there from 159 to 169.
+156..157     head pos 0 1.10 0
+161..162     head pos 0 1.70 0
+167      capture under_body
+174      capture end

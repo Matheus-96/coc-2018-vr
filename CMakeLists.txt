@@ -47,6 +47,7 @@ add_library(core STATIC
   plugin/src/body.cpp
   plugin/src/caption.cpp
   plugin/src/config.cpp
+  plugin/src/crouch.cpp
   plugin/src/engine_memory.cpp
   plugin/src/gamepad.cpp
   plugin/src/hands.cpp
@@ -125,9 +126,17 @@ add_executable(steady_test plugin/tests/steady_test.cpp)
 target_link_libraries(steady_test PRIVATE core)
 add_test(NAME steady COMMAND steady_test)
 
+add_executable(share_test plugin/tests/share_test.cpp)
+target_link_libraries(share_test PRIVATE core)
+add_test(NAME share COMMAND share_test)
+
 add_executable(body_test plugin/tests/body_test.cpp)
 target_link_libraries(body_test PRIVATE core)
 add_test(NAME body COMMAND body_test)
+
+add_executable(crouch_test plugin/tests/crouch_test.cpp)
+target_link_libraries(crouch_test PRIVATE core)
+add_test(NAME crouch COMMAND crouch_test)
 
 add_executable(menu_button_test plugin/tests/menu_button_test.cpp)
 target_link_libraries(menu_button_test PRIVATE core)

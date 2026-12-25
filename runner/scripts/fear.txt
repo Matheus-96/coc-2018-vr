@@ -1,0 +1,28 @@
+# Two fears that the game itself starts, in the tunnels, with sanity_effects at
+# 100, 50 and 0: death first, then closed places. Use it with -Explore
+# runner\scripts\fear-requests.txt. Loads the first of the four slots, that has
+# to have the save of M03_S03. See docs/testes-no-jogo.md.
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+62       right a 1
+62.3     right a 0
+
+78       capture before
+86.4     capture death_100
+89.8     capture death_50
+93.2     capture death_0
+100      capture death_gone
+
+110.4    capture closed_100
+113.8    capture closed_50
+117.2    capture closed_0
+124      capture closed_gone

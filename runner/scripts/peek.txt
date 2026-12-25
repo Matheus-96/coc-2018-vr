@@ -1,0 +1,17 @@
+# Looking around the edge of a door with the grips and with the body, and what
+# is seen of the character from the other side. For -Next, after crouch.txt, with
+# -Explore runner\scripts\peek-requests.txt. See docs/testes-no-jogo.md.
+0        head pos 0 1.70 0
+0        left pos -0.2 1.1 -0.3
+0        right pos 0.2 1.1 -0.3
+4        capture behind
+# The grip leans the camera, and the character stays behind the door.
+6        right grip 1
+9        capture grip
+9.5      right grip 0
+# The body takes the character with it.
+13..14   head pos 0.40 1.65 0
+17       capture body
+18..19   head pos 0 1.70 0
+22       capture back
+24       capture end

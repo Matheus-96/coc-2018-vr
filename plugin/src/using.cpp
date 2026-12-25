@@ -115,7 +115,11 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
     Object* const manager = property<Object*>(API::get()->get_player_controller(0), L"InteractionManager");
     const bool allowed = settings.grip_uses && manager && screen.own_view() && !screen.using_object() && screen.now() == Screen::game && screen.stable() == Screen::game &&
                          !API::get()->param()->functions->is_drawing_ui();
-    const Array reachable = allowed ? property<Array>(manager, L"Interactions") : Array{};
+    // Inside a hiding place the only thing to use is its door, which the game
+    // lists as a button of the screen, whatever the eyes are on.
+    auto* const pawn = API::get()->get_local_pawn(0);
+    const bool hidden = allowed && pawn && ask(pawn, L"IsInHideout");
+    const Array reachable = allowed ? property<Array>(manager, hidden ? L"FooterInteractions" : L"Interactions") : Array{};
     const std::vector<Object*> list(reachable.data, reachable.data + (reachable.data ? reachable.count : 0));
     std::erase_if(known_, [&](const auto& entry) { return std::ranges::find(list, entry.first) == list.end(); });
 
@@ -133,8 +137,9 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
             if (!known.button) continue;
             const Vec3 place = location_of(interaction);
             Thing thing{interaction, length(place - hand->palm), angle_to(hand->from, hand->ahead, place), known.document};
-            thing.in_range = length(place - eyes) <= property<float>(interaction, L"InteractRadius");
-            for (Object* const mesh : known.meshes) {
+            thing.in_range = hidden || length(place - eyes) <= property<float>(interaction, L"InteractRadius");
+            // All of it is around the player there, and only the door is to open.
+            for (Object* const mesh : hidden ? std::vector<Object*>{} : known.meshes) {
                 const float distance = distance_to(mesh, hand->palm);
                 if (distance >= 0) thing.distance = std::min(thing.distance, distance);
             }
@@ -157,9 +162,11 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
         }
         const auto used = std::ranges::find(list, grip.holds());
         if (grip.holds() && used != list.end()) {
-            focus(manager, *used);
-            widen(*used, L"InteractRadius", length(location_of(*used) - eyes) + kMargin);
-            widen(*used, L"InteractionConeHalfAngle", 180);
+            if (!hidden) {
+                focus(manager, *used);
+                widen(*used, L"InteractRadius", length(location_of(*used) - eyes) + kMargin);
+                widen(*used, L"InteractionConeHalfAngle", 180);
+            }
             pressed |= know(*used).button;
             if (!held) API::get()->log_info("[coc2018vr] using: the %s grip uses %s, %.0f units away", side == kLeft ? "left" : "right", name_of(owner_of(*used)).c_str(), length(location_of(*used) - hand.value_or(PlayerHands::Place{}).palm));
         }

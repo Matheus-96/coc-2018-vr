@@ -231,6 +231,29 @@ void stays_close_to_the_body() {
 
 } // namespace
 
+// The game leans the camera out and leaves the character where it is.
+void the_lean_of_the_game_does_not_move_the_body() {
+    Lean lean;
+    CHECK(near(lean.offset({6, 2, 70}, 0, false), {}));
+    CHECK(near(lean.offset({6, -45, 50}, 0, true), {0, -47, 0}));
+    // The character turned meanwhile, and its camera around it.
+    CHECK(near(lean.offset(rotate(turned(90), {6, -45, 50}), 90, true), {47, 0, 0}));
+    CHECK(near(lean.offset({5, 2, 70}, 0, false), {}));
+}
+
+// The character turns around inside, to look out. The player does it alone.
+void a_hiding_place_does_not_turn_the_player() {
+    Body body;
+    body.start(-66, {0, -66, 0}, 0);
+    body.view_yaw(Play::free, -66);
+    body.follow({0, -66, 0}, turned(0), 0, false, kFrame);
+    body.keep_view();
+    body.rest();
+    CHECK(same_angle(body.view_yaw(Play::held, 135), -66));
+    const Rotator inside = body.follow({0, 135, 0}, turned(0), 0, false, kFrame);
+    CHECK(same_angle(body.view_yaw(Play::free, inside.yaw), -66));
+}
+
 int main() {
     a_conversation_does_not_turn_the_player();
     a_scene_that_moves_the_character_may_turn_it();
@@ -247,5 +270,7 @@ int main() {
     follows_the_cameras_of_a_dialogue();
     recentring_turns_the_body_and_not_the_view();
     stays_close_to_the_body();
+    the_lean_of_the_game_does_not_move_the_body();
+    a_hiding_place_does_not_turn_the_player();
     return test_result();
 }

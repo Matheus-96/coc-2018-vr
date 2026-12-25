@@ -1,0 +1,61 @@
+# The reconstruction of the fire, in the mansion: goes in, uses its six clues with
+# the grip and goes out. Use it with -Explore
+# runner\scripts\reconstruction-requests.txt. Loads the first of the four slots,
+# that has to have the save of M03_S02. See docs/testes-no-jogo.md.
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+62       right a 1
+62.3     right a 0
+
+# The ring at the edges says that there is one. Both triggers, held, go in.
+78       capture ring
+79       left trigger 1
+79       right trigger 1
+81.5     capture entering
+85       left trigger 0
+85       right trigger 0
+91       capture inside
+
+92       head rot 0 -50 0
+94.6     right grip 1
+95       right grip 0
+96.8     capture shape
+101      head rot 0 -10 0
+103.6    right grip 1
+104      right grip 0
+105.8    capture hand
+110      head rot 0 -10 0
+112.6    right grip 1
+113      right grip 0
+114.8    capture clock
+119      head rot 0 -50 0
+121.6    right grip 1
+122      right grip 0
+123.8    capture lamp
+128      head rot 0 -10 0
+130.6    right grip 1
+131      right grip 0
+132.8    capture painting
+137      head rot 0 -50 0
+139.6    right grip 1
+140      right grip 0
+141.8    capture bottle
+
+# Out again: a video, and the dialogue that the clues change.
+146      head rot 0 0 0
+148      capture done
+149      left trigger 1
+149      right trigger 1
+154      left trigger 0
+154      right trigger 0
+158      capture video
+176      capture after

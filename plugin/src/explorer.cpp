@@ -296,6 +296,12 @@ Object* find_object(const std::string& path) {
             if (!object && matches(steps[0].name.substr(1), name_of(each)) && each->get_class()->find_function(L"K2_GetActorLocation")) object = each;
         });
     }
+    else if (steps[0].name.starts_with('%')) {
+        object = nullptr;
+        each_object([&](Object* each) {
+            if (!object && matches(steps[0].name.substr(1), name_of(each->get_outer()) + "/" + name_of(each))) object = each;
+        });
+    }
     else {
         auto* const type = find_class(steps[0].name);
         const auto found = instances(type);
@@ -451,8 +457,12 @@ void call_function(const Request& request, Lines& out) {
     std::list<std::wstring> texts;
     std::size_t given = 0;
     for (const auto* property : own_properties(function)) {
-        if (!property->is_param() || property->is_return_param() || property->is_out_param()) continue;
-        if (given == request.arguments.size() || !write_argument(property, values.data() + property->get_offset(), request.arguments[given++], texts)) {
+        if (!property->is_param() || property->is_return_param()) continue;
+        // Unreal marks what is passed by reference as an answer too, so those are
+        // only given when asked to.
+        const bool marked = given < request.arguments.size() && request.arguments[given].starts_with('&');
+        if (property->is_out_param() && !marked) continue;
+        if (given == request.arguments.size() || !write_argument(property, values.data() + property->get_offset(), request.arguments[given++].substr(marked), texts)) {
             out.push_back("not called: argument " + name_of(property) + " must be " + describe_type(property));
             return;
         }

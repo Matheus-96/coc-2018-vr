@@ -19,6 +19,7 @@ inline constexpr wchar_t kSettingsFile[] = L"coc2018vr.ini"; // in the profile o
 struct Settings {
     Hand main_hand = Hand::right;
     bool follow_head = true; // the character, see body.hpp
+    float crouch_depth = 40; // centimetres the head goes down to crouch, see crouch.hpp. 0 is never
     // The hands of the character at the controllers, see hands.hpp.
     bool hands = true;
     float hand_size = 100; // percent
@@ -57,6 +58,7 @@ struct Settings {
     bool depth_of_field = false;
     bool chromatic_aberration = false;
     bool camera_shake = false; // shakes, and the sway of walking
+    float sanity_effects = 50; // percent of the distortion of fear and lost sanity
 
     bool operator==(const Settings&) const = default;
 };

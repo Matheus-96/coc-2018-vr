@@ -40,6 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
 | `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
 | `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15. Com `-Without uevr`, 40, porque o roteiro começa logo depois da espera e o jogo precisa chegar ao título |
 | `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite, se o código de saída não for zero ou se houver relatório de erro novo |
+| `-Visible` | Abre o jogo em uma janela na tela do usuário, ainda sem som. **Só quando ele pedir.** A fila nunca usa |
 | `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
 | `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
 | `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
@@ -161,6 +162,41 @@ Todos os botões dos Touch, o ponteiro no menu, vídeo, diálogos no painel e em
 ## Roteiro `hands.txt`
 
 As mãos nos controles e o grip em gaveta, tábua, alavanca, cartaz e pessoa. Usa o mesmo save de `screens.txt`. Comando e conferências em [`maos.md`](maos.md).
+
+## Roteiro `reconstruction.txt`
+
+Entra na reconstrução do incêndio, usa as seis pistas e sai. Leva cerca de 3 min. O primeiro lugar precisa de um save da mansão, como o de `M03_S02` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\reconstruction.txt -Explore runner\scripts\reconstruction-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M03_S02 -Out out\game\reconstrucao
+```
+
+Em `explore.txt`, `IsOnRecon` deve ser `true` depois de entrar e depois das pistas, e `false` no fim. O que se vê está em [`mapa-do-jogo.md`](mapa-do-jogo.md).
+
+Para escolher a primeira resposta do diálogo que vem depois, abra com `-Keep` e mande `runner\scripts\reconstruction-choice.txt` com `-Next`. A resposta fica verde, e no fim aparecem as seis opções das pistas.
+
+## Roteiro `fear.txt`
+
+Dispara dois medos pelo código do jogo, com `sanity_effects` em 100, 50 e 0: o da morte e o de lugar fechado. Leva cerca de 3 min. O primeiro lugar precisa de um save dos túneis, como o de `M03_S03` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\fear.txt -Explore runner\scripts\fear-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M03_S03 -Out out\game\medo
+```
+
+Em `explore.txt`, `Thanatophobia` deve ser 1, 0,5 e 0 no primeiro medo, e `Claustrophobia` 1, 0 e 0 no segundo. `FADE` e `PANIC` ficam de fora: o número do material da folha muda de uma abertura para outra. O lugar é muito escuro: aumente o brilho das capturas para comparar.
+
+## Roteiros `crouch.txt`, `peek.txt` e `hide.txt`
+
+Agachar com o botão, com o corpo e sem espaço para levantar; espiar atrás de uma porta; entrar e sair de um armário. O primeiro abre o jogo e leva cerca de 4 min. Os outros dois continuam no mesmo jogo, nesta ordem, e levam 1 min cada um. O primeiro lugar precisa de um save da galeria, como o de `M06_S13_galeria` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Keep -Script runner\scripts\crouch.txt -Explore runner\scripts\crouch-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M06_S13_galeria -Out out\game\agachar
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\peek.txt -Explore runner\scripts\peek-requests.txt -Out out\game\espiar
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\hide.txt -Explore runner\scripts\hide-requests.txt -Out out\game\esconder
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
+```
+
+O que se espera em `explore.txt`, com os valores medidos, está em [`furtividade.md`](furtividade.md). `hide.txt` só vale uma vez por abertura do jogo: a ação de entrar muda de número, de `_C_0` para `_C_4`, depois da primeira saída.
 
 ## Roteiros que saem pelo menu
 

@@ -44,6 +44,17 @@ Vec3 turned_about_the_eyes(Vec3 head, Vec3 old_camera, Vec3 camera, float yaw, f
 // How much further than the reach the eyes are, horizontally from the body.
 Vec3 beyond_reach(Vec3 eyes);
 
+// How far the game leans the camera out from the character, which it leaves in
+// place. The camera is seen from the character, and the yaw is the one of the
+// character.
+class Lean {
+public:
+    Vec3 offset(Vec3 camera, float yaw, bool leaning);
+
+private:
+    Vec3 rest_; // of the camera, ahead and to the right
+};
+
 enum class Play {
     free, // the player moves the character
     held, // the game moves it for a moment, as in the opening of a door

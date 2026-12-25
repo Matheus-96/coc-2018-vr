@@ -67,6 +67,12 @@ Vec3 beyond_reach(Vec3 eyes) {
     return distance > kReach ? eyes * (1 - kReach / distance) : Vec3{};
 }
 
+Vec3 Lean::offset(Vec3 camera, float yaw, bool leaning) {
+    const Quat world = quat_from_rotator({0, yaw, 0});
+    if (!leaning) rest_ = flat(rotate(inverse(world), camera));
+    return flat(camera) - rotate(world, rest_);
+}
+
 void Body::start(float camera_yaw, Rotator control, float head_yaw) {
     *this = {};
     started_ = true;

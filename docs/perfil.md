@@ -66,6 +66,25 @@ O plugin prende a câmera ao personagem e só a move quando ela se afasta mais d
 
 `Bp_CamShake_Nervous_C`, disparado pela ferramenta de exploração, balança a câmera em cerca de ±0,4°. Com o plugin, 0,0° [obs]. Tremores gravados dentro da animação de uma cena não passam por ali e continuam [hip].
 
+## Medo e sanidade
+
+`sanity_effects`, de 0 a 100, é quanto sobra dos efeitos de medo e de perda de sanidade. Vem em 50. Com 100, tudo fica como no jogo. Medido na mansão, ao lado de uma vela, com os efeitos provocados pela ferramenta de exploração [obs]:
+
+| Efeito | 100 | 50 | 0 |
+|---|---|---|---|
+| Pânico máximo | Vista toda preta | Fumaça nas bordas, centro limpo | Some |
+| Claustrofobia | Imagem torta e escura, **diferente em cada olho** | Some | Some |
+| Escotofobia | Sem cor | Menos cor | Some |
+| Perda de sanidade máxima | Clarão e distorção, **diferente em cada olho** | Só um clarão fraco | Some |
+
+- As duas distorções giram em torno do meio da imagem dos dois olhos juntos [hip], então abaixo de 100 são desligadas em vez de reduzidas.
+- O plugin reduz os valores que o jogo escreve, depois do quadro do jogo e antes do desenho. Reduzir o peso dos materiais não serve: aparece uma fumaça branca [obs].
+- Os valores das fobias voltam ao que o jogo pôs quando o medo acaba: 0,5 durante, 1 depois e 0,5 no medo seguinte [obs].
+- **Com o medo que o próprio jogo dispara**, nos túneis (`fear.txt`), a opção também vale [obs]. O jogo escreve os valores a cada quadro, e o que chega ao desenho em 100, 50 e 0 é:
+  - Tanatofobia: `FADE` 1, 0,5 e 0. A fumaça das bordas e o escurecimento somem em 0.
+  - Claustrofobia: `Claustrophobia` 1, 0 e 0. Em 100, a imagem fica dobrada no olho esquerdo e escura do lado de fora de cada olho. Em 50, os dois olhos ficam como sem medo.
+- A vista branca ao entrar em uma reconstrução é do jogo, e esta opção não a muda.
+
 ## Vinheta
 
 `vignette = on` escurece as bordas enquanto o jogador anda ou gira **com o analógico**. Passos no quarto e virar a cabeça não a mostram. Vem desligada.
@@ -86,6 +105,7 @@ Como: capturas dos dois olhos do mesmo quadro, olhadas lado a lado e com brilho 
 | Caverna do sonho: grade, túnel, e andando com o lampião | S05 | Iguais. Sem par, só o que a grade, o lampião e o braço escondem |
 | Porto, nas quatro direções | `Retake_M02_S08_P` | Iguais. Visto com o vídeo de abertura no painel |
 | Hospital, nas quatro direções e no primeiro diálogo | `M04_S09_P` | Iguais. Sem par, só o brilho e as barras perto da janela |
+| Reconstrução do incêndio, da entrada à saída | `M03_S02_P` | Iguais: anel, névoa, pistas e vídeo |
 | Mansão, nas quatro direções | `M06_S13_P` | Um defeito no teto, **corrigido** |
 | Menu principal | `MainMenu_P` | Névoa diferente em cada olho, **corrigida** |
 
@@ -124,4 +144,5 @@ O roteiro `scenes.txt`, em [`testes-no-jogo.md`](testes-no-jogo.md), refaz a cav
 - Se a escala parece certa: altura das portas e do próprio corpo.
 - Se andar está confortável e se a parada da câmera não incomoda.
 - Se a coluna na emenda aparece.
+- Se 50 em `sanity_effects` conforta sem tirar a tensão, e se o branco ao entrar em uma reconstrução incomoda.
 - Se a vinheta ajuda, e se 60° é um bom tamanho para o que fica limpo.

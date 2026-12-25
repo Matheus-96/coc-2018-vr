@@ -288,9 +288,9 @@ void play(const Options& options, Turn& turn, const coc::sim::Script& script, Lo
     SetEnvironmentVariableW(L"COC2018VR_SIM_NEXT", session ? session->headset_file().c_str() : nullptr);
     const Loaded loaded{read_whole(options[L"--plugin"]), read_whole(headset_library(options[L"--headset"])), script};
 
-    Game game(options[L"--game"], kGameArguments, sound_note(options), std::ref(log));
+    Game game(options[L"--game"], kGameArguments, sound_note(options), options.has(L"--visible"), std::ref(log));
     game.wait_until("the window of the game did not open", kWindowSeconds, [&] { return game.has_window(); });
-    log("the window is open, on the hidden desktop");
+    log("the window is open");
     game.wait(std::stod(options[L"--settle"]));
 
     if (without == L"uevr") {
@@ -349,7 +349,7 @@ void restore(const Backup& backup, const Log& log) {
 
 // Windows only lets the sound of an open program be changed.
 void give_sound_back(const Options& options, const Log& log) {
-    Game game(options[L"--game"], kGameArguments, sound_note(options), std::ref(log));
+    Game game(options[L"--game"], kGameArguments, sound_note(options), options.has(L"--visible"), std::ref(log));
     game.wait_until("the game did not use the sound", kWindowSeconds, [&] { return game.has_sound(); });
     game.close();
 }
