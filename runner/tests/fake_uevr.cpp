@@ -5,6 +5,25 @@
 #include <fstream>
 #include <string>
 
+// Follows the scripts that come later, as the simulated headset does.
+DWORD WINAPI follow(void*) {
+    char next[1024]{};
+    if (!GetEnvironmentVariableA("COC2018VR_SIM_NEXT", next, sizeof(next))) return 0;
+    for (;; Sleep(50)) {
+        std::string script, out, explore;
+        {
+            std::ifstream file(next, std::ios::binary);
+            if (!file) continue;
+            std::getline(file, script);
+            std::getline(file, out);
+            std::getline(file, explore);
+        }
+        DeleteFileA(next);
+        std::ofstream(out + "\\seen.txt", std::ios::binary) << "script " << script << "\nexplore " << explore << "\n";
+        std::ofstream(out + "\\headset.log") << "00:00:01.000 script finished\n";
+    }
+}
+
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     char path[1024]{}, out[1024]{}, runtime[1024]{}, desktop[256]{}, explore[1024]{};
@@ -25,5 +44,6 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
     char mode[64]{};
     GetEnvironmentVariableA("FAKE_GAME", mode, sizeof(mode));
     if (std::string(mode).empty() || std::string(mode).starts_with("quits")) log << "00:00:01.000 script finished\n";
+    if (const HANDLE thread = CreateThread(nullptr, 0, follow, nullptr, 0, nullptr)) CloseHandle(thread);
     return TRUE;
 }

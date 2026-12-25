@@ -44,6 +44,7 @@ public:
     int eye_width = 2112;
     int eye_height = 2304;
     float refresh_rate = 72.0f;
+    bool has_size{}, has_rate{}; // said by the script, not the ones above
     std::vector<Capture> captures; // in order of time
     double end{};                  // when the last instruction is over
 

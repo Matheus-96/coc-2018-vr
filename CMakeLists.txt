@@ -89,7 +89,8 @@ configure_file(simulator/coc2018vr_headset.json coc2018vr_headset.json COPYONLY)
 add_library(runner STATIC
   runner/src/audio.cpp
   runner/src/backup.cpp
-  runner/src/game.cpp)
+  runner/src/game.cpp
+  runner/src/session.cpp)
 target_include_directories(runner PUBLIC runner/src)
 target_link_libraries(runner PUBLIC ole32 user32)
 

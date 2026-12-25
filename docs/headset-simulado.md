@@ -16,6 +16,8 @@ Para um teste no jogo, use `scripts\game.ps1`, que cuida do que está nesta seç
 | `COC2018VR_SIM_SCRIPT` | Caminho do roteiro. Sem ela, nada se mexe |
 | `COC2018VR_SIM_OUT` | Pasta de saída. Sem ela, `out\headset` do repositório |
 
+`COC2018VR_SIM_NEXT` é o caminho de um arquivo que, ao aparecer depois do fim de um roteiro, dá o seguinte: uma linha com o roteiro, uma com a pasta de saída e uma com os pedidos do `-Explore`, ou vazia. O simulador o apaga e recomeça o relógio e os arquivos. É o que o `game.ps1 -Next` usa.
+
 Nada é escrito no registro: o runtime OpenXR do sistema continua o mesmo, e os outros programas não são afetados.
 
 **O processo não pode estar elevado.** O loader da Khronos ignora `XR_RUNTIME_JSON` em processo de integridade alta e usa o runtime do sistema. O agente desta máquina roda elevado e na sessão 0; a tarefa agendada com `LogonType Interactive` e `RunLevel Limited` resolve os dois problemas. Se `headset.log` não aparecer, é a primeira coisa a conferir.
@@ -54,7 +56,7 @@ rate 72                      # quadros por segundo. Padrão: 72
 
 ## Saída
 
-Os arquivos são refeitos a cada processo, e as imagens que o roteiro pede são apagadas antes de começar: a que existir no fim é desta execução. Eles podem ser lidos com o jogo aberto. Encerrar o jogo à força perde no máximo o último segundo dos tempos e contagens.
+Os arquivos são refeitos a cada roteiro, e as imagens que o roteiro pede são apagadas antes de começar: a que existir no fim é desta execução. Eles podem ser lidos com o jogo aberto. Encerrar o jogo à força perde no máximo o último segundo dos tempos e contagens.
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -67,7 +69,7 @@ Os arquivos são refeitos a cada processo, e as imagens que o roteiro pede são 
 - Depois da última instrução, e com as imagens gravadas, sai no log a linha `script finished`. É o sinal de que o jogo pode ser fechado.
 - A captura espera o primeiro quadro com imagem depois do momento pedido. O log diz o momento real.
 - Capturas do jogo não vão para o repositório.
-- A DLL exporta `coc2018vr_script_time`, o momento atual do roteiro em segundos. A ferramenta de [`mapa-do-jogo.md`](mapa-do-jogo.md) a usa para seguir o mesmo relógio.
+- A DLL exporta `coc2018vr_script_time`, o momento atual do roteiro em segundos, e `coc2018vr_script_number`, que muda quando outro roteiro começa. A ferramenta de [`mapa-do-jogo.md`](mapa-do-jogo.md) a usa para seguir o mesmo relógio.
 - Transparências saem um pouco mais escuras que no headset, porque a mistura é feita sobre as cores já codificadas.
 - A captura copia a imagem da placa de vídeo e atrasa o quadro em que acontece. Descarte esse quadro ao medir tempo.
 

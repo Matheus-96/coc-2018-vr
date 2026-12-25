@@ -18,6 +18,12 @@ Recorder::Recorder(std::filesystem::path directory) : directory_(std::move(direc
     flush();
 }
 
+Recorder::~Recorder() {
+    for (std::FILE* const file : {log_, frames_, haptics_}) {
+        if (file) std::fclose(file);
+    }
+}
+
 // Others may read the file while the game runs.
 std::FILE* Recorder::open(const wchar_t* name) const {
     return _wfsopen((directory_ / name).c_str(), L"w", _SH_DENYWR);
