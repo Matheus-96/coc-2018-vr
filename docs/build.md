@@ -83,6 +83,7 @@ Arquivo opcional: `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini`, com uma o
 | Opção | Valores | Padrão | Efeito |
 |---|---|---|---|
 | `main_hand` | `left`, `right` | `right` | Mão principal. `left` troca os dois Touch. Ver [`controles.md`](controles.md) |
+| `inspect_by_hand` | `on`, `off` | `on` | O objeto inspecionado gira com a mão principal. Ver [`inspecao.md`](inspecao.md) |
 | `dialogue_3d`, `scene_3d` | `on`, `off` | `off` | Diálogos e cenas em 3D, e não no painel. Ver [`painel.md`](painel.md) |
 | `follow_head` | `on`, `off` | `on` | O personagem acompanha a cabeça e os passos. Ver [`corpo.md`](corpo.md) |
 | `panel_distance`, `panel_height`, `panel_curve`, `panel_background`, `panel_follow` | | `2`, `1.5`, `60`, `85`, `35` | Forma do painel, fundo escuro e folga antes de ele acompanhar a cabeça. Ver [`painel.md`](painel.md) |

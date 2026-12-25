@@ -38,9 +38,9 @@ O cálculo está em `plugin/src/inspect.*`, com testes sem o jogo. `inspecting.*
 ## Pistas e pontos do objeto
 
 - A inspeção aberta pelo mundo (o sapato da Sarah, capítulo 3) mostra o texto de descrição à direita, legível na captura [obs].
-- Ao sair dela, depois de girar o sapato com a mão, o objeto do mundo passa a `bInspected = true` [obs]. Ele tem `bAutoAddClue = true` [obs]. Depois, o sapato aparece na aba de pistas do arquivo da investigação, com o nome e a descrição [obs].
+- Ao sair dela, depois de girar o sapato com a mão, o objeto do mundo passa a `bInspected = true` [obs]. Ele tem `bAutoAddClue = true` [obs]. Depois, o sapato aparece na aba de pistas do arquivo da investigação, com o nome e a descrição [obs]. O aviso `New clue memorized` aparece ao sair [obs].
 - Os pontos do sapato (`CyaInspectionPointComponent` `Dent` e `Blood`) giram junto com a mão: a posição deles no mundo muda [obs].
-- **Nenhum ponto apareceu como descoberto**: não houve marca, texto novo nem aviso em 60 orientações, 30 delas capturadas, abrindo pelo inventário e pelo mundo [obs].
+- **Nenhum ponto apareceu como descoberto**: não houve marca, texto novo nem aviso em 60 orientações, 30 delas capturadas, abrindo pelo inventário e pelo mundo [obs]. Com `inspect_by_hand = off` e só o analógico, também não, em uma volta inteira de 8 posições [obs]. O analógico só gira o sapato para os lados [obs].
 - Nos arquivos do jogo, só o sapato tem componentes de ponto. O `InspectionPointManager`, que trata os pontos, é usado pelas fichas `*_Analyse`, que não têm pontos, e a ficha do sapato não o usa. Parece um recurso que não chegou ao jogo [hip].
 
 ## Para repetir
