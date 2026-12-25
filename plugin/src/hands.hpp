@@ -4,6 +4,7 @@
 // Everything is in the space of the mesh, in Unreal's axes and units.
 #pragma once
 
+#include "arms.hpp"
 #include "body.hpp"
 #include "math.hpp"
 
@@ -25,16 +26,21 @@ struct Bone {
 };
 static_assert(sizeof(Bone) == 48);
 
-inline constexpr int kLeft = 0, kRight = 1; // of anything there are two of
-
 // Which bones matter, by their place in the mesh. Every outfit has its own.
 struct HandBones {
     int hand = -1;
     std::array<std::array<int, 3>, 5> fingers{}; // the thumb first, from the palm to the tip
 };
+struct ArmBones {
+    int clavicle = -1, upper = -1, fore = -1;
+    // They only turn around the bone they are named after, for the skin. Those of
+    // the forearm have the cuff, and the forearm itself the sleeve at the elbow.
+    std::array<int, 2> upper_twists{}, fore_twists{};
+};
 struct Skeleton {
     int count = 0;
     std::array<HandBones, 2> hands;
+    std::optional<std::array<ArmBones, 2>> arms; // if both are all there
     std::vector<int> others; // to fold away
     std::vector<int> sides; // of each of the others, the hand it goes to
     std::vector<int> carried; // by a hand, but not a finger
@@ -67,8 +73,10 @@ struct HandOffset {
 // Both in the axes of the controller.
 Pose adjusted(Pose grip, const HandOffset& offset, int side);
 
-// Changes the pose of the animation. A hand without a place folds away too.
-void pose_hands(std::span<Bone> bones, const Skeleton& skeleton, const std::array<std::optional<HandPose>, 2>& hands);
+// Changes the pose of the animation. With shoulders, arms go from them to the
+// hands, and one without a place for its hand stays as the game has it. Without
+// them, only the hands are left, and one without a place folds away too.
+void pose_hands(std::span<Bone> bones, const Skeleton& skeleton, const std::array<std::optional<HandPose>, 2>& hands, const std::optional<Shoulders>& shoulders = {});
 
 // Closes and opens the fingers in a moment, and not at once.
 class Fingers {

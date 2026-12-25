@@ -76,6 +76,8 @@ void parsing() {
     for (const char* bad : {"hand_size = 10", "hand_up = 21", "hand_roll = 200", "hands = left"}) {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
+    CHECK((Settings{}.arms && parse_settings("arms = off\narm_size = 90").settings == Settings{.arms = false, .arm_size = 90}));
+    CHECK(parse_settings("arm_size = 40").settings == Settings{} && warnings("arm_size = 40") == 1);
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);
 

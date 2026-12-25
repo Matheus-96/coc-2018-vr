@@ -18,6 +18,7 @@ using Object = API::UObject;
 
 constexpr int kMaximumBones = 1024;
 constexpr std::uint8_t kInWorld = 0, kInMesh = 2; // ERelativeTransformSpace
+constexpr float kMeshFaces = 90; // degrees, from the X of the mesh to where the character looks
 constexpr float kNudge = 0.002f; // units
 
 std::string narrow(const std::wstring& text) {
@@ -126,7 +127,7 @@ bool PlayerHands::find_bones(Object* leader) {
         skeleton_.reset();
         return false;
     }
-    api->log_info("[coc2018vr] hands: on, a mesh with %d bones", skeleton_->count);
+    api->log_info("[coc2018vr] hands: on, a mesh with %d bones%s", skeleton_->count, skeleton_->arms ? "" : " and no whole arms, which stay hidden");
     return true;
 }
 
@@ -248,6 +249,17 @@ void PlayerHands::draw(Vec3 camera, Rotator turn, const Tracking& room) {
         hands[side] = HandPose{rotate(back, grip.position - component.position), back * grip.rotation, settings_.hand_size / 100 * units, grasps_[side]};
     }
 
+    std::optional<Shoulders> shoulders;
+    if (settings_.arms) {
+        const coc::Pose head = room_from_headset(headset(), room);
+        const Quat body = component.rotation * quat_from_rotator({0, kMeshFaces, 0});
+        shoulders = shoulders_under({camera + rotate(around, head.position), around * head.rotation}, body, room.units_per_meter);
+        for (Vec3& shoulder : shoulders->at) shoulder = rotate(back, shoulder - component.position);
+        shoulders->body = rotate(back, shoulders->body - component.position);
+        shoulders->chest = back * shoulders->chest;
+        shoulders->size = settings_.arm_size / 100 * units;
+    }
+
     const auto lists = poses(leader_);
     for (std::size_t i = 0; i < poses_.size(); ++i) {
         Pose& pose = poses_[i];
@@ -259,7 +271,7 @@ void PlayerHands::draw(Vec3 camera, Rotator turn, const Tracking& room) {
         const bool ours = pose.data == data && std::memcmp(data, pose.after.data(), bones.size_bytes()) == 0;
         if (!ours) pose.before.assign(bones.begin(), bones.end());
         pose.after = pose.before;
-        pose_hands(pose.after, *skeleton_, hands);
+        pose_hands(pose.after, *skeleton_, hands, shoulders);
         std::ranges::copy(pose.after, data);
         pose.data = data;
     }

@@ -20,6 +20,31 @@ Vec3 cross(Vec3 a, Vec3 b) {
 float dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 float length(Vec3 v) { return std::sqrt(dot(v, v)); }
 
+Vec3 unit(Vec3 v) {
+    const float size = length(v);
+    return size > 1e-4f ? v * (1 / size) : Vec3{};
+}
+
+Quat quat_from_axes(Vec3 x, Vec3 y) {
+    const Vec3 z = cross(x, y);
+    const float trace = x.x + y.y + z.z;
+    Quat q;
+    if (trace > 0) {
+        const float s = std::sqrt(trace + 1) * 2;
+        q = {(y.z - z.y) / s, (z.x - x.z) / s, (x.y - y.x) / s, s / 4};
+    } else if (x.x > y.y && x.x > z.z) {
+        const float s = std::sqrt(1 + x.x - y.y - z.z) * 2;
+        q = {s / 4, (y.x + x.y) / s, (z.x + x.z) / s, (y.z - z.y) / s};
+    } else if (y.y > z.z) {
+        const float s = std::sqrt(1 + y.y - x.x - z.z) * 2;
+        q = {(y.x + x.y) / s, s / 4, (z.y + y.z) / s, (z.x - x.z) / s};
+    } else {
+        const float s = std::sqrt(1 + z.z - x.x - y.y) * 2;
+        q = {(z.x + x.z) / s, (z.y + y.z) / s, s / 4, (x.y - y.x) / s};
+    }
+    return q;
+}
+
 Quat operator*(Quat a, Quat b) {
     return {
         a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,

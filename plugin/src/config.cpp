@@ -31,6 +31,7 @@ std::string lower(std::string_view text) {
 constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"follow_head", &Settings::follow_head},
     {"hands", &Settings::hands},
+    {"arms", &Settings::arms},
     {"grip_uses", &Settings::grip_uses},
     {"inspect_by_hand", &Settings::inspect_by_hand},
     {"dialogue_3d", &Settings::dialogue_3d},
@@ -58,6 +59,7 @@ constexpr Number kNumbers[] = {
     {"turn_angle", &Settings::turn_angle, 10, 90, "turn_angle must be a number from 10 to 90"},
     {"vignette_angle", &Settings::vignette_angle, 30, 100, "vignette_angle must be a number from 30 to 100"},
     {"hand_size", &Settings::hand_size, 50, 150, "hand_size must be a number from 50 to 150"},
+    {"arm_size", &Settings::arm_size, 50, 150, "arm_size must be a number from 50 to 150"},
     {"hand_forward", &Settings::hand_forward, -20, 20, "hand_forward must be a number from -20 to 20"},
     {"hand_out", &Settings::hand_out, -20, 20, "hand_out must be a number from -20 to 20"},
     {"hand_up", &Settings::hand_up, -20, 20, "hand_up must be a number from -20 to 20"},

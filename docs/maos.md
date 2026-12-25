@@ -10,11 +10,11 @@ O headset simulado não prova conforto, escala nem se a mão está no ângulo ce
 |---|---|
 | Mãos | As do próprio personagem, com a roupa e o sangue que ele tiver, onde estão os controles [obs] |
 | Dedos | O gatilho fecha o indicador e o grip fecha os outros, em 0,1 s [obs] |
-| Resto do corpo | Some, inclusive os braços. O cotovelo calculado é do lote 4 |
+| Resto do corpo | Some, menos os braços: ver [`bracos.md`](bracos.md) |
 | Item na mão | O que o jogo põe na mão, como o isqueiro e o lampião, segue a mão com a luz dele. Os dedos ficam como o jogo os põe em volta do item [obs] |
 | Painel | As mãos somem com ele aberto e voltam ao fechar [obs] |
 | Sequência especial | O jogo mostra os braços dele, com a animação |
-| Controle desligado | A mão dele some [hip] |
+| Controle desligado | O braço dele fica como o jogo o anima, ao lado do corpo [obs]. Com `arms = off`, a mão some [hip] |
 | Abrir uma porta | As mãos continuam nos controles, e a animação do jogo não aparece [obs] |
 
 ## Usar com o grip
@@ -51,7 +51,7 @@ Os ajustes são os da mão direita, e a esquerda os espelha.
 - **A malha visível não tem pose própria.** `FirstPersonMesh` copia a de `CharacterMesh0`, o corpo escondido, por `MasterPoseComponent` [obs].
 - A pose final são duas listas de 156 transformações de 48 bytes, no espaço da malha. Elas não são propriedades: vêm 16 bytes depois de `SkeletalMesh` no componente [obs]. O mod confere se batem com o que `GetSocketTransform` responde. Se não baterem, escreve uma linha no log e deixa o corpo do jogo.
 - Quando o UEVR pede a câmera de cada olho, a animação do quadro já terminou e o desenho ainda não começou. É aí que o mod troca a pose. Antes do quadro seguinte, devolve a do jogo, porque a câmera dele lê o osso `Dummy_Camera`.
-- As mãos ficam com o tamanho normal e os outros ossos encolhem a zero dentro do pulso.
+- As mãos ficam com o tamanho normal. Com `arms = off`, os outros ossos encolhem a zero dentro do pulso.
 - A posição da mão no controle sai dos ossos dos dedos, não de números fixos, para valer em qualquer roupa e personagem.
 - Os dedos dobram em torno do eixo -Z de cada osso, nas duas mãos [obs].
 - O item preso ao encaixe só é recalculado quando se mexe. O mod o move 0,002 cm por quadro.

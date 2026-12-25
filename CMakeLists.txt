@@ -44,6 +44,7 @@ endforeach()
 
 # Logic that needs neither the game nor UEVR.
 add_library(core STATIC
+  plugin/src/arms.cpp
   plugin/src/body.cpp
   plugin/src/caption.cpp
   plugin/src/config.cpp
@@ -109,6 +110,10 @@ enable_testing()
 add_executable(math_test plugin/tests/math_test.cpp)
 target_link_libraries(math_test PRIVATE core)
 add_test(NAME math COMMAND math_test)
+
+add_executable(arms_test plugin/tests/arms_test.cpp)
+target_link_libraries(arms_test PRIVATE core)
+add_test(NAME arms COMMAND arms_test)
 
 add_executable(config_test plugin/tests/config_test.cpp)
 target_link_libraries(config_test PRIVATE core)

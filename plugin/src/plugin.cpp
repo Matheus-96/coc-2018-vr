@@ -275,7 +275,7 @@ private:
                       settings_.panel_distance, settings_.panel_height, settings_.panel_curve, settings_.panel_background, settings_.panel_follow);
         const auto word = [](bool on) { return on ? "on" : "off"; };
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
-        api->log_info("[coc2018vr] config: hands=%s grip_uses=%s inspect_by_hand=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.grip_uses), word(settings_.inspect_by_hand),
+        api->log_info("[coc2018vr] config: hands=%s arms=%s arm_size=%g grip_uses=%s inspect_by_hand=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.arms), settings_.arm_size, word(settings_.grip_uses), word(settings_.inspect_by_hand),
                       settings_.hand_size, settings_.hand_forward, settings_.hand_out, settings_.hand_up, settings_.hand_pitch, settings_.hand_yaw, settings_.hand_roll);
         api->log_info("[coc2018vr] config: subtitles=%s subtitle_distance=%g subtitle_angle=%g subtitle_size=%g subtitle_follow=%g crosshair=%s prompts=%s hud_follow=%g",
                       word(settings_.subtitles), settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_size, settings_.subtitle_follow,

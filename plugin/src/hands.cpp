@@ -13,32 +13,6 @@ constexpr float kAlongPalm = 7.5f, kOffPalm = 3.0f;
 // How much each joint bends when closed, in degrees, from the palm to the tip.
 constexpr std::array<float, 3> kThumb{8, 25, 35}, kFinger{50, 70, 45};
 
-Vec3 unit(Vec3 v) {
-    const float size = length(v);
-    return size > 1e-4f ? v * (1 / size) : Vec3{};
-}
-
-// The rotation that has these as its X and Y axes.
-Quat from_axes(Vec3 x, Vec3 y) {
-    const Vec3 z = cross(x, y);
-    const float trace = x.x + y.y + z.z;
-    Quat q;
-    if (trace > 0) {
-        const float s = std::sqrt(trace + 1) * 2;
-        q = {(y.z - z.y) / s, (z.x - x.z) / s, (x.y - y.x) / s, s / 4};
-    } else if (x.x > y.y && x.x > z.z) {
-        const float s = std::sqrt(1 + x.x - y.y - z.z) * 2;
-        q = {s / 4, (y.x + x.y) / s, (z.x + x.z) / s, (y.z - z.y) / s};
-    } else if (y.y > z.z) {
-        const float s = std::sqrt(1 + y.y - x.x - z.z) * 2;
-        q = {(y.x + x.y) / s, s / 4, (z.y + y.z) / s, (z.x - x.z) / s};
-    } else {
-        const float s = std::sqrt(1 + z.z - x.x - y.y) * 2;
-        q = {(z.x + x.z) / s, (z.y + y.z) / s, s / 4, (x.y - y.x) / s};
-    }
-    return q;
-}
-
 Bone relative(const Bone& child, const Bone& parent) {
     const Quat back = inverse(parent.rotation);
     Bone result = child;
@@ -64,13 +38,29 @@ Bone hand_at(const HandPose& pose, const Bone& hand, const Bone& index, const Bo
     thumb = unit(thumb - along * dot(thumb, along));
     // A closed hand holds the controller with its thumb forward, the fingers
     // down, and the palm to the other hand.
-    const Quat from = from_axes(along, thumb), to = from_axes({0, 0, -1}, {1, 0, 0});
+    const Quat from = quat_from_axes(along, thumb), to = quat_from_axes({0, 0, -1}, {1, 0, 0});
     const Vec3 palm = side == kLeft ? cross(thumb, along) : cross(along, thumb);
     Bone result = hand;
     result.rotation = pose.rotation * to * inverse(from);
     result.position = pose.grip - rotate(result.rotation, (along * kAlongPalm + palm * kOffPalm) * pose.size);
     result.scale = {pose.size, pose.size, pose.size};
     return result;
+}
+
+std::array<int, 7> all_of(const ArmBones& arm) {
+    return {arm.clavicle, arm.upper, arm.fore, arm.upper_twists[0], arm.upper_twists[1], arm.fore_twists[0], arm.fore_twists[1]};
+}
+
+void pose_arm(std::span<Bone> bones, const ArmBones& bones_of, const Arm& arm, float size) {
+    const auto put = [&](int bone, Vec3 position, Quat rotation) {
+        bones[bone].position = position;
+        bones[bone].rotation = rotation;
+        bones[bone].scale = {size, size, size};
+    };
+    put(bones_of.upper, arm.shoulder, arm.upper);
+    put(bones_of.fore, arm.elbow, arm.fore);
+    for (const int bone : bones_of.upper_twists) put(bone, arm.shoulder, arm.upper);
+    for (const int bone : bones_of.fore_twists) put(bone, arm.elbow, arm.twisted);
 }
 
 } // namespace
@@ -105,6 +95,15 @@ std::optional<Skeleton> find_skeleton(const std::vector<std::string>& names, con
             }
         }
     }
+    std::array<ArmBones, 2> arms;
+    bool whole = true;
+    for (const int side : {kLeft, kRight}) {
+        const std::string letter = side == kLeft ? "L" : "R", start = "Bip001-" + letter;
+        arms[side] = {find(start + "-Clavicle"), find(start + "-UpperArm"), find(start + "-Forearm"),
+                      {find(start + "UpArmTwist"), find("b_" + letter + "_UpArmTwist")}, {find(start + "-ForeTwist"), find("b_" + letter + "_ForeTwist")}};
+        whole = whole && std::ranges::none_of(all_of(arms[side]), [](int bone) { return bone < 0; });
+    }
+    if (whole) result.arms = arms;
     const int left_arm = find("Bip001-L-Clavicle"), camera = find("Dummy_Camera");
     for (int i = 0; i < result.count; ++i) {
         const bool left = below(i, result.hands[kLeft].hand), right = below(i, result.hands[kRight].hand);
@@ -126,8 +125,17 @@ Pose adjusted(Pose grip, const HandOffset& offset, int side) {
     return {grip.position + rotate(grip.rotation, {offset.move.x, offset.move.y * mirror, offset.move.z}), grip.rotation * turn};
 }
 
-void pose_hands(std::span<Bone> bones, const Skeleton& skeleton, const std::array<std::optional<HandPose>, 2>& hands) {
+void pose_hands(std::span<Bone> bones, const Skeleton& skeleton, const std::array<std::optional<HandPose>, 2>& hands, const std::optional<Shoulders>& shoulders) {
     if (static_cast<int>(bones.size()) != skeleton.count) return;
+    const bool with_arms = shoulders && skeleton.arms;
+    std::array<std::array<Bone, 7>, 2> old_arms;
+    std::array<Vec3, 2> old_wrists;
+    std::array<std::optional<Arm>, 2> arms;
+    for (const int side : {kLeft, kRight}) {
+        if (!with_arms) break;
+        std::ranges::transform(all_of((*skeleton.arms)[side]), old_arms[side].begin(), [&](int bone) { return bones[bone]; });
+        old_wrists[side] = bones[skeleton.hands[side].hand].position;
+    }
     std::array<Vec3, 2> wrists;
     for (const int side : {kLeft, kRight}) {
         const HandBones& hand = skeleton.hands[side];
@@ -155,22 +163,47 @@ void pose_hands(std::span<Bone> bones, const Skeleton& skeleton, const std::arra
         }
         bones[hand.hand] = now;
     }
+    const auto fold = [&](int bone, Vec3 where) {
+        bones[bone].position = where;
+        bones[bone].scale = {};
+    };
+    if (with_arms) {
+        std::array<Vec3, 2> ends;
+        for (const int side : {kLeft, kRight}) {
+            const auto& old = old_arms[side]; // the clavicle, the arm and the forearm come first
+            ends[side] = old[1].position;
+            if (!hands[side]) continue;
+            const Bone& hand = bones[skeleton.hands[side].hand];
+            arms[side] = solve_arm(shoulders->at[side], hand.position, hand.rotation, length(old[2].position - old[1].position) * shoulders->size,
+                                   length(old_wrists[side] - old[2].position) * shoulders->size, shoulders->chest, side);
+            ends[side] = arms[side]->shoulder;
+        }
+        // The skin of the shoulders goes on to the body, so the arms seem to come
+        // from behind the player, also when a far hand takes the shoulder along.
+        for (const int bone : skeleton.others) fold(bone, shoulders->body);
+        for (const int side : {kLeft, kRight}) {
+            const ArmBones& bones_of_arm = (*skeleton.arms)[side];
+            if (arms[side]) pose_arm(bones, bones_of_arm, *arms[side], shoulders->size);
+            else {
+                const auto all = all_of(bones_of_arm);
+                for (std::size_t i = 0; i < all.size(); ++i) bones[all[i]] = old_arms[side][i];
+            }
+            fold(bones_of_arm.clavicle, ends[side]);
+        }
+        return;
+    }
     // A hand that is not there goes, with what is left of the body, into the other.
     if (!hands[kLeft]) wrists[kLeft] = wrists[kRight];
     if (!hands[kRight]) wrists[kRight] = wrists[kLeft];
-    const auto fold = [&](int bone, int side) {
-        bones[bone].position = wrists[side];
-        bones[bone].scale = {};
-    };
-    for (std::size_t i = 0; i < skeleton.others.size(); ++i) fold(skeleton.others[i], skeleton.sides[i]);
+    for (std::size_t i = 0; i < skeleton.others.size(); ++i) fold(skeleton.others[i], wrists[skeleton.sides[i]]);
     for (const int side : {kLeft, kRight}) {
         if (hands[side]) continue;
-        fold(skeleton.hands[side].hand, side);
+        fold(skeleton.hands[side].hand, wrists[side]);
         for (const auto& finger : skeleton.hands[side].fingers) {
-            for (const int bone : finger) fold(bone, side);
+            for (const int bone : finger) fold(bone, wrists[side]);
         }
         for (std::size_t i = 0; i < skeleton.carried.size(); ++i) {
-            if (skeleton.carried_by[i] == side) fold(skeleton.carried[i], side);
+            if (skeleton.carried_by[i] == side) fold(skeleton.carried[i], wrists[side]);
         }
     }
 }

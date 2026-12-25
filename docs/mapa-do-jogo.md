@@ -73,7 +73,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 - A malha muda com a roupa: `SKM_private` no sonho (156 ossos), `SKM_private_coat` no porto e na galeria. Não guarde o nome dela.
 - A referência do corpo à câmera é o osso `Dummy_Camera`.
 - `FirstPersonMesh` não tem pose própria: copia a de `CharacterMesh0`, por `MasterPoseComponent` [obs].
-- Os braços originais somem com o mod, que escreve a pose. Ver [`maos.md`](maos.md).
+- O mod escreve a pose dos braços e das mãos. Ver [`bracos.md`](bracos.md) e [`maos.md`](maos.md).
 
 ## Câmera
 

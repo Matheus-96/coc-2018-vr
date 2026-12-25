@@ -76,6 +76,8 @@ Abra `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini` no Bloco de Notas. Pode
 | `main_hand` | `right` ou `left` | Mão principal. `left` espelha todos os controles. Padrão: `right` |
 | `inspect_by_hand` | `on` ou `off` | O objeto inspecionado gira com a mão. Padrão: `on` |
 | `hands` | `on` ou `off` | As mãos do personagem nos controles. Padrão: `on` |
+| `arms` | `on` ou `off` | Os braços, até os ombros. `off` deixa só as mãos. Padrão: `on` |
+| `arm_size` | 50 a 150 | Tamanho dos braços, em %. Padrão: 100 |
 | `hand_pitch`, `hand_forward` e outras | | Acertam a mão no controle. Ver [`maos.md`](maos.md) |
 | `dialogue_3d` | `on` ou `off` | Diálogos em volta de você, e não no painel. Padrão: `off` |
 | `scene_3d` | `on` ou `off` | O mesmo para as cenas em que o jogo toma a câmera. Padrão: `off` |

@@ -163,6 +163,10 @@ Todos os botões dos Touch, o ponteiro no menu, vídeo, diálogos no painel e em
 
 As mãos nos controles e o grip em gaveta, tábua, alavanca, cartaz e pessoa. Usa o mesmo save de `screens.txt`. Comando e conferências em [`maos.md`](maos.md).
 
+## Roteiro `arms.txt`
+
+Os braços em várias posições, os tamanhos, um controle desligado, a pausa e o isqueiro na mão. Usa o mesmo save de `screens.txt`. Comando e conferências em [`bracos.md`](bracos.md).
+
 ## Roteiro `reconstruction.txt`
 
 Entra na reconstrução do incêndio, usa as seis pistas e sai. Leva cerca de 3 min. O primeiro lugar precisa de um save da mansão, como o de `M03_S02` nos saves de teste.

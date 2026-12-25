@@ -30,11 +30,13 @@ Vec3 operator*(Vec3 v, float scale);
 Vec3 cross(Vec3 a, Vec3 b);
 float dot(Vec3 a, Vec3 b);
 float length(Vec3 v);
+Vec3 unit(Vec3 v); // zero if it has no direction
 
 // The rotation that applies b first, then a.
 Quat operator*(Quat a, Quat b);
 Quat inverse(Quat q);
 Vec3 rotate(Quat q, Vec3 v);
+Quat quat_from_axes(Vec3 x, Vec3 y); // the rotation that has these as its X and Y
 
 Quat quat_from_rotator(Rotator r);
 // Looking straight up or down, yaw and roll are the same motion: roll is

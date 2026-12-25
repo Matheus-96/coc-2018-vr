@@ -23,6 +23,8 @@ struct Settings {
     // The hands of the character at the controllers, see hands.hpp.
     bool hands = true;
     float hand_size = 100; // percent
+    bool arms = true; // from the shoulders to the hands, see arms.hpp
+    float arm_size = 100; // percent
     float hand_forward = 0, hand_out = 0, hand_up = 0; // centimetres, out is away from the other hand
     float hand_pitch = 0, hand_yaw = 0, hand_roll = 0; // degrees, of the right one
     bool grip_uses = true; // what the hand is at, or points at, see reach.hpp

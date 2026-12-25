@@ -93,6 +93,80 @@ void holds_the_controllers() {
     }
 }
 
+// The same with whole arms, that hang and are a little bent.
+Mesh mesh_with_arms() {
+    Mesh m = mesh();
+    Mesh result;
+    result.add("Root", -1, {});
+    result.add("Bip001-Head", 0, {0, 0, 160});
+    result.add("Dummy_Camera", 1, {10, 0, 165});
+    for (const float side : {-1.0f, 1.0f}) {
+        const std::string letter = side < 0 ? "L" : "R", start = "Bip001-" + letter;
+        const int clavicle = result.add(start + "-Clavicle", 0, {0, side * 3, 142});
+        const int upper = result.add(start + "-UpperArm", clavicle, {0, side * 17, 140});
+        const int fore = result.add(start + "-Forearm", upper, {0, side * 17, 114});
+        for (const std::string& name : {start + "UpArmTwist", "b_" + letter + "_UpArmTwist"}) result.add(name, upper, {0, side * 17, 140});
+        for (const std::string& name : {start + "-ForeTwist", "b_" + letter + "_ForeTwist"}) result.add(name, fore, {0, side * 17, 114});
+        const int first = m.find(start + "-Hand"), hand = static_cast<int>(result.names.size());
+        for (int i = first; i < first + 17; ++i) {
+            Bone bone = m.bones[i];
+            result.add(m.names[i], i == first ? fore : hand + m.parents[i] - first, bone.position + (Vec3{25, side * 17, 114} - m.bones[first].position), bone.rotation);
+        }
+    }
+    return result;
+}
+
+void joins_the_hands_to_the_shoulders() {
+    const Mesh m = mesh_with_arms();
+    const auto skeleton = *find_skeleton(m.names, m.parents);
+    CHECK(skeleton.arms.has_value());
+    CHECK(!find_skeleton(mesh().names, mesh().parents)->arms);
+    if (!skeleton.arms) return;
+    const std::array<std::optional<HandPose>, 2> hands{HandPose{{30, -20, 125}, {}, 1.1f}, HandPose{{30, 20, 125}, {}, 1.1f}};
+    for (const float size : {1.0f, 0.8f}) {
+        const Shoulders shoulders{{Vec3{-5, -17, 140}, Vec3{-5, 17, 140}}, {}, {-30, 0, 140}, size};
+        Mesh alone = m, posed = m;
+        pose_hands(alone.bones, skeleton, hands);
+        pose_hands(posed.bones, skeleton, hands, shoulders);
+        for (const std::string letter : {"L", "R"}) {
+            const std::string start = "Bip001-" + letter;
+            const Bone &upper = posed.at(start + "-UpperArm"), &fore = posed.at(start + "-Forearm"), &hand = posed.at(start + "-Hand");
+            // The hands are as they are without arms.
+            for (const char* bone : {"-Hand", "-Finger12", "-Finger01"}) CHECK(near(posed.at(start + bone).position, alone.at(start + bone).position));
+            CHECK(close_to(length(fore.position - upper.position), 26 * size, 2e-2f) && close_to(length(hand.position - fore.position), 25 * size, 2e-2f));
+            CHECK(close_to(upper.scale.x, size) && close_to(fore.scale.x, size) && close_to(hand.scale.x, 1.1f));
+            CHECK(near(posed.at("b_" + letter + "_ForeTwist").position, fore.position) && near(posed.at(start + "UpArmTwist").position, upper.position));
+            CHECK(length(posed.at(start + "-Clavicle").scale) == 0 && near(posed.at(start + "-Clavicle").position, upper.position));
+        }
+        CHECK(length(posed.at("Bip001-Head").scale) == 0 && near(posed.at("Bip001-Head").position, shoulders.body));
+        CHECK(near(posed.at("Dummy_Camera").position, {10, 0, 165}) && posed.at("Dummy_Camera").scale.x == 1);
+    }
+    // Turning the hands turns the cuffs, and leaves the elbows.
+    const Quat turn = quat_from_rotator({0, 0, 60});
+    Mesh rest = m, turned = m;
+    pose_hands(rest.bones, skeleton, {HandPose{{30, -20, 125}}, HandPose{{30, 20, 125}}}, Shoulders{});
+    pose_hands(turned.bones, skeleton, {HandPose{rest.at("Bip001-L-Hand").position, turn}, HandPose{rest.at("Bip001-R-Hand").position, turn}}, Shoulders{});
+    for (const std::string letter : {"L", "R"}) {
+        const std::string start = "Bip001-" + letter;
+        const auto side = [&](const Mesh& mesh, const std::string& bone) { return rotate(inverse(mesh.at(start + "-Forearm").rotation) * mesh.at(bone).rotation, {0, 1, 0}); };
+        CHECK(length(side(rest, start + "-ForeTwist") - side(turned, start + "-ForeTwist")) > 0.5f);
+        CHECK(near(side(turned, start + "-ForeTwist"), side(turned, "b_" + letter + "_ForeTwist")));
+        // The hinge stays across the arm.
+        const Quat bend = inverse(turned.at(start + "-UpperArm").rotation) * turned.at(start + "-Forearm").rotation;
+        CHECK(close_to(bend.x, 0) && close_to(bend.y, 0));
+    }
+}
+
+void leaves_the_arm_of_a_missing_hand_to_the_game() {
+    const Mesh m = mesh_with_arms();
+    const auto skeleton = *find_skeleton(m.names, m.parents);
+    Mesh posed = m;
+    pose_hands(posed.bones, skeleton, {std::nullopt, HandPose{{30, 20, 125}}}, Shoulders{{Vec3{-5, -17, 140}, Vec3{-5, 17, 140}}, {}});
+    for (const char* bone : {"Bip001-L-UpperArm", "Bip001-L-Forearm", "b_L_ForeTwist", "Bip001-L-Hand", "Bip001-L-Finger12", "b_Prop_L"}) CHECK(near(posed.at(bone).position, m.at(bone).position) && posed.at(bone).scale.x == 1);
+    CHECK(!near(posed.at("Bip001-R-Hand").position, m.at("Bip001-R-Hand").position));
+    CHECK(length(posed.at("Bip001-Head").scale) == 0);
+}
+
 void turns_with_the_controllers() {
     const Mesh m = mesh();
     const auto skeleton = *find_skeleton(m.names, m.parents);
@@ -153,6 +227,8 @@ void adjusts_both_hands_alike() {
 int main() {
     finds_the_bones();
     holds_the_controllers();
+    joins_the_hands_to_the_shoulders();
+    leaves_the_arm_of_a_missing_hand_to_the_game();
     turns_with_the_controllers();
     closes_the_fingers();
     folds_a_missing_hand_into_the_other();
