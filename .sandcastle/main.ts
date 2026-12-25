@@ -5,6 +5,7 @@
 // marks the batch's QA issue as ready, and goes on to the next batch.
 //
 // When the Claude usage limit is reached, it waits for it to renew and goes on.
+// It also waits while a person has the game open, because the tests need it.
 //
 // Opus implements, and its requests go through headroom.
 //
@@ -22,6 +23,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
+import { personPlaying } from "./game.ts";
 import * as github from "./github.ts";
 import { publicProblem } from "./guard.ts";
 import { ensureHeadroom, headroomEnv, headroomReady } from "./headroom.ts";
@@ -31,11 +33,13 @@ import { removeWorktree, saveWork, worktreeOf } from "./worktree.ts";
 
 const MAX_TASKS = 30;
 const MAX_BLOCKED_IN_A_ROW = 3;
+const MAX_BUSY = 3; // Times one issue may stop because the game was in use.
 const IDLE_TIMEOUT_SECONDS = 30 * 60; // A game test can stay silent for a while.
 const VERIFY_TIMEOUT_MS = 45 * 60 * 1000;
 
 const DONE = "<promise>COMPLETE</promise>";
 const BLOCKED = "<promise>BLOCKED</promise>";
+const GAME_BUSY = "<promise>GAME_BUSY</promise>";
 
 const BATCHES = [
   { branch: "lote-1", milestone: "Lote 1: imagem e conforto" },
@@ -113,7 +117,7 @@ function problemWith(worktree: string, base: string): string | null {
 // One issue
 // ---------------------------------------------------------------------------
 
-type Outcome = { kind: "done"; report: string } | { kind: "blocked"; report: string };
+type Outcome = { kind: "done" | "blocked" | "busy"; report: string };
 
 class StopRun extends Error {}
 
@@ -122,6 +126,12 @@ async function waitUntil(time: Date) {
   while (Date.now() < time.getTime()) {
     await new Promise((resolve) => setTimeout(resolve, Math.min(60_000, Math.max(0, time.getTime() - Date.now()))));
   }
+}
+
+async function waitForGame() {
+  console.log(`\n${new Date().toLocaleString("pt-BR")}: o jogo está aberto por outra pessoa. Esperando fechar. Ctrl+C para parar.`);
+  while (personPlaying()) await waitUntil(new Date(Date.now() + 60_000));
+  console.log(`${new Date().toLocaleString("pt-BR")}: o jogo fechou. Continuando.`);
 }
 
 // It can call the "testador" of agents.json, on Sonnet, to run the tests.
@@ -175,13 +185,14 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
       name: `implementar-${issue.number}`,
       agent: implementer,
       maxIterations: 3,
-      completionSignal: [DONE, BLOCKED],
+      completionSignal: [DONE, BLOCKED, GAME_BUSY],
       idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
       promptFile: "./.sandcastle/implement-prompt.md",
       promptArgs,
     });
     const report = lastBlock(implement.stdout, "resultado");
     if (implement.completionSignal !== DONE) {
+      if (implement.completionSignal === GAME_BUSY || personPlaying()) return { kind: "busy", report };
       return { kind: "blocked", report: report || "O agente terminou sem concluir e sem explicar o motivo." };
     }
 
@@ -195,7 +206,8 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
     const message = String(error?.message ?? error);
     if (/limit|log ?in|auth|credit|billing|overloaded|\b(401|403|429|529)\b/i.test(message)) throw new StopRun(message);
     if (!(await headroomReady())) throw new StopRun(`O headroom parou de responder: ${message}`);
-    return { kind: "blocked", report: `A execução falhou: ${message.slice(0, 2000)}` };
+    const report = `A execução falhou: ${message.slice(0, 2000)}`;
+    return { kind: personPlaying() ? "busy" : "blocked", report };
   } finally {
     // Keep unfinished work in a commit, so the worktree can be removed.
     saveWork(sandbox.worktreePath, issue.number);
@@ -288,6 +300,7 @@ if (until !== Infinity && !(Number.isInteger(until) && until > 0)) throw new Err
 
 let blockedInARow = 0;
 let tasks = 0;
+const busy = new Map<number, number>();
 
 while (tasks < MAX_TASKS) {
   const open = github.issues("open");
@@ -336,10 +349,25 @@ while (tasks < MAX_TASKS) {
       continue;
     }
 
+    if (personPlaying()) {
+      await waitForGame();
+      continue; // The issues may have changed during the wait.
+    }
+
     await ensureHeadroom();
     tasks++;
     console.log(`\n=== ${tasks}/${MAX_TASKS}: #${step.issue.number} ${step.issue.title} ===\n`);
     const outcome = await work(step.issue, batch);
+
+    if (outcome.kind === "busy") {
+      const times = (busy.get(step.issue.number) ?? 0) + 1;
+      busy.set(step.issue.number, times);
+      if (times < MAX_BUSY) {
+        console.log(`Interrompida: #${step.issue.number}, porque o jogo estava em uso. Ela continua de onde parou.`);
+        continue; // Its branch stays, and the next attempt goes on from it.
+      }
+      outcome.report = `O jogo estava em uso nas ${times} tentativas.\n\n${outcome.report}`;
+    }
 
     if (outcome.kind === "done") {
       await deliver(step.issue, batch, outcome.report);

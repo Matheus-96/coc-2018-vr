@@ -79,6 +79,7 @@ Roda a fila de issues sem supervisão, **direto no Windows**, sem container. Os 
 - Os agentes rodam sem os conectores do claude.ai e sem as skills alheias ao mod, e a conversa é resumida antes de chegar a 200 mil tokens. Definido em `.sandcastle/settings.json`.
 - Para cada issue: um agente implementa, e o script roda `scripts/verify.ps1`, junta à branch do lote por fast-forward, faz push e fecha a issue.
 - Após três tentativas sem sucesso, a issue recebe `bloqueada` e a fila segue. Três seguidas param a execução. O limite é de 30 tarefas por execução.
+- Jogo aberto por uma pessoa: a fila espera fechar, sem bloquear a issue. Se ele for aberto no meio de uma tarefa, ela para e continua de onde estava quando o jogo fechar. Na terceira interrupção da mesma issue, ela recebe `bloqueada`.
 - Limite de uso do Claude: o script espera a hora de renovação informada no aviso, ou tenta a cada 30 minutos, e continua a mesma issue. O PC e o terminal precisam ficar abertos.
 - Fim do lote: o script abre o PR para a `master` e marca a issue de QA com `pronta-para-testar`. O merge é do usuário, com **merge commit**.
 - As regras da fila estão em `.sandcastle/queue.ts`, com testes em `npm test`.
