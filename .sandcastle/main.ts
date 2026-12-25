@@ -27,6 +27,7 @@ import { publicProblem } from "./guard.ts";
 import { ensureHeadroom, headroomEnv, headroomReady } from "./headroom.ts";
 import { retryAt } from "./limit.ts";
 import { LABEL, next, type Issue } from "./queue.ts";
+import { removeWorktree, saveWork, worktreeOf } from "./worktree.ts";
 
 const MAX_TASKS = 30;
 const MAX_BLOCKED_IN_A_ROW = 3;
@@ -139,6 +140,19 @@ const reviewer = agent("opus", "high");
 const lastBlock = (text: string, tag: string) =>
   [...text.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].at(-1)?.[1]?.trim() ?? "";
 
+/** Clears a folder that an earlier attempt left on another branch, keeping its work. */
+async function clearLeftover(issue: Issue, branch: string) {
+  const worktree = worktreeOf(process.cwd(), branch);
+  if (!existsSync(join(worktree, ".git"))) return;
+  const holder = git(["branch", "--show-current"], worktree);
+  if (holder === branch) return; // An interrupted run, which continues there.
+  if (!holder) git(["switch", "-c", `antiga/${issue.number}-${Date.now()}`], worktree);
+  saveWork(worktree, issue.number);
+  if (!(await removeWorktree(process.cwd(), worktree))) {
+    throw new StopRun(`Algum programa está usando ${worktree}. Feche-o e rode de novo.`);
+  }
+}
+
 async function work(issue: Issue, batch: Batch): Promise<Outcome> {
   const branch = `tarefa/${issue.number}`;
 
@@ -146,6 +160,7 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
   if (branchExists(branch) && !contains(branch, batch.branch)) {
     git(["branch", "-m", branch, `antiga/${issue.number}-${Date.now()}`]);
   }
+  await clearLeftover(issue, branch);
 
   const sandbox = await sandcastle.createSandbox({ branch, baseBranch: batch.branch, sandbox: noSandbox() });
   const promptArgs = {
@@ -200,25 +215,27 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
     return { kind: "blocked", report: `A execução falhou: ${message.slice(0, 2000)}` };
   } finally {
     // Keep unfinished work in a commit, so the worktree can be removed.
-    if (git(["status", "--porcelain"], sandbox.worktreePath)) {
-      git(["add", "-A"], sandbox.worktreePath);
-      git(["commit", "-m", `WIP: unfinished work on #${issue.number}`], sandbox.worktreePath);
-    }
+    saveWork(sandbox.worktreePath, issue.number);
     await sandbox.close();
   }
 }
 
 /** Merges a finished issue into the batch, publishes the batch and closes the issue. */
-function deliver(issue: Issue, batch: Batch, report: string) {
+async function deliver(issue: Issue, batch: Batch, report: string) {
   const branch = `tarefa/${issue.number}`;
   const changed = git(["rev-parse", branch]) !== git(["rev-parse", batch.branch]);
   if (changed) {
     git(["fetch", ".", `${branch}:${batch.branch}`]); // Fast-forward only.
     git(["push", "origin", batch.branch]);
   }
-  git(["branch", "-D", branch]);
   github.comment(issue.number, `${report || "Concluída."}\n\nEntregue na branch \`${batch.branch}\`.`);
   github.close(issue.number);
+
+  // Last, because the work is already delivered: a folder in use must neither
+  // stop the queue nor make the issue run again.
+  const worktree = worktreeOf(process.cwd(), branch);
+  if (await removeWorktree(process.cwd(), worktree)) git(["branch", "-D", branch]);
+  else console.warn(`Não consegui apagar ${worktree}, porque algum programa está usando a pasta. A fila continua.`);
 }
 
 function block(issue: Issue, report: string) {
@@ -342,7 +359,7 @@ while (tasks < MAX_TASKS) {
     const outcome = await work(step.issue, batch);
 
     if (outcome.kind === "done") {
-      deliver(step.issue, batch, outcome.report);
+      await deliver(step.issue, batch, outcome.report);
       // A fix after the last batch needs its pull request to exist again.
       if (!current && !contains("origin/master", batch.branch)) {
         github.pullRequest(batch.branch, `${batch.milestone} (correções)`, "Correções do QA.");
