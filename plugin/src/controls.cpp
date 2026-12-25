@@ -67,7 +67,7 @@ void Controls::tick(const Settings& settings, std::optional<Screen> screen, cons
     left_handed_ = settings.main_hand == Hand::left;
     confirms_ = screen == Screen::loading;
     // The menu of UEVR keeps the controllers for itself.
-    const bool works = screen && takes_pointer(*screen) && room.panel_open() && !API::get()->param()->functions->is_drawing_ui();
+    const bool works = screen && takes_pointer(*screen, settings.inspect_by_hand) && room.panel_open() && !API::get()->param()->functions->is_drawing_ui();
     if (works) return point(settings, room);
     pointing_ = false;
     pointer_.reset();

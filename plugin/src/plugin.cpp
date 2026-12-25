@@ -54,7 +54,7 @@ public:
         player_.tick(settings_, screen_, show, delta);
         hands_.tick(settings_, screen_, show, delta);
         using_.tick(settings_, screen_, hands_);
-        inspecting_.tick(settings_, shown, room_);
+        inspecting_.tick(settings_, screen_, room_);
         const bool flat = show == coc::Show::flat;
         if (flat != flat_) {
             flat_ = flat;
@@ -198,7 +198,7 @@ private:
                       settings_.panel_distance, settings_.panel_height, settings_.panel_curve, settings_.panel_background, settings_.panel_follow);
         const auto word = [](bool on) { return on ? "on" : "off"; };
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
-        api->log_info("[coc2018vr] config: hands=%s grip_uses=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.grip_uses),
+        api->log_info("[coc2018vr] config: hands=%s grip_uses=%s inspect_by_hand=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.grip_uses), word(settings_.inspect_by_hand),
                       settings_.hand_size, settings_.hand_forward, settings_.hand_out, settings_.hand_up, settings_.hand_pitch, settings_.hand_yaw, settings_.hand_roll);
         api->log_info("[coc2018vr] config: main_hand=%s follow_head=%s turn=%s turn_speed=%g turn_angle=%g vignette=%s vignette_angle=%g motion_blur=%s depth_of_field=%s chromatic_aberration=%s camera_shake=%s",
                       settings_.main_hand == coc::Hand::left ? "left" : "right", word(settings_.follow_head), settings_.turn == coc::Turn::snap ? "snap" : "smooth",

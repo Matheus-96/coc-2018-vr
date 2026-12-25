@@ -44,7 +44,7 @@ O UEVR sozinho entrega o B do Touch como X e o X como B. O mod desfaz a troca, p
 
 ## Ponteiro
 
-- Funciona no menu, na pausa e no inventário. Em documentos e na inspeção a mão gira o objeto e não aponta: ver [`inspecao.md`](inspecao.md).
+- Funciona no menu, na pausa e no inventário. Em documentos e na inspeção a mão gira o objeto e não aponta, a não ser com `inspect_by_hand = off`: ver [`inspecao.md`](inspecao.md).
 - O jogo desenha o próprio cursor onde a mão aponta [obs]. Só o jogo vê esse mouse: o do PC não se mexe.
 - O analógico continua navegando. Depois dele, o ponteiro só volta com um movimento largo da mão ou com o gatilho.
 - O primeiro clique depois do gamepad era perdido, porque o jogo só trocava de entrada [obs]. Agora o mod aperta antes um botão lateral do mouse, que o jogo não usa, e só então clica [hip].

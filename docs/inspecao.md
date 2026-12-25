@@ -15,6 +15,8 @@ Ao inspecionar um objeto, ele gira junto com a mão principal. O objeto continua
 
 Só o movimento conta: ao abrir a inspeção, o objeto fica na posição que o jogo escolheu. Vale para objetos e para documentos.
 
+Com `inspect_by_hand = off` no `coc2018vr.ini`, o objeto gira só com o analógico e a mão volta a apontar. Vale na hora.
+
 Na inspeção e nos documentos a mão principal **não aponta**. Antes, girar a mão movia o ponteiro e o jogo trocava os ícones para os de mouse e teclado [obs].
 
 ## Por que no painel, e não na mão
@@ -31,7 +33,7 @@ Levar o objeto para a mão não foi tentado.
 
 O `CyaItemInspector` tem a lista `Items`, e cada entrada tem `bEnabled` e `Rotation` [obs]. O jogo monta o ator a partir dela. O mod soma à `Rotation` da entrada ligada o quanto a mão girou desde o quadro anterior, no referencial da câmera que filma. É o mesmo valor que o analógico muda, só que nos três eixos.
 
-O cálculo está em `plugin/src/inspect.*`, com testes sem o jogo. `inspecting.*` fala com o jogo. O log diz `inspection: the object turns with the right hand` (ou `left`).
+O cálculo está em `plugin/src/inspect.*`, com testes sem o jogo. `inspecting.*` fala com o jogo. Ele procura o `CyaItemInspector` uma vez por inspeção, na lista de objetos da Unreal. O `get_first_object_matching` do UEVR não serve: na primeira chamada ele liga o `UObjectHook`, que parou a imagem por 0,45 s e passa a acompanhar todo objeto do jogo [obs]. O log diz `inspection: the object turns with the right hand` (ou `left`).
 
 ## Pistas e pontos do objeto
 

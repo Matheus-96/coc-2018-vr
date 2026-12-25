@@ -32,6 +32,7 @@ constexpr std::pair<std::string_view, bool Settings::*> kSwitches[] = {
     {"follow_head", &Settings::follow_head},
     {"hands", &Settings::hands},
     {"grip_uses", &Settings::grip_uses},
+    {"inspect_by_hand", &Settings::inspect_by_hand},
     {"dialogue_3d", &Settings::dialogue_3d},
     {"scene_3d", &Settings::scene_3d},
     {"vignette", &Settings::vignette},

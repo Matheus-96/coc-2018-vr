@@ -4,22 +4,19 @@
 #pragma once
 
 #include "config.hpp"
+#include "game_screen.hpp"
 #include "inspect.hpp"
 #include "room.hpp"
-#include "screen.hpp"
 
 #include <uevr/API.hpp>
 
-#include <cstddef>
-#include <optional>
 
 namespace coc {
 
 class Inspecting {
 public:
-    // On the game thread, once per frame, before the game and after the panel was
-    // placed.
-    void tick(const Settings& settings, std::optional<Screen> screen, const Room& room);
+    // On the game thread, once per frame, before the game.
+    void tick(const Settings& settings, const GameScreen& screen, const Room& room);
 
 private:
     using Object = uevr::API::UObject;
@@ -27,10 +24,11 @@ private:
     bool find();
 
     HandTurn turn_;
+    Hand hand_ = Hand::right; // the one that turns it
     Object* inspector_ = nullptr; // only while the object is inspected
     int enabled_at_ = 0, rotation_at_ = 0, size_ = 0; // of each object on display
     const uevr::API::FBoolProperty* enabled_ = nullptr;
-    bool logged_ = false;
+    bool searched_ = false, logged_ = false; // since it was opened
 };
 
 } // namespace coc

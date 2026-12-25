@@ -25,6 +25,7 @@ struct Settings {
     float hand_forward = 0, hand_out = 0, hand_up = 0; // centimetres, out is away from the other hand
     float hand_pitch = 0, hand_yaw = 0, hand_roll = 0; // degrees, of the right one
     bool grip_uses = true; // what the hand is at, or points at, see reach.hpp
+    bool inspect_by_hand = true; // what is inspected turns with the main hand, instead of the hand pointing
     // Around the player, instead of flat on the panel. See docs/painel.md.
     bool dialogue_3d = false;
     bool scene_3d = false; // those that take the camera

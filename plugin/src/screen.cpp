@@ -71,7 +71,8 @@ Show show_of(Screen screen, bool dialogue_3d, bool scene_3d) {
 
 bool opens_panel(Screen screen) { return screen != Screen::game && screen != Screen::sequence; }
 
-bool takes_pointer(Screen screen) {
+bool takes_pointer(Screen screen, bool inspect_by_hand) {
+    if (screen == Screen::document || screen == Screen::inspection) return !inspect_by_hand;
     return screen == Screen::menu || screen == Screen::inventory;
 }
 
