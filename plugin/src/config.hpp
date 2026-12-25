@@ -57,6 +57,7 @@ struct Settings {
     bool depth_of_field = false;
     bool chromatic_aberration = false;
     bool camera_shake = false; // shakes, and the sway of walking
+    float sanity_effects = 50; // percent of the distortion of fear and lost sanity
 
     bool operator==(const Settings&) const = default;
 };

@@ -73,6 +73,7 @@ constexpr Number kNumbers[] = {
     {"subtitle_size", &Settings::subtitle_size, 50, 200, "subtitle_size must be a number from 50 to 200"},
     {"subtitle_follow", &Settings::subtitle_follow, 0, 90, "subtitle_follow must be a number from 0 to 90"},
     {"hud_follow", &Settings::hud_follow, 0, 90, "hud_follow must be a number from 0 to 90"},
+    {"sanity_effects", &Settings::sanity_effects, 0, 100, "sanity_effects must be a number from 0 to 100"},
 };
 
 // Returns what is wrong with the line, or null. The text of the line stays out

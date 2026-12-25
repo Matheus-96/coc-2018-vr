@@ -39,6 +39,13 @@ void parsing() {
     CHECK((parse_settings("chromatic_aberration = on").settings == Settings{.chromatic_aberration = true}));
     CHECK((parse_settings("camera_shake = on").settings == Settings{.camera_shake = true}));
     CHECK(parse_settings("camera_shake = on\ncamera_shake = off").settings == Settings{});
+    // Reduced unless asked for, and never more than the game does.
+    CHECK(Settings{}.sanity_effects == 50);
+    CHECK((parse_settings("sanity_effects = 0").settings == Settings{.sanity_effects = 0}));
+    CHECK((parse_settings("sanity_effects = 100").settings == Settings{.sanity_effects = 100}));
+    for (const char* bad : {"sanity_effects = 101", "sanity_effects = -1", "sanity_effects = off"}) {
+        CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
+    }
     // The subtitle of the mod, in the room, and what the game writes during the action.
     CHECK(Settings{}.subtitles && Settings{}.subtitle_distance == 1.2f && Settings{}.subtitle_angle == 20 && Settings{}.subtitle_size == 100 && Settings{}.subtitle_follow == 30);
     CHECK(!Settings{}.crosshair && Settings{}.prompts && Settings{}.hud_follow == 30);
