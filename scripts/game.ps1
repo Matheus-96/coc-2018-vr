@@ -1,5 +1,5 @@
 # Runs a script of the simulated headset in the real game, with UEVR and the
-# plugin, on a hidden desktop and without sound. See docs/testes-no-jogo.md.
+# plugin, on a hidden desktop unless -Visible, and without sound. See docs/testes-no-jogo.md.
 param(
     [Parameter(Mandatory, ParameterSetName = 'Run')][Parameter(Mandatory, ParameterSetName = 'Next')][string]$Script,
     # Leaves the game open at the end, for other scripts with -Next.
@@ -17,6 +17,8 @@ param(
     [string]$Out,
     # Seconds between the window of the game and UEVR.
     [Parameter(ParameterSetName = 'Run')][int]$Settle = 15,
+    # On the desktop of the user, and not on a hidden one. Only if they ask for it.
+    [Parameter(ParameterSetName = 'Run')][switch]$Visible,
     # The script leaves the game by the menu. Seconds it may take to close.
     [Parameter(ParameterSetName = 'Run')][int]$Quit,
     # To find out where a defect comes from. Without UEVR there is no headset,
@@ -110,6 +112,7 @@ elseif (-not $Close) {
 }
 if ($Quit) { $options.quit = $Quit }
 if ($Keep) { $options.keep = $Idle * 60; $options.session = $session }
+if ($Visible) { $options.visible = 1 }
 if ($Without) { $options.without = $Without }
 if ($Saves) {
     $options.saves = Resolve-FullPath $Saves

@@ -46,7 +46,7 @@ BOOL CALLBACK find_window(HWND window, LPARAM parameter) {
 
 } // namespace
 
-Game::Game(const fs::path& program, const std::wstring& arguments, const fs::path& sound_note, Log log) : log_(std::move(log)) {
+Game::Game(const fs::path& program, const std::wstring& arguments, const fs::path& sound_note, bool visible, Log log) : log_(std::move(log)) {
     try {
         // The process cannot outlive the job, nor the job this program.
         job_ = CreateJobObjectW(nullptr, nullptr);
@@ -54,12 +54,12 @@ Game::Game(const fs::path& program, const std::wstring& arguments, const fs::pat
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
         if (!job_ || !SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) fail("could not create the job");
 
-        desktop_ = CreateDesktopW(kDesktop, nullptr, nullptr, 0, GENERIC_ALL, nullptr);
-        if (!desktop_) fail("could not create the hidden desktop");
+        if (!visible) desktop_ = CreateDesktopW(kDesktop, nullptr, nullptr, 0, GENERIC_ALL, nullptr);
+        if (!visible && !desktop_) fail("could not create the hidden desktop");
 
         std::wstring place = window_station() + L"\\" + kDesktop;
         STARTUPINFOW startup{sizeof(startup)};
-        startup.lpDesktop = place.data();
+        if (!visible) startup.lpDesktop = place.data();
         std::wstring command = L"\"" + program.wstring() + L"\" " + arguments;
         if (!CreateProcessW(program.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_SUSPENDED | BELOW_NORMAL_PRIORITY_CLASS, nullptr,
                             program.parent_path().c_str(), &startup, &process_)) {
@@ -89,6 +89,7 @@ void Game::watch() {
     if (const int muted = silence_.update()) {
         log_("muted " + std::to_string(muted) + " audio session(s)" + (silence_.found_muted() ? ", which the player had already muted" : ""));
     }
+    if (!desktop_) return;
     Search shown{process_.dwProcessId};
     EnumWindows(find_window, reinterpret_cast<LPARAM>(&shown));
     if (shown.found) throw std::runtime_error("the game opened a window on the desktop of the user");
@@ -129,7 +130,7 @@ void Game::send_key(WORD key, bool down) const {
     // thread that already did something else may not move to another one.
     std::thread([&] {
         Search search{process_.dwProcessId, kWindowClass};
-        if (!SetThreadDesktop(desktop_)) return;
+        if (desktop_ && !SetThreadDesktop(desktop_)) return;
         EnumDesktopWindows(desktop_, find_window, reinterpret_cast<LPARAM>(&search));
         LPARAM details = 1 | static_cast<LPARAM>(MapVirtualKeyW(key, MAPVK_VK_TO_VSC)) << 16;
         if (key >= VK_PRIOR && key <= VK_DOWN) details |= 1 << 24; // the arrows, not the numeric keypad

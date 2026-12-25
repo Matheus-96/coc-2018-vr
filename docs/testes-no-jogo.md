@@ -40,6 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
 | `-Out` | Pasta do resultado. Padrão: `out\game\<data>-<roteiro>` |
 | `-Settle` | Segundos entre a janela do jogo e a injeção do UEVR. Padrão: 15. Com `-Without uevr`, 40, porque o roteiro começa logo depois da espera e o jogo precisa chegar ao título |
 | `-Quit <segundos>` | Para um roteiro que sai pelo menu: espera o jogo fechar sozinho e mede o tempo, a partir do fim do roteiro. Falha se passar do limite, se o código de saída não for zero ou se houver relatório de erro novo |
+| `-Visible` | Abre o jogo em uma janela na tela do usuário, ainda sem som. **Só quando ele pedir.** A fila nunca usa |
 | `-Without plugin` | Roda sem o nosso plugin, para saber de onde vem um defeito |
 | `-Without uevr` | Roda sem o UEVR. O roteiro vai pelo teclado e serve só para menus: A é Enter, B é Esc e o analógico esquerdo são as setas. Não há capturas |
 | `-Saves <pasta>` | Usa estes saves no lugar dos do jogador, como a pasta `saves\` de outro resultado |
