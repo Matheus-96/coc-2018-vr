@@ -58,7 +58,7 @@ Os ajustes são os da mão direita, e a esquerda os espelha.
 - O jogo escolhe o alvo pelo olhar a cada quadro e o guarda em `Focus`, do `InteractionManager`. Enquanto o grip está apertado, o mod põe ali o alvo da mão e aperta o botão. Funciona mesmo com a lista vazia [obs].
 - O jogo recusa o alvo se ele estiver a mais de `InteractRadius` da câmera ou a mais de `InteractionConeHalfAngle` (45°) do olhar. Sem olhar para a gaveta, ela não abria [obs]. O mod amplia os dois limites só durante o quadro e os devolve em seguida [obs].
 - O jogo também pede linha de visão, `bNeedLineOfSight`. O mod não mexe nela, para a mão não usar nada através de uma parede.
-- Só entra o que está em `Interactions`, a lista do que o jogo deixa usar naquele momento.
+- Só entra o que está em `Interactions`, a lista do que o jogo deixa usar naquele momento. Dentro de um esconderijo a lista é `FooterInteractions`, que só tem a porta, e vale o ponto dela, não o móvel em volta do jogador [obs].
 
 O cálculo está em `plugin/src/hands.*` e `reach.*`, com testes sem o jogo. `player_hands.*` e `using.*` falam com o jogo.
 

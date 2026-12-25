@@ -14,9 +14,10 @@ O headset simulado não prova conforto. O que depende disso está em "Falta ver 
 | Tronco | Fica parado até a cabeça passar de 30° para um lado; daí em diante vai junto |
 | Andar | O tronco vira para onde a cabeça olha, a 360° por segundo, e o personagem anda nessa direção |
 | Passos no quarto | O corpo vai para baixo do pescoço, a 8 cm para trás e 10 cm abaixo dos olhos |
+| Espiar com o grip | O jogo inclina só a câmera, e o corpo fica onde está, atrás da quina. Inclinar o corpo no quarto leva o personagem junto [obs] |
 | Parede | O corpo para nela ou escorrega ao longo. Os olhos vão até 15 cm além do centro do corpo; o resto do passo é esquecido, e voltar conta na hora |
 | Porta e outras animações curtas | A visão não gira com a animação, e o corpo não é movido pelo mod. Se no fim o jogo virou o personagem para trás de onde a cabeça olha (mais de 90°), a visão passa de uma vez para a frente dele |
-| Esconderijo, e onde mais não dá para andar | O corpo não é movido. Os olhos vão até 15 cm de onde o jogo põe a câmera, e não do corpo, porque ela pode estar longe dele. Não foi visto no jogo [hip] |
+| Esconderijo, e onde mais não dá para andar | O corpo não é movido. Os olhos vão até 15 cm de onde o jogo põe a câmera, e não do corpo, porque ela está a cerca de 90 cm dele. A visão não gira ao entrar nem ao sair [obs]. Ver [`furtividade.md`](furtividade.md) |
 | Pausa, inventário e diálogo | O personagem não é movido. Diálogos e cenas não viram o jogador, a menos que o levem a outro lugar. Ver [`painel.md`](painel.md) [hip] |
 | Cena com outra câmera | Vai para o painel. Com `scene_3d = on`, o mod nivela a câmera e só a cabeça a gira [hip] |
 
@@ -33,7 +34,7 @@ A chave `follow_head`, em `coc2018vr.ini`, desliga tudo isso, inclusive as opç�
 - **O jogo não recebe mais o analógico direito para os lados enquanto o jogador anda livre.** O mod gira o quarto, o personagem vai junto, e a origem do UEVR se ajusta para os olhos ficarem no mesmo ponto do mundo. Em menus, diálogos e cenas, o jogo recebe o analógico como antes.
 - Os primeiros 25% do analógico não fazem nada, por causa da folga dos gamepads.
 - Um analógico que já estava empurrado ao sair de um menu não dá um passo.
-- Em um esconderijo, o limite de giro do jogo não segura a visão, como já não segurava a cabeça [hip].
+- Em um esconderijo, o limite de giro do jogo não segura a visão, como já não segurava a cabeça [obs].
 
 ## Botão Menu
 
@@ -108,7 +109,7 @@ Com `follow_head = off`, a visão voltou a ser a do UEVR, com a inclinação do 
 - Só o analógico gira a visão. O mouse não gira mais, com `follow_head` ligado [hip].
 - Durante uma animação ou na pausa, a cabeça não é contida pelas paredes.
 - O Start do gamepad só tem teste sem o jogo. No jogo foi usado o Menu do Touch.
-- Não foram testados: esconderijo, escada, luta e diálogo. Tentou-se chegar a um esconderijo na mansão e no hospital, e o jogo caiu antes nos dois: ver "Para chegar a um trecho" em [`mapa-do-jogo.md`](mapa-do-jogo.md).
+- Não foram testados: escada, luta e diálogo.
 
 ## Falta ver no headset
 

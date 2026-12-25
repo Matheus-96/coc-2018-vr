@@ -185,6 +185,19 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts
 
 Em `explore.txt`, `Thanatophobia` deve ser 1, 0,5 e 0 no primeiro medo, e `Claustrophobia` 1, 0 e 0 no segundo. `FADE` e `PANIC` ficam de fora: o número do material da folha muda de uma abertura para outra. O lugar é muito escuro: aumente o brilho das capturas para comparar.
 
+## Roteiros `crouch.txt`, `peek.txt` e `hide.txt`
+
+Agachar com o botão, com o corpo e sem espaço para levantar; espiar atrás de uma porta; entrar e sair de um armário. O primeiro abre o jogo e leva cerca de 4 min. Os outros dois continuam no mesmo jogo, nesta ordem, e levam 1 min cada um. O primeiro lugar precisa de um save da galeria, como o de `M06_S13_galeria` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Keep -Script runner\scripts\crouch.txt -Explore runner\scripts\crouch-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M06_S13_galeria -Out out\game\agachar
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\peek.txt -Explore runner\scripts\peek-requests.txt -Out out\game\espiar
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\hide.txt -Explore runner\scripts\hide-requests.txt -Out out\game\esconder
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
+```
+
+O que se espera em `explore.txt`, com os valores medidos, está em [`furtividade.md`](furtividade.md). `hide.txt` só vale uma vez por abertura do jogo: a ação de entrar muda de número, de `_C_0` para `_C_4`, depois da primeira saída.
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

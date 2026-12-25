@@ -40,6 +40,7 @@ A resposta sai em `explore.txt`, na pasta do resultado, dentro de `out\`. Cada l
 - O filtro aceita `*` e ignora maiúsculas.
 - Um erro no arquivo impede todos os pedidos, e a resposta diz a linha.
 - Um argumento de `call` que seja uma estrutura pode ser `zero`, ou `x,y,z` para `Vector` e `Rotator`. Um que seja enumeração vai pelo número: `call Classe SetVisibility 2`.
+- Um parâmetro por referência é tratado como resposta e fica de fora dos argumentos. Para dar um valor a ele, comece com `&`: `call pawn IsVisibleFromLocation &10,20,160 true true 0 false 0 null false`.
 - `call` e `run` mudam o jogo. Use só em teste, com os saves protegidos pelo `game.ps1`.
 - Só aparece o que está carregado. Uma classe de outro capítulo não existe para a ferramenta.
 
@@ -184,7 +185,7 @@ Detalhes que mudam a implementação:
 - **O item inspecionado não está na cena.** Um `CyaItemInspector` o filma com `SceneCapture2D`, e a tela mostra a imagem plana. O jogo refaz o ator a cada quadro a partir de `CyaItemInspector.Items` (`Offset`, `Radius`, `Rotation`, `Move`, `Zoom`): para girar o objeto, muda-se `Rotation`. Ver [`inspecao.md`](inspecao.md) [obs].
 - **Diálogo**: `ViewTarget.Target` continua sendo o personagem e o que muda é a folha da câmera. `ActiveDialogue`, no personagem, diz qual é a conversa, e fica nulo fora dela.
 - **Cena em 3D**: o melhor sinal é `ViewTarget.Target` não ser o personagem. Um diálogo pode correr junto.
-- **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não.
+- **Esconderijo**: `HidingComponent.HideoutInteractiveObject` diz qual é. Andar fica preso, olhar não. A ação de sair está em `FooterInteractions`, e não em `Interactions`. A cada saída o jogo cria outra ação de entrar, com outro número no nome [obs]. Ver [`furtividade.md`](furtividade.md).
 - **Sequência especial**: o sinal comum às duas é só `CyaStateInGame` na pilha com `IsInputLocked()` verdadeiro. No esconderijo ele é falso. Se vale para as outras sequências, e se fica verdadeiro em animações curtas, como abrir uma porta, falta ver [hip].
 - **Entre o vídeo inicial e a sequência** que vem depois, o estado parece jogo livre por mais de 0,15 s [obs]. O que se fizer com o personagem ali, o jogo desfaz.
 - **Sozinho**: vista no despertar do personagem, logo depois do vídeo inicial, em que a câmera sai do chão. Andar, olhar e botões ficam presos, `ViewTarget.Target` continua sendo o personagem e a folha é `Camera_Idle_C`, como em jogo livre. A câmera se move com a animação.
@@ -202,13 +203,13 @@ Detalhes que mudam a implementação:
 Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de hoje estão em [`controles.md`](controles.md):
 
 - O B do jogo, que volta e pula falas, é o **X** do Touch esquerdo. O B do direito não volta.
-- O mesmo X agacha e levanta. `Request_Crouch`, chamado pela ferramenta, não fez nada.
+- O mesmo X agacha e levanta. `Request_Crouch`, chamado pela ferramenta, não fez nada. O que funciona é `SetDesiredCrouch`, do `CharacterMovement` [obs].
 - O botão de menu do esquerdo abre a pausa. O grip direito troca a aba do inventário.
 - Escolher no diálogo: segurar o analógico esquerdo na direção da opção e segurar A por cerca de 1 s.
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. De lá também funcionou `Retake_M03_S03_P`, os túneis, sem vídeo e já livre para andar [obs]. De dentro de um diálogo, o pedido derrubou o jogo [obs]. Ele também caiu em quatro outras situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. De lá também funcionou `Retake_M03_S03_P`, os túneis, sem vídeo e já livre para andar [obs]. De dentro de um diálogo, o pedido derrubou o jogo [obs]. Ele também caiu em quatro outras situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. Pedido a partir dos túneis de `M03_S03`, o mesmo mapa chegou à galeria com o jogador livre, e daí saiu o save de teste `M06_S13_galeria` [obs]. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## Reconstrução de cena
 

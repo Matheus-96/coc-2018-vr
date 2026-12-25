@@ -52,6 +52,9 @@ O comando compila o mod e o copia para `%APPDATA%\UnrealVRMod\CallOfCthulhu`, a 
 | Mão em um objeto e grip | Usa: abre, pega, lê, conversa. De longe, aponte a mão |
 | A | Usa e confirma, pelo olhar |
 | B | Volta, pula falas e agacha |
+| Agachar de verdade, uns 40 cm | Agacha o personagem. O B serve para trechos longos |
+| Inclinar o corpo para o lado | Espia, e o personagem vai junto. O grip longe de objetos inclina só a visão |
+| Mão na porta de um armário e grip | Esconde. Para olhar para fora, vire-se: a visão não gira sozinha. O mesmo gesto sai |
 | Mão direita e gatilho, nos menus | Aponta e clica |
 | Girar a mão direita, ao inspecionar | Gira o objeto. O grip o solta |
 | Menu, um toque | Pausa |
