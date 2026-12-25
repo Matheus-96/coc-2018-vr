@@ -28,7 +28,7 @@ You are an autonomous agent. Nobody is watching, so do not ask questions: decide
 
 # Work
 
-1. Read the issue, the code it touches and the documents it names. An issue may have several parts: plan them together, and commit each part on its own.
+1. Read the issue, the code it touches, the documents it names and `.sandcastle/CODING_STANDARDS.md`. An issue may have several parts: plan them together, and commit each part on its own.
 2. If the game has to answer something first, list the questions of every part, and answer them in as few runs as possible. See "Game runs".
 3. Make the smallest change that meets the acceptance criteria. For logic that runs without the game, write the failing test first. Implement every part before testing them in the game, unless one part needs another to be proven there first.
 4. If the change affects the game, run it in the game with the simulated headset, and check the deciding captures and log lines yourself. Do not infer the result from the code. One scenario should check as many criteria as it can.
@@ -59,7 +59,7 @@ Game runs take most of the time of a task. Every run spends some 46 seconds open
 - Write tests and documents while a run is in progress. Do not rebuild while the game is open. A change in `plugin/src` or `simulator/src` makes `-Next` refuse, so leave those for after `-Close` if you still need the open game.
 - Run again only what failed or what your last change can affect.
 - When the game crashes, compare with the build from before your work only if the crash stops you from proving a criterion. Check first whether `docs/mapa-do-jogo.md` already describes it.
-- Keep the results of the runs in `out/`. The reviewer reads the captures and the logs there instead of repeating them.
+- Keep the results of the runs in `out/`. The report points to the captures and the logs there.
 
 **Test saves.** `%LOCALAPPDATA%\coc2018vr-saves` has one folder per scene, to use with `-Saves`, and a `LEIA-ME.md` that lists them. Start from the save closest to what you test, instead of a new game or a change of map. If the scene you need has none, make one: the game writes a save when it enters some maps, and the folder `saves` of the result has it. Check that it loads where you expect, copy it there and add it to the list. Never commit a save, and never put the player's own save there.
 

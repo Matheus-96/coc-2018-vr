@@ -1,12 +1,12 @@
 // Runs the issue queue without a person present.
 //
-// For each issue: implement, review, verify, merge into the batch branch, push
+// For each issue: implement, verify, merge into the batch branch, push
 // and close. When a batch has nothing left to do, it opens the pull request,
 // marks the batch's QA issue as ready, and goes on to the next batch.
 //
 // When the Claude usage limit is reached, it waits for it to renew and goes on.
 //
-// Sonnet implements, Opus reviews, and their requests go through headroom.
+// Opus implements, and its requests go through headroom.
 //
 // The agents run directly on Windows, with no container, because the game and
 // the Visual Studio tools are here.
@@ -124,18 +124,15 @@ async function waitUntil(time: Date) {
   }
 }
 
-// Both can call the "testador" of agents.json, on Sonnet, to run the tests.
-const agent = (model: string, effort: "medium" | "high") =>
-  sandcastle.claudeCode(model, {
-    effort,
-    permissionMode: "auto",
-    env: headroomEnv,
-    // The settings leave out what the mod does not need, and summarize the
-    // conversation before it reaches 200 thousand tokens.
-    extraArgs: ["--agents", resolve(".sandcastle/agents.json"), "--settings", resolve(".sandcastle/settings.json")],
-  });
-const implementer = agent("sonnet", "medium");
-const reviewer = agent("opus", "high");
+// It can call the "testador" of agents.json, on Sonnet, to run the tests.
+const implementer = sandcastle.claudeCode("opus", {
+  effort: "medium",
+  permissionMode: "auto",
+  env: headroomEnv,
+  // The settings leave out what the mod does not need, and summarize the
+  // conversation before it reaches 200 thousand tokens.
+  extraArgs: ["--agents", resolve(".sandcastle/agents.json"), "--settings", resolve(".sandcastle/settings.json")],
+});
 
 const lastBlock = (text: string, tag: string) =>
   [...text.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].at(-1)?.[1]?.trim() ?? "";
@@ -188,24 +185,10 @@ async function work(issue: Issue, batch: Batch): Promise<Outcome> {
       return { kind: "blocked", report: report || "O agente terminou sem concluir e sem explicar o motivo." };
     }
 
-    await ensureHeadroom();
-    const review = await sandbox.run({
-      name: `revisar-${issue.number}`,
-      agent: reviewer,
-      completionSignal: [DONE, BLOCKED],
-      idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
-      promptFile: "./.sandcastle/review-prompt.md",
-      promptArgs: { ...promptArgs, REPORT: report || "(sem relatório)" },
-    });
-    const reviewed = lastBlock(review.stdout, "resultado");
-    if (review.completionSignal !== DONE) {
-      return { kind: "blocked", report: `${report}\n\n**Revisão:** ${reviewed || "terminou sem aprovar."}` };
-    }
-
     const problem = problemWith(sandbox.worktreePath, batch.branch);
     if (problem) return { kind: "blocked", report: `${report}\n\n**Verificação final:** ${problem}` };
 
-    return { kind: "done", report: reviewed || report };
+    return { kind: "done", report };
   } catch (error: any) {
     // Usage limits and logins affect every issue, so they stop the run instead
     // of marking this one as blocked.
