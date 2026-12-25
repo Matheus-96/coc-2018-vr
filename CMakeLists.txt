@@ -45,6 +45,7 @@ endforeach()
 # Logic that needs neither the game nor UEVR.
 add_library(core STATIC
   plugin/src/body.cpp
+  plugin/src/caption.cpp
   plugin/src/config.cpp
   plugin/src/engine_memory.cpp
   plugin/src/gamepad.cpp
@@ -52,6 +53,7 @@ add_library(core STATIC
   plugin/src/inspect.cpp
   plugin/src/math.cpp
   plugin/src/menu_button.cpp
+  plugin/src/overlay.cpp
   plugin/src/panel.cpp
   plugin/src/pointer.cpp
   plugin/src/reach.cpp
@@ -63,9 +65,10 @@ add_library(core STATIC
   "${CMAKE_BINARY_DIR}/shaders/vignette_cover.h"
   "${CMAKE_BINARY_DIR}/shaders/vignette_darken.h")
 target_include_directories(core PUBLIC plugin/src PRIVATE "${CMAKE_BINARY_DIR}/shaders")
+target_link_libraries(core PUBLIC gdi32 user32)
 
-add_library(coc2018vr SHARED plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/inspecting.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/using.cpp)
-target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr)
+add_library(coc2018vr SHARED plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/inspecting.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/signs.cpp plugin/src/using.cpp plugin/src/writing.cpp)
+target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr simulator/third_party/openxr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
 # Without PDBALTPATH the DLL carries the full path of the build folder,
@@ -133,6 +136,10 @@ add_test(NAME menu_button COMMAND menu_button_test)
 add_executable(screen_test plugin/tests/screen_test.cpp)
 target_link_libraries(screen_test PRIVATE core)
 add_test(NAME screen COMMAND screen_test)
+
+add_executable(overlay_test plugin/tests/overlay_test.cpp)
+target_link_libraries(overlay_test PRIVATE core)
+add_test(NAME overlay COMMAND overlay_test)
 
 add_executable(panel_test plugin/tests/panel_test.cpp)
 target_link_libraries(panel_test PRIVATE core)

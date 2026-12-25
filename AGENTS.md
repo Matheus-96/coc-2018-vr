@@ -34,7 +34,7 @@ Fora do escopo: consoles, multiplayer, burlar DRM ou ativação, e redistribuir 
 | UEVR | Suporta UE 4.8 a 5.4 e tem sistema de plugins C++ | README de praydog/UEVR |
 | UEVR neste jogo | 1.05 funciona em Native Stereo com OpenXR | Sessão no headset, 2026-12-23 |
 
-Os objetos da Unreal que o mod usa, e como reconhecer cada estado do jogo, estão em `docs/mapa-do-jogo.md`. O perfil do UEVR, a escala e os efeitos desligados, com o que foi medido, estão em `docs/perfil.md`. Como o personagem acompanha a cabeça, o giro e o botão de recentrar, em `docs/corpo.md`. O painel dos menus e como o mod sabe qual tela está aberta, em `docs/painel.md`. Os Touch, o ponteiro e o modo canhoto, em `docs/controles.md`. As mãos do personagem e o uso de objetos com o grip, em `docs/maos.md`. A inspeção de objetos com a mão, em `docs/inspecao.md`. Instalar e jogar, em `docs/como-jogar.md`.
+Os objetos da Unreal que o mod usa, e como reconhecer cada estado do jogo, estão em `docs/mapa-do-jogo.md`. O perfil do UEVR, a escala e os efeitos desligados, com o que foi medido, estão em `docs/perfil.md`. Como o personagem acompanha a cabeça, o giro e o botão de recentrar, em `docs/corpo.md`. O painel dos menus e como o mod sabe qual tela está aberta, em `docs/painel.md`. Legendas, avisos, marcas nos objetos e mira, em `docs/legendas.md`. Os Touch, o ponteiro e o modo canhoto, em `docs/controles.md`. As mãos do personagem e o uso de objetos com o grip, em `docs/maos.md`. A inspeção de objetos com a mão, em `docs/inspecao.md`. Instalar e jogar, em `docs/como-jogar.md`.
 
 ## Decisões
 

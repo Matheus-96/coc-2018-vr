@@ -5,6 +5,8 @@ namespace {
 
 using VR = uevr::API::VR;
 
+constexpr float kRoomy = 0.5f; // metres the head walks before the interface follows
+
 void give(const Tracking& tracking) {
     VR::set_rotation_offset(UEVR_Quaternionf{tracking.offset.w, tracking.offset.x, tracking.offset.y, tracking.offset.z});
     VR::set_standing_origin({tracking.origin.x, tracking.origin.y, tracking.origin.z});
@@ -17,11 +19,15 @@ Pose headset() {
     return {{pose.position.x, pose.position.y, pose.position.z}, {pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w}};
 }
 
-Tracking Room::tracking(float units_per_meter) const {
-    if (open_) return {game_.origin, game_.offset, units_per_meter};
+Tracking Room::current(float units_per_meter) const {
     const auto origin = VR::get_standing_origin();
     const auto offset = VR::get_rotation_offset();
     return {{origin.x, origin.y, origin.z}, {offset.x, offset.y, offset.z, offset.w}, units_per_meter};
+}
+
+Tracking Room::tracking(float units_per_meter) const {
+    if (open_) return {game_.origin, game_.offset, units_per_meter};
+    return current(units_per_meter);
 }
 
 void Room::set_origin(Vec3 origin) {
@@ -42,14 +48,15 @@ void Room::open_panel() {
     give(panel_);
 }
 
-void Room::follow_panel(float allowed, float seconds) {
+void Room::follow_panel(float allowed, float seconds, bool walks) {
     if (!open_) return;
     const Pose head = headset();
     const float angle = heading(room_from_headset(head, panel_).rotation);
     const float turn = follow_.update(angle, allowed, seconds);
-    if (turn == 0) return;
-    panel_ = turned_to(head, panel_, angle, turn);
-    give(panel_);
+    const Tracking before = panel_;
+    if (turn != 0) panel_ = turned_to(head, panel_, angle, turn);
+    if (walks) panel_ = kept_near(head, panel_, kRoomy, seconds);
+    if (turn != 0 || length(panel_.origin - before.origin) > 0) give(panel_);
 }
 
 void Room::close_panel() {
