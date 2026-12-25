@@ -173,6 +173,18 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts
 
 Em `explore.txt`, `IsOnRecon` deve ser `true` depois de entrar e depois das pistas, e `false` no fim. O que se vê está em [`mapa-do-jogo.md`](mapa-do-jogo.md).
 
+Para escolher a primeira resposta do diálogo que vem depois, abra com `-Keep` e mande `runner\scripts\reconstruction-choice.txt` com `-Next`. A resposta fica verde, e no fim aparecem as seis opções das pistas.
+
+## Roteiro `fear.txt`
+
+Dispara dois medos pelo código do jogo, com `sanity_effects` em 100, 50 e 0: o da morte e o de lugar fechado. Leva cerca de 3 min. O primeiro lugar precisa de um save dos túneis, como o de `M03_S03` nos saves de teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Script runner\scripts\fear.txt -Explore runner\scripts\fear-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M03_S03 -Out out\game\medo
+```
+
+Em `explore.txt`, `Thanatophobia` deve ser 1, 0,5 e 0 no primeiro medo, e `Claustrophobia` 1, 0 e 0 no segundo. `FADE` e `PANIC` ficam de fora: o número do material da folha muda de uma abertura para outra. O lugar é muito escuro: aumente o brilho das capturas para comparar.
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

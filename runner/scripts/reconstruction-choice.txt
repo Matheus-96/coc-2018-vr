@@ -1,0 +1,14 @@
+# The first choice of the dialogue that comes after the reconstruction: the stick
+# points at the option and A, held, takes it. Run it with -Next right after
+# reconstruction.txt, that ends at that choice. See docs/testes-no-jogo.md.
+1   left stick 0.7 0.7
+2   capture f1
+2.5 right a 1
+4.5 right a 0
+5   left stick 0 0
+6   capture f2
+9   capture f3
+13  capture f4
+17  capture f5
+26  capture f6
+30  capture f7

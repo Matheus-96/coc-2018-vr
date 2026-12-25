@@ -1,0 +1,50 @@
+# What runner\scripts\fear.txt needs. The volumes are far away, in parts of the map
+# that seem not to be loaded there, so each is told that the character walked in. From
+# there on it is the code of the game that runs the fear.
+75       values CyaStateGame StateStack
+75       call pawn K2_GetActorLocation
+76       call pawn.GetSanityManager() AddPhobiaSheetClass Phobia_Claustrophobia_C
+79       config sanity_effects = 100
+80       call @CyaAnxietyVolume_GutsPit BeginOverlapActor null pawn
+84       config sanity_effects = 100
+86.6     values pawn.GetSanityManager() *Anxiety
+86.6     objects CyaPhobiaEffect
+86.6     call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+86.6     call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+87.4     config sanity_effects = 50
+90       values pawn.GetSanityManager() *Anxiety
+90       objects CyaPhobiaEffect
+90       call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+90       call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+90.8     config sanity_effects = 0
+93.4     values pawn.GetSanityManager() *Anxiety
+93.4     objects CyaPhobiaEffect
+93.4     call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+93.4     call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+94.5     call @CyaAnxietyVolume_GutsPit EndOverlapActor null pawn
+100.5    values pawn.GetSanityManager() *Anxiety
+100.5    objects CyaPhobiaEffect
+100.5    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+100.5    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+103      config sanity_effects = 100
+104      call @CyaAnxietyVolume_1 BeginOverlapActor null pawn
+108      config sanity_effects = 100
+110.6    values pawn.GetSanityManager() *Anxiety
+110.6    objects CyaPhobiaEffect
+110.6    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+110.6    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+111.4    config sanity_effects = 50
+114      values pawn.GetSanityManager() *Anxiety
+114      objects CyaPhobiaEffect
+114      call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+114      call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+114.8    config sanity_effects = 0
+117.4    values pawn.GetSanityManager() *Anxiety
+117.4    objects CyaPhobiaEffect
+117.4    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+117.4    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia
+118.5    call @CyaAnxietyVolume_1 EndOverlapActor null pawn
+124.5    values pawn.GetSanityManager() *Anxiety
+124.5    objects CyaPhobiaEffect
+124.5    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Claustrophobia
+124.5    call KismetMaterialLibrary GetScalarParameterValue pawn %*MPC_Psychosis/MPC_Psychosis Thanatophobia

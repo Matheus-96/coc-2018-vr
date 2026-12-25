@@ -80,7 +80,9 @@ O plugin prende a câmera ao personagem e só a move quando ela se afasta mais d
 - As duas distorções giram em torno do meio da imagem dos dois olhos juntos [hip], então abaixo de 100 são desligadas em vez de reduzidas.
 - O plugin reduz os valores que o jogo escreve, depois do quadro do jogo e antes do desenho. Reduzir o peso dos materiais não serve: aparece uma fumaça branca [obs].
 - Os valores das fobias voltam ao que o jogo pôs quando o medo acaba: 0,5 durante, 1 depois e 0,5 no medo seguinte [obs].
-- **Falta ver com uma fobia disparada pelo próprio jogo.** O mapa testado não tem nenhuma.
+- **Com o medo que o próprio jogo dispara**, nos túneis (`fear.txt`), a opção também vale [obs]. O jogo escreve os valores a cada quadro, e o que chega ao desenho em 100, 50 e 0 é:
+  - Tanatofobia: `FADE` 1, 0,5 e 0. A fumaça das bordas e o escurecimento somem em 0.
+  - Claustrofobia: `Claustrophobia` 1, 0 e 0. Em 100, a imagem fica dobrada no olho esquerdo e escura do lado de fora de cada olho. Em 50, os dois olhos ficam como sem medo.
 - A vista branca ao entrar em uma reconstrução é do jogo, e esta opção não a muda.
 
 ## Vinheta

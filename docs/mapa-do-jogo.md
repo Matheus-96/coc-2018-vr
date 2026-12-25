@@ -208,7 +208,7 @@ Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de h
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. O jogo caiu em quatro situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. De lá também funcionou `Retake_M03_S03_P`, os túneis, sem vídeo e já livre para andar [obs]. De dentro de um diálogo, o pedido derrubou o jogo [obs]. Ele também caiu em quatro outras situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## Reconstrução de cena
 
@@ -219,21 +219,26 @@ Vista na mansão, com o save de teste `M03_S02`, em 2026-12-25. É a cena do inc
 - **Estado**: `IsOnRecon`, em `BP_ReconstitutionMasterFireScene`, é `true` lá dentro [obs].
 - **Pistas**: seis, usadas com a mão e o grip. Cada uma tem sua fala, com legenda [obs]. Depois da sexta, o anel e o tutorial de saída aparecem.
 - **Sair**: os dois gatilhos de novo. Vêm um vídeo no painel (`CyaStateCinematic`) e um diálogo com o policial Bradley, que ganha opções com as pistas [obs].
+- **Diálogo**: primeiro três opções. Escolhida a primeira, aparecem outras seis, tiradas das pistas. Todas aparecem no painel, iguais nos dois olhos [obs]. A roda é a do jogo, sem fundo: uma palavra sobre o lampião aceso ficou difícil de ler na resolução do simulador [obs]. A sem o analógico não escolhe nada [obs].
 - **Dois olhos**: a luz das bordas é quase a mesma nos dois. A névoa fixa muda de lugar entre eles tanto quanto o cenário, como um objeto da sala [obs]. O material `SHD_PP_Recon` também destaca as pistas [obs], então não dá para desligá-lo.
 
 O roteiro `reconstruction.txt` refaz a entrada, as pistas e a saída. Ver [`testes-no-jogo.md`](testes-no-jogo.md).
 
 ## Medo e sanidade
 
-Os efeitos foram provocados pela ferramenta de exploração, na mansão. **Nenhuma fobia verdadeira, disparada pelo jogo, foi vista ainda.**
+Os efeitos foram vistos de dois jeitos: provocados um a um pela ferramenta de exploração, na mansão, e pelo código do jogo, nos túneis. Ninguém chegou a um deles andando [obs].
 
 - **Medo**: a folha `PP_Sanity_C`, em `Entries` do `PostProcessManager` da câmera. `call PostProcessManager_C AddPostProcess pawn PP_Sanity_C` a põe, e `RemovePostProcess` a tira [obs]. No jogo, quem a põe é `PhobiaEffect_Sanity_C`, que escreve os valores a cada quadro [hip].
+- **Quem dispara o medo**: entrar em um `CyaAnxietyVolume` ou perto de um `CyaAnxietyActor`, ou se esconder em um móvel [hip]. `PhobiaSheetClass` diz qual fobia é [obs]. A tanatofobia o personagem tem desde o início, e foi ela que veio de `CyaAnxietyVolume_GutsPit` [obs]. Nasce um `PhobiaEffect_<fobia>_C`, `Anxiety` vai a 100 e a folha aparece [obs]. Que os esconderijos dão claustrofobia só se leu nos nomes dos arquivos [hip].
+- **Onde há**: a mansão do capítulo 3 não tem volumes nem esconderijos. Os túneis têm `CyaAnxietyVolume_GutsPit` e `CyaAnxietyVolume_1`, este de claustrofobia [obs].
+- **Como disparar sem ir até lá**: `call @CyaAnxietyVolume_1 BeginOverlapActor null pawn`, e `EndOverlapActor` para acabar. A claustrofobia pede antes `call pawn.GetSanityManager() AddPhobiaSheetClass Phobia_Claustrophobia_C` [obs]. Levar o personagem até o volume não serve: ele cai no vazio [obs], talvez porque essa parte do mapa ainda não foi carregada [hip]. Mover o volume não funciona [obs].
 - **`FADE` e `PANIC`**, nos dois materiais da folha: o primeiro escurece e esverdeia. O segundo põe fumaça nas bordas e, em 1, deixa a vista toda preta [obs].
 - **Fobias**: `Claustrophobia`, `Scotophobia` e `Thanatophobia`, em `MPC_Psychosis`. Valem para o mapa todo e continuam depois que a folha sai [obs]. A primeira entorta e escurece a imagem, diferente em cada olho; a segunda tira a cor [obs].
 - **Perda de sanidade máxima**: `call pawn.GetSanityManager() ChangeSanityMax -500 Feedback_MaxSanityChange_C`. Cria `BP_SanMax_C`, com um clarão (`PP_Ef`) e uma distorção (`PP_Mat`) de cerca de 1 s [obs].
 - Não vistos: `BP_Dizzy_C`, `MPC_LowSan` e os efeitos do Leviatã e do Shambler [hip].
 
 O que o mod faz com eles está em [`perfil.md`](perfil.md).
+
 ## O que não foi alcançado
 
 - Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
