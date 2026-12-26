@@ -1,0 +1,157 @@
+# What runner\scripts\shots.txt needs. The first one can be shot many times, and
+# the second is a friend. Item 2 is the revolver.
+0.5 goto @Character_AI_Artist_TheOne 600 180
+2.5 goto @Character_AI_Cultist_TrialPhone 250 180
+5.6 values pawn.GetInventory().Items[2].EquipItem *State
+5.6 call pawn.GetInventory() IsAnimating 1
+6.5 values pawn.GetInventory().Items[2].EquipItem *State
+6.5 call pawn.GetInventory() IsAnimating 1
+7.5 values pawn.GetInventory().Items[2].EquipItem *State
+7.5 call pawn.GetInventory() IsAnimating 1
+8.5 values pawn.GetInventory().Items[2].EquipItem *State
+8.5 call pawn.GetInventory() IsAnimating 1
+9.5 goto @Character_AI_Cultist_TrialPhone 250 180
+9.5 values pawn.GetInventory().Items[2].EquipItem *State
+9.5 call pawn.GetInventory() IsAnimating 1
+10.5 values pawn.GetInventory().Items[2].EquipItem *State
+10.5 call pawn.GetInventory() IsAnimating 1
+11.5 values pawn.GetInventory().Items[2].EquipItem *State
+11.5 call pawn.GetInventory() IsAnimating 1
+11.6 touch @Character_AI_Cultist_TrialPhone right 200
+12.5 values pawn.GetInventory().Items[2].EquipItem *State
+12.5 call pawn.GetInventory() IsAnimating 1
+13  values pawn.GetInventory().Items[2] Ammunition
+13  values pawn.GetInventory().Items[2].EquipItem CurrentState
+13  values @Character_AI_Cultist_TrialPhone Health
+13  values pawn.GunComponent *GunTarget
+13.1 view
+13.48 view
+13.6 call pawn.GetInventory() IsAnimating 1
+13.7 view
+13.7 call pawn.GetInventory() IsAnimating 1
+13.9 view
+13.9 call pawn.GetInventory() IsAnimating 1
+14.1 call pawn.GetInventory() IsAnimating 1
+15   values pawn.GetInventory().Items[2] Ammunition
+15   values pawn.GetInventory().Items[2].EquipItem CurrentState
+15   values @Character_AI_Cultist_TrialPhone Health
+15   values pawn.GunComponent *GunTarget
+17.3 values pawn.GetInventory().Items[2] Ammunition
+17.3 values pawn.GetInventory().Items[2].EquipItem CurrentState
+17.3 values @Character_AI_Cultist_TrialPhone Health
+17.3 values pawn.GunComponent *GunTarget
+19   values pawn.GetInventory().Items[2] Ammunition
+19   values pawn.GetInventory().Items[2].EquipItem CurrentState
+19   values @Character_AI_Cultist_TrialPhone Health
+19   values pawn.GunComponent *GunTarget
+20   goto @Character_AI_Artist_TheOne 600 180
+21.5 touch @Character_AI_Artist_TheOne right 550
+22   values pawn.GetInventory().Items[2] Ammunition
+22   values pawn.GetInventory().Items[2].EquipItem CurrentState
+22   values @Character_AI_Artist_TheOne Health
+22   values pawn.GunComponent *GunTarget
+24   values pawn.GetInventory().Items[2] Ammunition
+24   values pawn.GetInventory().Items[2].EquipItem CurrentState
+24   values @Character_AI_Artist_TheOne Health
+24   values pawn.GunComponent *GunTarget
+24.3 goto @Character_AI_Cultist_TrialPhone 250 180
+27   touch @Character_AI_Cultist_TrialPhone right 200
+27.5 config laser = off
+29.5 config laser = on
+29.5 config laser_opacity = 100
+31.5 config laser_opacity = 15
+32   goto @Character_AI_Cultist_TrialPhone 250 180
+32.8 touch @Character_AI_Cultist_TrialPhone right 200
+33   values pawn.GetInventory().Items[2] Ammunition
+33   values pawn.GetInventory().Items[2].EquipItem CurrentState
+33   values @Character_AI_Cultist_TrialPhone Health
+33   values pawn.GunComponent *GunTarget
+34.2 values pawn.GetInventory().Items[2] Ammunition
+34.2 values pawn.GetInventory().Items[2].EquipItem CurrentState
+34.2 values @Character_AI_Cultist_TrialPhone Health
+34.2 values pawn.GunComponent *GunTarget
+37.2 values pawn.GetInventory().Items[2] Ammunition
+37.2 values pawn.GetInventory().Items[2].EquipItem CurrentState
+37.2 values @Character_AI_Cultist_TrialPhone Health
+37.2 values pawn.GunComponent *GunTarget
+40.2 values pawn.GetInventory().Items[2] Ammunition
+40.2 values pawn.GetInventory().Items[2].EquipItem CurrentState
+40.2 values @Character_AI_Cultist_TrialPhone Health
+40.2 values pawn.GunComponent *GunTarget
+41.2 values pawn.GetInventory().Items[2] Ammunition
+41.2 values pawn.GetInventory().Items[2].EquipItem CurrentState
+41.2 values @Character_AI_Cultist_TrialPhone Health
+41.2 values pawn.GunComponent *GunTarget
+41.9 view
+42.2 values pawn.GetInventory().Items[2] Ammunition
+42.2 values pawn.GetInventory().Items[2].EquipItem CurrentState
+42.2 values @Character_AI_Cultist_TrialPhone Health
+42.2 values pawn.GunComponent *GunTarget
+42.9 view
+44 call pawn AddItem ItemSheet_Bullet_Colt_C 14 true
+47   values pawn.GetInventory().Items[2] Ammunition
+47   values pawn.GetInventory().Items[2].EquipItem CurrentState
+47   values @Character_AI_Cultist_TrialPhone Health
+47   values pawn.GunComponent *GunTarget
+47 values pawn.GetInventory().Items[2] Ammunition
+47.45 call pawn.GetInventory() IsAnimating 1
+47.45 view
+47.75 call pawn.GetInventory() IsAnimating 1
+47.75 view
+48.05 call pawn.GetInventory() IsAnimating 1
+48.05 view
+48.35 call pawn.GetInventory() IsAnimating 1
+48.35 view
+48.5 values pawn.GetInventory().Items[2] Ammunition
+48.5 values pawn.GetInventory().Items[2].EquipItem CurrentState
+48.5 values @Character_AI_Cultist_TrialPhone Health
+48.5 values pawn.GunComponent *GunTarget
+48.65 call pawn.GetInventory() IsAnimating 1
+48.65 view
+48.95 call pawn.GetInventory() IsAnimating 1
+48.95 view
+49.25 call pawn.GetInventory() IsAnimating 1
+49.25 view
+49.55 call pawn.GetInventory() IsAnimating 1
+49.55 view
+49.85 call pawn.GetInventory() IsAnimating 1
+49.85 view
+50.15 call pawn.GetInventory() IsAnimating 1
+50.15 view
+50.45 call pawn.GetInventory() IsAnimating 1
+50.45 view
+50.75 call pawn.GetInventory() IsAnimating 1
+50.75 view
+51 values pawn.GetInventory().Items[2] Ammunition
+59.5 values pawn.GetInventory().Items[2].EquipItem *State
+59.5 call pawn.GetInventory() IsAnimating 1
+60.5 values pawn.GetInventory().Items[2].EquipItem *State
+60.5 call pawn.GetInventory() IsAnimating 1
+61.5 values pawn.GetInventory().Items[2].EquipItem *State
+61.5 call pawn.GetInventory() IsAnimating 1
+62.5 values pawn.GetInventory().Items[2].EquipItem *State
+62.5 call pawn.GetInventory() IsAnimating 1
+63.5 values pawn.GetInventory().Items[2].EquipItem *State
+63.5 call pawn.GetInventory() IsAnimating 1
+64.5 values pawn.GetInventory().Items[2].EquipItem *State
+64.5 call pawn.GetInventory() IsAnimating 1
+65.5 values pawn.GetInventory().Items[2].EquipItem *State
+65.5 call pawn.GetInventory() IsAnimating 1
+66.5 values pawn.GetInventory().Items[2].EquipItem *State
+66.5 call pawn.GetInventory() IsAnimating 1
+67.5 values pawn.GetInventory().Items[2].EquipItem *State
+67.5 call pawn.GetInventory() IsAnimating 1
+68.5 goto @Character_AI_Cultist_TrialPhone 250 180
+69.2 touch @Character_AI_Cultist_TrialPhone left 200
+70   values pawn.GetInventory().Items[2] Ammunition
+70   values pawn.GetInventory().Items[2].EquipItem CurrentState
+70   values @Character_AI_Cultist_TrialPhone Health
+70   values pawn.GunComponent *GunTarget
+71.8 values pawn.GetInventory().Items[2] Ammunition
+71.8 values pawn.GetInventory().Items[2].EquipItem CurrentState
+71.8 values @Character_AI_Cultist_TrialPhone Health
+71.8 values pawn.GunComponent *GunTarget
+74.5 values pawn.GetInventory().Items[2] Ammunition
+74.5 values pawn.GetInventory().Items[2].EquipItem CurrentState
+74.5 values @Character_AI_Cultist_TrialPhone Health
+74.5 values pawn.GunComponent *GunTarget

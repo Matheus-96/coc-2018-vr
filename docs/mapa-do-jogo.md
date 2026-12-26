@@ -104,7 +104,7 @@ O gerente calcula a vista a partir da folha, do osso e do personagem. Quem quise
 | Isqueiro | `ItemSheet_Lighter_C` | `Item_Lighter_C` | Esquerda | [obs] |
 | Colt | `WeaponSheet_Colt_C` | `Item_Colt_C`, de `CyaItem_Gun` | Direita | [obs] |
 | Lampião de outro tipo | `ItemSheet_LampHuman_C` | `Item_LampHuman_C` | Esquerda | [hip] |
-| Lanterna | `ItemSheet_Torchlight` | `Item_Torchlight` | | [hip] |
+| Lanterna | `ItemSheet_Torchlight_C` | `Item_Torchlight_C` | Esquerda | [obs], em `M12_S15_P` |
 | Gancho, adaga, remédio | | `Item_Hook_C`, `Item_Dagger_Base_C`, `Item_Pills_C` | | [hip] |
 
 - Todos os atores são `CyaItem`. A raiz fica presa ao encaixe da mão em `FirstPersonMesh`, e `CurrentState` vai de `Hidden` a `Equipped`.
@@ -121,7 +121,7 @@ São luzes dinâmicas, componentes do ator do item. Seguem a mão com ele, não 
 | Isqueiro | `PointLight` (0,5) e `SpotLight` (1) | `PointLight` na malha da chama, `SpotLight` na malha do isqueiro |
 | Personagem | `CloseRangeLight`, um `PointLight` (10) | Ao próprio personagem, com ou sem item |
 
-A **lanterna** se chama `Torchlight` nos pacotes. A classe não estava carregada em nenhum dos quatro trechos. Nada garante que o jogo a use [hip].
+A **lanterna** se chama `Torchlight` nos pacotes. A classe só estava carregada no `M12_S15_P`, onde a ferramenta conseguiu pô-la no inventário: ilumina à frente e usa `ItemSheet_Battery` [obs]. Nada garante que o jogo a entregue ao jogador [hip].
 
 ## Objeto interagível
 
@@ -209,7 +209,7 @@ Com o mapeamento padrão do UEVR, **antes de o mod trocar B e X** [obs]. Os de h
 
 ## Para chegar a um trecho
 
-`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. De lá também funcionou `Retake_M03_S03_P`, os túneis, sem vídeo e já livre para andar [obs]. De dentro de um diálogo, o pedido derrubou o jogo [obs]. Ele também caiu em quatro outras situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. Pedido a partir dos túneis de `M03_S03`, o mesmo mapa chegou à galeria com o jogador livre, e daí saiu o save de teste `M06_S13_galeria` [obs]. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
+`call CyaLevelLoader LoadMap M06_S13_P` carrega outro capítulo. Funcionou com o jogador andando pela caverna. De lá também funcionou `Retake_M03_S03_P`, os túneis, sem vídeo e já livre para andar [obs]. De dentro de um diálogo, o pedido derrubou o jogo [obs]. Ele também caiu em quatro outras situações [obs]: a partir do menu principal, a partir do porto com o vídeo de abertura na tela, ao apertar A 36 a 42 s depois de carregar o hospital, e ao segurar o B do jogo para pular o vídeo da mansão, 32 s depois de pedir o mapa. A primeira e a terceira se repetem com o plugin de antes do perfil, na mesma instrução do jogo. A quarta se repete com o plugin de antes do corpo; pular um vídeo em uma partida normal não foi testado. **O vídeo da mansão também derruba o jogo quando termina sozinho**, 60 s depois do pedido, com e sem o código do corpo [obs]: por este caminho não se chega a andar na mansão. Pedido a partir dos túneis de `M03_S03`, o mesmo mapa chegou à galeria com o jogador livre, e daí saiu o save de teste `M06_S13_galeria` [obs]. O vídeo de um jogo novo termina bem. Para pular a abertura, aperte A só 24 e 30 s depois do pedido. Pedido a partir da galeria, `M12_S15_P` chegou ao jogador livre, com inimigos e um aliado por perto; ver os roteiros de tiro em [`testes-no-jogo.md`](testes-no-jogo.md) [obs]. Um nome que não existe devolve `false`: o porto é `Retake_M02_S08_P` [obs]. `call controller.CheatManager BugItGo x y z inclinação giro rolagem` move o personagem, e não faz nada se o lugar estiver ocupado. Trocar de personagem por `SwitchToCharacter` acessou memória inválida: não use.
 
 ## Reconstrução de cena
 
@@ -242,8 +242,7 @@ O que o mod faz com eles está em [`perfil.md`](perfil.md).
 
 ## O que não foi alcançado
 
-- Lanterna, revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão.
-- Mirar, atirar e recarregar. O Colt só foi visto na mão.
+- Revólver, adaga, gancho e `ItemSheet_LampHuman_C` na mão. `Item_Revolver` existe nos pacotes, sem ficha de arma [obs].
 - Sequências especiais além de uma luta e da grade do início: fobias, mergulho, escavação e válvulas.
 - Uma luta começada pelo próprio jogo, e a que acontece dentro de um esconderijo.
 - Cofre, globo, fonógrafo, escada e gazua.

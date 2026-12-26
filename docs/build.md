@@ -38,6 +38,7 @@ Não compile duas cópias do repositório ao mesmo tempo, uma dentro da outra (p
 | `plugin/src/player.*` | Corpo sob a cabeça, câmera nivelada e botão Menu. Ver [`corpo.md`](corpo.md) |
 | `plugin/src/body.*`, `menu_button.*` | O cálculo disso, sem o jogo |
 | `plugin/src/writing.*`, `overlay.*`, `caption.*`, `signs.*` | Legendas, marcas nos objetos e mira. Ver [`legendas.md`](legendas.md) |
+| `plugin/src/shooting.*`, `aim.*`, `trace.*` | Tiro pelo cano, laser e o que está no caminho. Ver [`luzes-e-armas.md`](luzes-e-armas.md) |
 | `plugin/src/turning.*` | Quanto girar com o analógico, contínuo ou em passos |
 | `plugin/src/vignette.*` | Vinheta: quando aparece, e o desenho em D3D11. O `vignette.hlsl` é compilado pelo `fxc` do SDK do Windows |
 | `plugin/src/steady.*` | Cálculo que tira o balanço da câmera |
@@ -89,6 +90,7 @@ Arquivo opcional: `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini`, com uma o
 | `follow_head` | `on`, `off` | `on` | O personagem acompanha a cabeça e os passos. Ver [`corpo.md`](corpo.md) |
 | `panel_distance`, `panel_height`, `panel_curve`, `panel_background`, `panel_follow` | | `2`, `1.5`, `60`, `85`, `35` | Forma do painel, fundo escuro e folga antes de ele acompanhar a cabeça. Ver [`painel.md`](painel.md) |
 | `subtitles`, `subtitle_distance`, `subtitle_angle`, `subtitle_size`, `subtitle_follow`, `crosshair`, `prompts`, `hud_follow` | | `on`, `1.2`, `20`, `100`, `30`, `off`, `on`, `30` | Legendas, mira, marcas e painel durante o jogo. Ver [`legendas.md`](legendas.md) |
+| `laser`, `laser_opacity` | `on`, `off`; 1 a 100 | `on`, `15` | Linha do cano da arma. Ver [`luzes-e-armas.md`](luzes-e-armas.md) |
 | `turn` | `smooth`, `snap` | `smooth` | Giro contínuo ou em passos. Ver [`corpo.md`](corpo.md) |
 | `turn_speed` | 30 a 360 | `150` | Velocidade do giro contínuo, em graus por segundo |
 | `turn_angle` | 10 a 90 | `45` | Ângulo de cada passo, em graus |

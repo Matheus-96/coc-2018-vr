@@ -33,7 +33,7 @@ Como lampião, isqueiro e revólver são segurados, soltos e guardados no corpo.
 
 ## Nada se perde nem se duplica
 
-O mod nunca muda o inventário. Ele só pede ao jogo que saque ou guarde, como o botão faz, e escolhe onde o ator do objeto é desenhado. Soltar é, para o jogo, guardar.
+O mod nunca muda o inventário. Ele só pede ao jogo que saque ou guarde, como o botão faz, e escolhe onde o ator do objeto é desenhado. Soltar uma arma é, para o jogo, guardar. Uma luz solta acesa continua na mão, para o jogo: é assim que ela ilumina e gasta combustível do chão. Ver [`luzes-e-armas.md`](luzes-e-armas.md).
 
 | Situação, com lampião e Colt no chão | Depois [obs] |
 |---|---|
@@ -42,8 +42,8 @@ O mod nunca muda o inventário. Ele só pede ao jogo que saque ou guarde, como o
 | Pegar e soltar várias vezes | Um de cada, 7 balas |
 
 - **Depois de carregar, lampião e revólver aparecem nas mãos**, mesmo que estivessem guardados: é o jogo que começa o mapa com eles sacados (`Hidden` em 0 já no primeiro quadro) [obs]. O mod o acompanha.
-- **Decisão: a luz solta se apaga.** Meio segundo depois de cair, o lampião apaga e para de gastar combustível. Aceso no chão, ele daria luz de graça ou pediria que o mod mexesse no combustível.
-- O jogo só aceita uma luz por vez. Sacar o isqueiro guarda o lampião.
+- **A luz solta acesa continua acesa**, e continua gastando combustível [obs]. Ver [`luzes-e-armas.md`](luzes-e-armas.md).
+- O jogo só aceita uma luz por vez. Sacar o isqueiro guarda o lampião, ou apaga o que estiver no chão [obs].
 - `Request_QuickSave` e `Request_QuickLoad`, chamados pela ferramenta, não carregaram nada na galeria [obs]. O carregamento foi provado pela morte.
 
 ## Como funciona
@@ -52,11 +52,11 @@ O mod nunca muda o inventário. Ele só pede ao jogo que saque ou guarde, como o
 - **A queda é do mod.** O lampião não tem corpo físico que a engine possa mover, e o revólver era atirado para longe do que tocava [obs]. O objeto é uma bola para o cenário, com `SphereTraceSingle`.
 - `Request_Item <classe>`, no controlador, **alterna**: saca o que está guardado e guarda o que está sacado [obs]. A transição leva de 0,5 a 0,8 s. O mod só repete o pedido se o jogo não responder em 2,5 s, no máximo três vezes, e depois aceita o que o jogo diz.
 - `CyaInventory.Slots` é um **vetor fixo de duas estruturas dentro do inventário**, e não um `TArray` [obs]. Lido como `TArray`, o objeto parece sempre guardado, e cada pedido repetido o guarda de novo. Se os campos não forem achados, o mod escreve uma linha no log.
-- `Hidden.Value`: 0 é sacado; qualquer outro valor é guardado. Foram vistos 128 e, na morte, 384 [obs].
+- `Hidden.Value`: 0 é sacado; qualquer outro valor é guardado, e é uma soma de motivos. 128 é o pedido do jogador, e 64 é o jogo que esconde a luz em alguns lugares. Na morte, foi visto 384 [obs].
 
 ## Não provado
 
-- **Lanterna** (`ItemSheet_Torchlight`): a classe não estava carregada em nenhum trecho visitado, então não deu para pô-la no inventário. O mod a reconhece pelo nome e a trata como o lampião [hip].
+- **Lanterna** (`ItemSheet_Torchlight_C`): só existe carregada no `M12_S15_P`. Lá, posta no inventário pela ferramenta, ela acendeu e iluminou à frente [obs]. Nenhum trecho visitado a entrega ao jogador.
 - **Salvar e carregar pelo menu**: visto só o carregamento do último ponto salvo, depois da morte.
 
 ## Ver no headset

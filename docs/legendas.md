@@ -17,7 +17,7 @@ As marcas são as de [`mapa-do-jogo.md`](mapa-do-jogo.md): [obs] foi visto no jo
 
 ### Avisos, dicas e mira
 
-- A mira central fica escondida [obs].
+- A mira central fica escondida [obs]. Com uma arma na mão, somem também as marcas de alvo do jogo. A mira é o laser do cano: ver [`luzes-e-armas.md`](luzes-e-armas.md).
 - O que pode ser usado é marcado no próprio objeto: um ponto, e **Ⓐ** (com a descrição, quando o jogo tem uma) no que está em foco [obs]. O tamanho é um ângulo fixo, então cresce em metros com a distância. Os ícones do jogo são escondidos. Com `main_hand = left`, o Ⓐ é o X do Touch, como nos ícones do jogo: ver [`controles.md`](controles.md).
 - Item recebido, lugar descoberto, tutorial, sanidade e objetivo continuam sendo os do jogo, no painel curvo [obs]. O painel acompanha depois de 30° e quando o jogador anda mais de 0,5 m. Nada fica preso ao rosto.
 - O aviso de objetivo só foi visto forçado pela ferramenta, com o texto de exemplo (`Obj_title`), no alto à esquerda. Nenhum objetivo novo aconteceu nos testes.
@@ -54,7 +54,7 @@ Nos testes, o jogo abre em inglês. O português só veio com o argumento `-cult
 - `plugin/src/caption.*` desenha o texto com a fonte Segoe UI do Windows.
 - `plugin/src/signs.*` entrega essas imagens ao OpenXR como camadas planas, por cima das do UEVR.
   - O UEVR 1.05 usa um carregador do OpenXR embutido nele. Interceptar o `openxr_loader.dll` não funciona [obs]. O mod intercepta o `xrEndFrame` do próprio runtime.
-  - No máximo 8 imagens do mod por quadro. A legenda e o que está em foco vêm primeiro.
+  - No máximo 8 imagens do mod por quadro, duas delas do laser quando há uma arma na mão. A legenda e o que está em foco vêm primeiro.
   - Se o OpenXR recusar uma imagem, o mod para de desenhar e a legenda do jogo volta [hip].
 
 ## Limites

@@ -215,6 +215,22 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
 
 Em `explore.txt`, `Hidden` do objeto deve ser 0 só quando o log do mod diz que ele está em uma mão, e a quantidade de cada um deve continuar 1. As linhas do mod são `[coc2018vr] objects:`. Os pedidos do `-Explore` têm de estar em ordem de tempo: um fora de ordem atrasa os seguintes. O que se espera está em [`objetos.md`](objetos.md).
 
+## Roteiros `lights.txt`, `shots-map.txt` e `shots.txt`
+
+A luz na mão, na mesa, no chão e a 10 m; depois, a troca para um mapa com inimigos; por fim, os tiros, o laser, a recarga e a outra mão. Continuam no mesmo jogo, nesta ordem, e levam cerca de 2 min, 1 min e 1 min. Usam o save da galeria, `M06_S13_galeria`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Keep -Script runner\scripts\lights.txt -Explore runner\scripts\lights-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M06_S13_galeria -Out out\game\luzes
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\shots-map.txt -Explore runner\scripts\shots-map-requests.txt -Out out\game\tiros-mapa
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\shots.txt -Explore runner\scripts\shots-requests.txt -Out out\game\tiros
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
+```
+
+- As linhas do mod são `[coc2018vr] shot:` e dizem em quem foi cada tiro, a distância e as balas. A vida do inimigo está em `explore.txt`. As vibrações, em `haptics.csv`.
+- A abertura do `M12_S15_P` dura um tempo variável, uma vez mais de 90 s [obs]. Se `shots.txt` começar antes do fim dela, mande-o de novo com `-Next`.
+- `goto` nem sempre vira a vista para o personagem [obs]. Por isso o roteiro aponta a mão com `touch`. Ele dura até o próximo `pos` daquela mão; um `rot` sozinho é ignorado.
+- O que se espera está em [`luzes-e-armas.md`](luzes-e-armas.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).

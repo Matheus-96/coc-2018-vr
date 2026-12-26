@@ -51,6 +51,8 @@ O comando compila o mod e o copia para `%APPDATA%\UnrealVRMod\CallOfCthulhu`, a 
 | Analógico direito, para os lados | Gira |
 | Mão em um objeto e grip | Usa: abre, pega, lê, conversa. De longe, aponte a mão |
 | Mão na cintura ou no peito e grip | Saca: lampião de um lado da cintura, arma do outro, isqueiro no peito. Segure o grip para não largar |
+| Gatilho da mão com a arma | Atira para onde o cano aponta. Sem balas na arma, recarrega |
+| Y, ou B com a mão esquerda | Acende e apaga a luz, mesmo a que está no chão |
 | Soltar o grip | Larga o objeto, que cai. No lugar dele no corpo, guarda. O que ficar a 10 m volta sozinho |
 | A | Usa e confirma, pelo olhar |
 | B | Volta, pula falas e agacha |
@@ -77,6 +79,8 @@ Abra `%APPDATA%\UnrealVRMod\CallOfCthulhu\coc2018vr.ini` no Bloco de Notas. Pode
 | `vignette_angle` | 30 a 100 | Quanto do meio fica limpo, em graus. Menor escurece mais. Padrão: 60 |
 | `main_hand` | `right` ou `left` | Mão principal. `left` espelha todos os controles. Padrão: `right` |
 | `inspect_by_hand` | `on` ou `off` | O objeto inspecionado gira com a mão. Padrão: `on` |
+| `laser` | `on` ou `off` | Linha fraca que sai do cano da arma. Padrão: `on` |
+| `laser_opacity` | 1 a 100 | Quanto ela aparece, em %. Padrão: 15 |
 | `hands` | `on` ou `off` | As mãos do personagem nos controles. Padrão: `on` |
 | `arms` | `on` ou `off` | Os braços, até os ombros. `off` deixa só as mãos. Padrão: `on` |
 | `arm_size` | 50 a 150 | Tamanho dos braços, em %. Padrão: 100 |

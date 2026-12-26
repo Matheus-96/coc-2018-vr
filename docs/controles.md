@@ -14,7 +14,7 @@ O que o jogo recebe de cada botão foi lido no log, com as duas mãos principais
 | B (direito) | Y (esquerdo) | B | Volta, pula falas, agacha |
 | X (esquerdo) | A (direito) | X | Segunda ação de um objeto |
 | Y (esquerdo) | B (direito) | Y | Luz, arma |
-| Gatilho direito | Gatilho esquerdo | RT | Atira. Nos menus, clica |
+| Gatilho direito | Gatilho esquerdo | RT | Atira. Com a arma, vale o gatilho da mão que a segura. Com o lampião, abre a chama. Nos menus, clica |
 | Gatilho esquerdo | Gatilho direito | LT | Corre |
 | Grip esquerdo | Grip direito | LB | Espia para a esquerda, aba anterior. Com a mão em um objeto, usa: ver [`maos.md`](maos.md). Com a mão no que está no corpo, saca: ver [`objetos.md`](objetos.md) |
 | Grip direito | Grip esquerdo | RB | Espia para a direita, próxima aba. Com a mão em um objeto, usa |
