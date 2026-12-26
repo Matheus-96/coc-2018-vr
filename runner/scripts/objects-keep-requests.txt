@@ -1,0 +1,134 @@
+# What runner\scripts\objects-keep.txt needs, in the same game, after objects-more.txt.
+1        call CyaLevelLoader LoadMap Retake_M03_S03_P
+62.5     values pawn.GetInventory() Items
+62.5     values pawn.GetInventory() Slots
+62.5     call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+62.5     call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+62.5     call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+62.5     values pawn.GetInventory().Items[0] Energy
+62.5     values pawn.GetInventory().Items[1] Energy
+62.5     values pawn.GetInventory().Items[2] Ammunition
+62.5     call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+62.5     call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+62.5     call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+62.5     call pawn K2_GetActorLocation
+62.5     call pawn IsDead
+68       values pawn.GetInventory() Items
+68       values pawn.GetInventory() Slots
+68       call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+68       call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+68       call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+68       values pawn.GetInventory().Items[0] Energy
+68       values pawn.GetInventory().Items[1] Energy
+68       values pawn.GetInventory().Items[2] Ammunition
+68       call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+68       call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+68       call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+68       call pawn K2_GetActorLocation
+68       call pawn IsDead
+72       values pawn.GetInventory() Items
+72       values pawn.GetInventory() Slots
+72       call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+72       call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+72       call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+72       values pawn.GetInventory().Items[0] Energy
+72       values pawn.GetInventory().Items[1] Energy
+72       values pawn.GetInventory().Items[2] Ammunition
+72       call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+72       call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+72       call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+72       call pawn K2_GetActorLocation
+72       call pawn IsDead
+74       call CyaLevelLoader LoadMap Retake_M03_S03_P
+118      values pawn.GetInventory() Items
+118      values pawn.GetInventory() Slots
+118      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+118      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+118      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+118      values pawn.GetInventory().Items[0] Energy
+118      values pawn.GetInventory().Items[1] Energy
+118      values pawn.GetInventory().Items[2] Ammunition
+118      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+118      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+118      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+118      call pawn K2_GetActorLocation
+118      call pawn IsDead
+133      values pawn.GetInventory() Items
+133      values pawn.GetInventory() Slots
+133      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+133      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+133      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+133      values pawn.GetInventory().Items[0] Energy
+133      values pawn.GetInventory().Items[1] Energy
+133      values pawn.GetInventory().Items[2] Ammunition
+133      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+133      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+133      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+133      call pawn K2_GetActorLocation
+133      call pawn IsDead
+143      values pawn.GetInventory() Items
+143      values pawn.GetInventory() Slots
+143      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+143      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+143      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+143      values pawn.GetInventory().Items[0] Energy
+143      values pawn.GetInventory().Items[1] Energy
+143      values pawn.GetInventory().Items[2] Ammunition
+143      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+143      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+143      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+143      call pawn K2_GetActorLocation
+143      call pawn IsDead
+147      values pawn.GetInventory() Items
+147      values pawn.GetInventory() Slots
+147      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+147      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+147      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+147      values pawn.GetInventory().Items[0] Energy
+147      values pawn.GetInventory().Items[1] Energy
+147      values pawn.GetInventory().Items[2] Ammunition
+147      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+147      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+147      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+147      call pawn K2_GetActorLocation
+147      call pawn IsDead
+148      call pawn Kill null
+152      values pawn.GetInventory() Items
+152      values pawn.GetInventory() Slots
+152      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+152      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+152      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+152      values pawn.GetInventory().Items[0] Energy
+152      values pawn.GetInventory().Items[1] Energy
+152      values pawn.GetInventory().Items[2] Ammunition
+152      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+152      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+152      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+152      call pawn K2_GetActorLocation
+152      call pawn IsDead
+218      values pawn.GetInventory() Items
+218      values pawn.GetInventory() Slots
+218      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+218      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+218      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+218      values pawn.GetInventory().Items[0] Energy
+218      values pawn.GetInventory().Items[1] Energy
+218      values pawn.GetInventory().Items[2] Ammunition
+218      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+218      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+218      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+218      call pawn K2_GetActorLocation
+218      call pawn IsDead
+226      values pawn.GetInventory() Items
+226      values pawn.GetInventory() Slots
+226      call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+226      call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+226      call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+226      values pawn.GetInventory().Items[0] Energy
+226      values pawn.GetInventory().Items[1] Energy
+226      values pawn.GetInventory().Items[2] Ammunition
+226      call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+226      call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+226      call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+226      call pawn K2_GetActorLocation
+226      call pawn IsDead
