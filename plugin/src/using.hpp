@@ -3,6 +3,7 @@
 // See docs/maos.md.
 #pragma once
 
+#include "carrying.hpp"
 #include "config.hpp"
 #include "game_screen.hpp"
 #include "player_hands.hpp"
@@ -23,7 +24,9 @@ namespace coc {
 class Using {
 public:
     // On the game thread, once per frame, before the game and after the hands.
-    void tick(const Settings& settings, const GameScreen& screen, const PlayerHands& hands);
+    void tick(const Settings& settings, const GameScreen& screen, const PlayerHands& hands, const Carrying& carrying);
+    // Whether the hand is at something that its grip would use.
+    bool at_thing(int side) const { return reaches_[side].at() != nullptr; }
     // After the game used what it had to.
     void after_tick();
     // What the game is about to read, after UEVR put the Touch in it.

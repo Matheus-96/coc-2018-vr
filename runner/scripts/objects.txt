@@ -1,0 +1,75 @@
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+61       right a 1
+61.3     right a 0
+
+# At rest. The game gives the lamp, the lighter and the revolver at 67.
+66       left pos -0.25 1.3 -0.4
+66       right pos 0.25 1.3 -0.4
+# A glance does not take the places along.
+70.5     head rot 40 0 0
+71.2     head rot 0 -65 0
+73       capture body
+73.2     head rot 0 0 0
+
+# The lamp from the waist, to the other hand, and let go.
+74       left pos -0.22 1.05 0.04
+75       left grip 1
+75.3     left pos -0.2 1.4 -0.45
+78       capture lamp-left
+79       right pos -0.12 1.4 -0.45
+79.5     right grip 1
+80       left grip 0
+80.3     left pos -0.35 1.2 -0.3
+80.3     right pos 0.15 1.4 -0.45
+82       capture lamp-right
+83       head rot 0 -50 0
+83.5     right grip 0
+83.75    capture lamp-falls
+86       capture lamp-floor
+
+# Picked up from the floor and put away.
+# The requests put the hand on it at 87.
+88       right grip 1
+88.5     right pos 0.15 1.4 -0.45
+91       capture lamp-again
+91.5     head rot 0 0 0
+92       right pos -0.22 1.05 0.04
+93       right grip 0
+93.5     right pos 0.25 1.3 -0.4
+
+# The revolver and the lighter.
+95       right pos 0.22 1.05 0.04
+96       right grip 1
+96.3     right pos 0.2 1.4 -0.45
+97       left pos -0.09 1.32 -0.06
+98       left grip 1
+98.3     left pos -0.2 1.4 -0.45
+101      capture gun-lighter
+102      head rot 0 -50 0
+102.5    left grip 0
+102.5    right grip 0
+105      capture gun-lighter-floor
+# Both from the floor, and back to their places.
+107      left grip 1
+107      right grip 1
+107.5    left pos -0.2 1.3 -0.45
+107.5    right pos 0.2 1.3 -0.45
+108      head rot 0 0 0
+109      capture gun-lighter-again
+110      left pos -0.09 1.32 -0.06
+110      right pos 0.22 1.05 0.04
+111      left grip 0
+111      right grip 0
+111.5    left pos -0.25 1.3 -0.4
+111.5    right pos 0.25 1.3 -0.4
+114      capture end

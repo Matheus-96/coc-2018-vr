@@ -2,6 +2,7 @@
 // its mesh after the animation and before it is drawn. See docs/maos.md.
 #pragma once
 
+#include "belongings.hpp"
 #include "config.hpp"
 #include "game_screen.hpp"
 #include "hands.hpp"
@@ -20,6 +21,7 @@ public:
     // A hand in the world, where the last image had it.
     struct Place {
         Vec3 palm;
+        Quat rotation; // of the controller
         Vec3 from, ahead; // where it points
     };
 
@@ -30,6 +32,11 @@ public:
 
     // Empty while the hands are not in the game, or the controller is off.
     const std::optional<Place>& place(int side) const { return places_[side]; }
+    // The body of the player under the head, also without arms. Empty with the hands.
+    const std::optional<Torso>& torso() const { return torso_; }
+    // The game has no pose for a hand that got something from the other one: it
+    // closes with the grip.
+    void set_borrowed(int side, bool borrowed) { borrowed_[side] = borrowed; }
 
 private:
     using Object = uevr::API::UObject;
@@ -67,6 +74,10 @@ private:
     std::array<Pose, 2> poses_;
     std::vector<Item> items_;
     std::array<bool, 2> holding_{}; // something of the game
+    std::array<bool, 2> borrowed_{};
+    std::optional<Torso> torso_;
+    Facing facing_;
+    float seconds_ = 0; // since the last image
     std::array<Fingers, 2> fingers_;
     std::array<Grasp, 2> grasps_;
     std::array<std::optional<Place>, 2> places_;

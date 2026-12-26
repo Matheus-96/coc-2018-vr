@@ -1,5 +1,6 @@
 // Entry point: everything here talks to UEVR. Logic that can be tested without
 // the game goes in the core library.
+#include "carrying.hpp"
 #include "config.hpp"
 #include "controls.hpp"
 #include "effects.hpp"
@@ -65,7 +66,8 @@ public:
         const auto show = shown ? coc::show_of(*shown, settings_.dialogue_3d, settings_.scene_3d) : coc::Show::world;
         player_.tick(settings_, screen_, show, delta);
         hands_.tick(settings_, screen_, show, delta);
-        using_.tick(settings_, screen_, hands_);
+        carrying_.tick(settings_, screen_, hands_, {using_.at_thing(coc::kLeft), using_.at_thing(coc::kRight)}, delta);
+        using_.tick(settings_, screen_, hands_, carrying_);
         inspecting_.tick(settings_, screen_, room_);
         const bool flat = show == coc::Show::flat;
         if (flat != flat_) {
@@ -277,6 +279,7 @@ private:
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
         api->log_info("[coc2018vr] config: hands=%s arms=%s arm_size=%g grip_uses=%s inspect_by_hand=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.arms), settings_.arm_size, word(settings_.grip_uses), word(settings_.inspect_by_hand),
                       settings_.hand_size, settings_.hand_forward, settings_.hand_out, settings_.hand_up, settings_.hand_pitch, settings_.hand_yaw, settings_.hand_roll);
+        api->log_info("[coc2018vr] config: physical_items=%s holster_height=%g", word(settings_.physical_items), settings_.holster_height);
         api->log_info("[coc2018vr] config: subtitles=%s subtitle_distance=%g subtitle_angle=%g subtitle_size=%g subtitle_follow=%g crosshair=%s prompts=%s hud_follow=%g",
                       word(settings_.subtitles), settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_size, settings_.subtitle_follow,
                       word(settings_.crosshair), word(settings_.prompts), settings_.hud_follow);
@@ -305,6 +308,7 @@ private:
     coc::Tracking tracking_{}; // of UEVR, at the time of that camera
     coc::Player player_{room_};
     coc::PlayerHands hands_;
+    coc::Carrying carrying_;
     coc::Using using_;
     coc::Inspecting inspecting_;
     coc::PanelBackground darkness_;

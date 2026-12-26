@@ -2,6 +2,7 @@
 
 #include "gamepad.hpp"
 #include "objects.hpp"
+#include "trace.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -37,11 +38,6 @@ Quat turn_of(float yaw) { return quat_from_rotator({0, yaw, 0}); }
 
 // From the middle of the character down to its feet. The game shrinks it to crouch.
 float feet_below(Object* pawn) { return property<float>(property<Object*>(pawn, L"CapsuleComponent"), L"CapsuleHalfHeight"); }
-
-int offset_of(const API::UStruct* type, const wchar_t* name) {
-    const auto* const found = type ? type->find_property(name) : nullptr;
-    return found ? found->get_offset() : -1;
-}
 
 // Anything else counts as a menu, where the character is left alone.
 Play play_in(const GameScreen& screen) {
@@ -173,28 +169,12 @@ void Player::crouch(Object* pawn) {
 
 // Over the feet, what the head of a character that crouches would hit first.
 float Player::ceiling_over(Object* pawn, float feet) {
-    static auto* const library = API::get()->find_uobject<API::UClass>(L"Class /Script/Engine.KismetSystemLibrary");
-    static auto* const function = library ? library->find_function(L"SphereTraceSingle") : nullptr;
-    static const int world = offset_of(function, L"WorldContextObject"), start = offset_of(function, L"Start"), end = offset_of(function, L"End");
-    static const int radius = offset_of(function, L"Radius"), self = offset_of(function, L"bIgnoreSelf"), hit = offset_of(function, L"OutHit"), answer = offset_of(function, L"ReturnValue");
-    static const int place = hit < 0 ? -1 : offset_of(static_cast<API::FStructProperty*>(function->find_property(L"OutHit"))->get_struct(), L"Location");
-    if (world < 0 || start < 0 || end < 0 || radius < 0 || self < 0 || place < 0 || answer < 0) return Crouch::kNoCeiling;
-
     const Vec3 middle = location_of(pawn);
     const Vec3 from = middle + flat(camera_);
     const Vec3 to = from + Vec3{0, 0, kLooksUp - feet};
-    // The channel is the first one, of what blocks the view.
-    std::vector<std::byte> values(function->get_properties_size() + sizeof(void*));
-    std::memcpy(values.data() + world, &pawn, sizeof(pawn));
-    std::memcpy(values.data() + start, &from, sizeof(from));
-    std::memcpy(values.data() + end, &to, sizeof(to));
-    std::memcpy(values.data() + radius, &kHeadRadius, sizeof(kHeadRadius));
-    values[self] = std::byte{1};
-    library->get_class_default_object()->process_event(function, values.data());
-    if (values[answer] == std::byte{0}) return Crouch::kNoCeiling;
-    Vec3 stopped;
-    std::memcpy(&stopped, values.data() + hit + place, sizeof(stopped));
-    return stopped.z + kHeadRadius - middle.z + feet;
+    const auto hit = trace_ball(pawn, from, to, kHeadRadius);
+    if (!hit) return Crouch::kNoCeiling;
+    return hit->centre.z + kHeadRadius - middle.z + feet;
 }
 
 void Player::follow_crouch(Object* pawn, float seconds) {

@@ -1,0 +1,82 @@
+# What runner\scripts\objects.txt needs: the game gives the things, and says what it has.
+# Items: 0 is the lamp, 1 the lighter and 2 the revolver.
+67 call pawn AddItem ItemSheet_Lamp_C 1 true
+67 call pawn AddItem ItemSheet_Lighter_C 1 true
+67 call pawn AddItem WeaponSheet_Colt_C 1 true
+69 values pawn.GetInventory() Items
+69 view
+70.3 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+70.3 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+70.3 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+71 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+71 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+71 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+87 touch pawn.GetInventory().Items[0].EquipItem right 0
+106 touch pawn.GetInventory().Items[1].EquipItem left 0
+106 touch pawn.GetInventory().Items[2].EquipItem right 0
+72.5 values pawn.GetInventory() Slots
+72.5 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+72.5 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+72.5 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+72.5 call pawn K2_GetActorLocation
+78 values pawn.GetInventory() Slots
+78 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+78 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+78 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+78 call pawn K2_GetActorLocation
+82 values pawn.GetInventory() Slots
+82 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+82 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+82 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+82 call pawn K2_GetActorLocation
+86 values pawn.GetInventory() Slots
+86 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+86 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+86 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+86 call pawn K2_GetActorLocation
+91 values pawn.GetInventory() Slots
+91 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+91 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+91 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+91 call pawn K2_GetActorLocation
+95 values pawn.GetInventory() Slots
+95 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+95 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+95 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+95 call pawn K2_GetActorLocation
+101 values pawn.GetInventory() Slots
+101 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+101 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+101 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+101 call pawn K2_GetActorLocation
+105 values pawn.GetInventory() Slots
+105 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+105 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+105 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+105 call pawn K2_GetActorLocation
+109 values pawn.GetInventory() Slots
+109 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+109 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+109 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+109 call pawn K2_GetActorLocation
+114 values pawn.GetInventory() Slots
+114 call pawn.GetInventory().Items[0].EquipItem K2_GetActorLocation
+114 call pawn.GetInventory().Items[1].EquipItem K2_GetActorLocation
+114 call pawn.GetInventory().Items[2].EquipItem K2_GetActorLocation
+114 call pawn K2_GetActorLocation
+114 values pawn.GetInventory() Items
+114 values pawn.GetInventory().Items[0] Energy
+114 values pawn.GetInventory().Items[2] Ammunition
+114 call pawn.GetInventory() GetQuantity ItemSheet_Lamp_C
+114 call pawn.GetInventory() GetQuantity ItemSheet_Lighter_C
+114 call pawn.GetInventory() GetQuantity WeaponSheet_Colt_C
+114 class CyaPlayerCharacter *Die*
+114 class CyaPlayerCharacter *Dea*
+114 class CyaPlayerCharacter *Kill*
+114 class CyaPlayerCharacter *Health*
+114 class CyaPlayerCharacter *Damage*
+114 classes *Save*
+114 classes *Checkpoint*
+114 class PlayerController_C *Save*
+114 class CyaGameInstance *Save*
+114 class CyaLevelLoader

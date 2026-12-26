@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <utility>
 
 namespace coc {
 namespace {
@@ -20,6 +21,7 @@ constexpr int kMaximumBones = 1024;
 constexpr std::uint8_t kInWorld = 0, kInMesh = 2; // ERelativeTransformSpace
 constexpr float kMeshFaces = 90; // degrees, from the X of the mesh to where the character looks
 constexpr float kNudge = 0.002f; // units
+constexpr float kLooksDown = -0.5f; // of where the head points, up: 30 degrees
 
 std::string narrow(const std::wstring& text) {
     std::string result;
@@ -206,6 +208,7 @@ void PlayerHands::tick(const Settings& settings, const GameScreen& screen, Show 
     const bool wanted = settings.hands && mesh && screen.own_view() && screen.stable() == Screen::game;
     if (!wanted) {
         places_ = {};
+        torso_.reset();
         items_.clear();
         return;
     }
@@ -218,11 +221,12 @@ void PlayerHands::tick(const Settings& settings, const GameScreen& screen, Show 
     if (!skeleton_) return;
     mesh_ = mesh;
     leader_ = leader;
+    seconds_ += seconds;
     read_items(mesh);
     static const auto trigger = VR::get_action_handle("/actions/default/in/Trigger"), grip = VR::get_action_handle("/actions/default/in/Grip");
     for (const int side : {kLeft, kRight}) {
         grasps_[side] = fingers_[side].update(active(trigger, settings.main_hand, side), active(grip, settings.main_hand, side), seconds);
-        grasps_[side].keep = holding_[side];
+        grasps_[side].keep = holding_[side] && !borrowed_[side];
     }
 }
 
@@ -245,15 +249,18 @@ void PlayerHands::draw(Vec3 camera, Rotator turn, const Tracking& room) {
         const auto raw = VR::get_grip_pose(index);
         if (raw.position.x == 0 && raw.position.y == 0 && raw.position.z == 0) continue; // off
         const coc::Pose grip = adjusted(read(raw), offset, side), aim = read(VR::get_aim_pose(index));
-        places_[side] = Place{grip.position, aim.position, rotate(aim.rotation, {1, 0, 0})};
+        places_[side] = Place{grip.position, grip.rotation, aim.position, rotate(aim.rotation, {1, 0, 0})};
         hands[side] = HandPose{rotate(back, grip.position - component.position), back * grip.rotation, settings_.hand_size / 100 * units, grasps_[side]};
     }
 
-    std::optional<Shoulders> shoulders;
-    if (settings_.arms) {
-        const coc::Pose head = room_from_headset(headset(), room);
-        const Quat body = component.rotation * quat_from_rotator({0, kMeshFaces, 0});
-        shoulders = shoulders_under({camera + rotate(around, head.position), around * head.rotation}, body, room.units_per_meter);
+    const coc::Pose head = room_from_headset(headset(), room);
+    const Quat body = component.rotation * quat_from_rotator({0, kMeshFaces, 0});
+    std::optional<Shoulders> shoulders = shoulders_under({camera + rotate(around, head.position), around * head.rotation}, body, room.units_per_meter);
+    const bool looks_down = rotate(head.rotation, {1, 0, 0}).z < kLooksDown;
+    const float chest = turn.yaw + facing_.update(heading(head.rotation), shortest(heading(body) - turn.yaw), looks_down, std::exchange(seconds_, 0.0f));
+    torso_ = torso_of(shoulders_under({camera + rotate(around, head.position), around * head.rotation}, quat_from_rotator({0, chest, 0}), room.units_per_meter), room.units_per_meter);
+    if (!settings_.arms) shoulders.reset();
+    else {
         for (Vec3& shoulder : shoulders->at) shoulder = rotate(back, shoulder - component.position);
         shoulders->body = rotate(back, shoulders->body - component.position);
         shoulders->chest = back * shoulders->chest;

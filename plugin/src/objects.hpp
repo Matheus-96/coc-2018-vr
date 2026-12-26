@@ -17,4 +17,10 @@ inline bool ask(uevr::API::UObject* object, const wchar_t* name) {
     return answer;
 }
 
+// Of a property in what has it, or of a parameter in a call. -1 if it is missing.
+inline int offset_of(const uevr::API::UStruct* type, const wchar_t* name) {
+    const auto* const found = type ? type->find_property(name) : nullptr;
+    return found ? found->get_offset() : -1;
+}
+
 } // namespace coc

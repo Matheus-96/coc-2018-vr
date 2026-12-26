@@ -111,7 +111,7 @@ void Using::after_tick() {
     widened_.clear();
 }
 
-void Using::tick(const Settings& settings, const GameScreen& screen, const PlayerHands& hands) {
+void Using::tick(const Settings& settings, const GameScreen& screen, const PlayerHands& hands, const Carrying& carrying) {
     Object* const manager = property<Object*>(API::get()->get_player_controller(0), L"InteractionManager");
     const bool allowed = settings.grip_uses && manager && screen.own_view() && !screen.using_object() && screen.now() == Screen::game && screen.stable() == Screen::game &&
                          !API::get()->param()->functions->is_drawing_ui();
@@ -155,7 +155,7 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
 
         Grip& grip = grips_[side];
         const bool held = grip.holds();
-        grip.update(VR::is_action_active(grip_action, joystick_of(settings.main_hand, side)), reach.target(), allowed);
+        grip.update(VR::is_action_active(grip_action, joystick_of(settings.main_hand, side)), reach.target(), allowed && !carrying.takes_grip(side));
         if (grip.missed()) {
             const auto closest = std::ranges::min_element(things, {}, &Thing::distance);
             if (closest != things.end()) API::get()->log_info("[coc2018vr] using: the %s grip is at nothing, the closest is %.0f units away and %.0f degrees aside", side == kLeft ? "left" : "right", closest->distance, closest->angle);
@@ -170,7 +170,7 @@ void Using::tick(const Settings& settings, const GameScreen& screen, const Playe
             pressed |= know(*used).button;
             if (!held) API::get()->log_info("[coc2018vr] using: the %s grip uses %s, %.0f units away", side == kLeft ? "left" : "right", name_of(owner_of(*used)).c_str(), length(location_of(*used) - hand.value_or(PlayerHands::Place{}).palm));
         }
-        if (grip.taken()) taken |= shoulder_of(settings.main_hand, side);
+        if (grip.taken() || carrying.takes_grip(side)) taken |= shoulder_of(settings.main_hand, side);
     }
     pressed_ = pressed;
     taken_ = taken;

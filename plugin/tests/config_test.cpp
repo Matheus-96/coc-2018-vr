@@ -77,6 +77,8 @@ void parsing() {
         CHECK(parse_settings(bad).settings == Settings{} && warnings(bad) == 1);
     }
     CHECK((Settings{}.arms && parse_settings("arms = off\narm_size = 90").settings == Settings{.arms = false, .arm_size = 90}));
+    CHECK((Settings{}.physical_items && parse_settings("physical_items = off\nholster_height = -12").settings == Settings{.physical_items = false, .holster_height = -12}));
+    CHECK(parse_settings("holster_height = 41").settings == Settings{} && warnings("holster_height = 41") == 1);
     CHECK(parse_settings("arm_size = 40").settings == Settings{} && warnings("arm_size = 40") == 1);
     CHECK(warnings("motion_blur = off") == 0);
     CHECK(warnings("motion_blur = maybe") == 1);

@@ -45,11 +45,13 @@ endforeach()
 # Logic that needs neither the game nor UEVR.
 add_library(core STATIC
   plugin/src/arms.cpp
+  plugin/src/belongings.cpp
   plugin/src/body.cpp
   plugin/src/caption.cpp
   plugin/src/config.cpp
   plugin/src/crouch.cpp
   plugin/src/engine_memory.cpp
+  plugin/src/fall.cpp
   plugin/src/gamepad.cpp
   plugin/src/hands.cpp
   plugin/src/inspect.cpp
@@ -69,7 +71,7 @@ add_library(core STATIC
 target_include_directories(core PUBLIC plugin/src PRIVATE "${CMAKE_BINARY_DIR}/shaders")
 target_link_libraries(core PUBLIC gdi32 user32)
 
-add_library(coc2018vr SHARED plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/inspecting.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/signs.cpp plugin/src/using.cpp plugin/src/writing.cpp)
+add_library(coc2018vr SHARED plugin/src/carrying.cpp plugin/src/controls.cpp plugin/src/effects.cpp plugin/src/explorer.cpp plugin/src/game_screen.cpp plugin/src/inspecting.cpp plugin/src/mouse.cpp plugin/src/player.cpp plugin/src/player_hands.cpp plugin/src/plugin.cpp plugin/src/room.cpp plugin/src/signs.cpp plugin/src/trace.cpp plugin/src/using.cpp plugin/src/writing.cpp)
 target_include_directories(coc2018vr SYSTEM PRIVATE plugin/third_party/uevr simulator/third_party/openxr)
 target_compile_definitions(coc2018vr PRIVATE COC2018VR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(coc2018vr PRIVATE core)
@@ -178,6 +180,14 @@ add_test(NAME inspect COMMAND inspect_test)
 add_executable(reach_test plugin/tests/reach_test.cpp)
 target_link_libraries(reach_test PRIVATE core)
 add_test(NAME reach COMMAND reach_test)
+
+add_executable(fall_test plugin/tests/fall_test.cpp)
+target_link_libraries(fall_test PRIVATE core)
+add_test(NAME fall COMMAND fall_test)
+
+add_executable(belongings_test plugin/tests/belongings_test.cpp)
+target_link_libraries(belongings_test PRIVATE core)
+add_test(NAME belongings COMMAND belongings_test)
 
 add_executable(turning_test plugin/tests/turning_test.cpp)
 target_link_libraries(turning_test PRIVATE core)
