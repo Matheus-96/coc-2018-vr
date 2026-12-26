@@ -40,11 +40,12 @@ private:
     void find_widgets(); // goes through some of the objects, and on from there in the next frame
     std::wstring subtitle(bool hide);
     std::vector<Prompt> prompts();
-    void crosshair(bool shown);
+    void crosshair(bool shown, bool with_gun);
 
     std::vector<Found> subtitles_, cinematics_, huds_;
     int next_ = 0; // object to look at
     bool hidden_ = false; // the subtitles of the game
+    bool gun_hidden_ = false; // the marks of who the weapon of the game is at
     std::wstring last_; // subtitle, for the log
     std::size_t last_prompts_ = 0;
 };

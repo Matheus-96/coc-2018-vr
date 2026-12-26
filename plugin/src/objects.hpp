@@ -1,6 +1,8 @@
 // Short ways to ask something of an object of the game.
 #pragma once
 
+#include "hands.hpp"
+
 #include <uevr/API.hpp>
 
 namespace coc {
@@ -15,6 +17,12 @@ inline bool ask(uevr::API::UObject* object, const wchar_t* name) {
     bool answer = false;
     object->call_function(name, &answer);
     return answer;
+}
+
+inline Bone world_of(uevr::API::UObject* component) {
+    alignas(16) Bone result;
+    component->call_function(L"K2_GetComponentToWorld", &result);
+    return result;
 }
 
 // Of a property in what has it, or of a parameter in a call. -1 if it is missing.

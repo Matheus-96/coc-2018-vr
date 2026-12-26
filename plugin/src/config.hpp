@@ -31,6 +31,9 @@ struct Settings {
     // What the character has can be held, dropped and kept on the body, see belongings.hpp.
     bool physical_items = true;
     float holster_height = 0; // centimetres, of the places on the body
+    // From the barrel to where a shot would hit, see aim.hpp.
+    bool laser = true;
+    float laser_opacity = 15; // percent
     bool inspect_by_hand = true; // what is inspected turns with the main hand, instead of the hand pointing
     // Around the player, instead of flat on the panel. See docs/painel.md.
     bool dialogue_3d = false;

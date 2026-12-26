@@ -155,15 +155,20 @@ std::vector<Prompt> GameWriting::prompts() {
     return result;
 }
 
-void GameWriting::crosshair(bool shown) {
+void GameWriting::crosshair(bool shown, bool with_gun) {
+    const bool change = !with_gun || gun_hidden_;
+    gun_hidden_ = !with_gun;
     for (const auto& [hud, index] : huds_) {
-        if (alive(hud, index)) opacity(property<Object*>(hud, L"Center"), shown ? 1.0f : 0.0f);
+        if (!alive(hud, index)) continue;
+        opacity(property<Object*>(hud, L"Center"), shown ? 1.0f : 0.0f);
+        if (change) hide(property<Object*>(hud, L"Gun"), !with_gun);
     }
 }
 
 Writing GameWriting::read(const Settings& settings, bool draws, bool playing) {
     find_widgets();
-    crosshair(settings.crosshair);
+    // The marks at whom the game would fire at are of no use with a barrel to aim.
+    crosshair(settings.crosshair, settings.crosshair || !settings.hands || !settings.physical_items);
     Writing writing;
     writing.subtitle = subtitle(draws && settings.subtitles);
     if (!settings.subtitles || !draws) writing.subtitle.clear();

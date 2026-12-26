@@ -1,5 +1,6 @@
 #include "player_hands.hpp"
 
+#include "aim.hpp"
 #include "joystick.hpp"
 #include "objects.hpp"
 
@@ -43,12 +44,6 @@ Bone socket(Object* mesh, API::FName name, std::uint8_t space) {
     } call{name, space, {}};
     mesh->call_function(L"GetSocketTransform", &call);
     return call.result;
-}
-
-Bone world_of(Object* component) {
-    alignas(16) Bone result;
-    component->call_function(L"K2_GetComponentToWorld", &result);
-    return result;
 }
 
 // The body that is seen copies the pose of another one, that is hidden.
@@ -248,7 +243,9 @@ void PlayerHands::draw(Vec3 camera, Rotator turn, const Tracking& room) {
         };
         const auto raw = VR::get_grip_pose(index);
         if (raw.position.x == 0 && raw.position.y == 0 && raw.position.z == 0) continue; // off
-        const coc::Pose grip = adjusted(read(raw), offset, side), aim = read(VR::get_aim_pose(index));
+        coc::Pose grip = adjusted(read(raw), offset, side);
+        const coc::Pose aim = read(VR::get_aim_pose(index));
+        if (barrels_[side]) grip.rotation = hand_for(aim.rotation, *barrels_[side]);
         places_[side] = Place{grip.position, grip.rotation, aim.position, rotate(aim.rotation, {1, 0, 0})};
         hands[side] = HandPose{rotate(back, grip.position - component.position), back * grip.rotation, settings_.hand_size / 100 * units, grasps_[side]};
     }
@@ -283,6 +280,7 @@ void PlayerHands::draw(Vec3 camera, Rotator turn, const Tracking& room) {
         pose.data = data;
     }
     move_items();
+    if (barrel_) muzzle_ = world_of(barrel_);
 }
 
 } // namespace coc

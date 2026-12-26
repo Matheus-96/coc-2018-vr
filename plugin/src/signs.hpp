@@ -16,7 +16,8 @@ inline constexpr std::size_t kMostSigns = 8;
 struct Sign {
     std::shared_ptr<const Picture> picture; // another one when what it shows changes
     Pose pose; // in the stage, see overlay.hpp
-    float width = 0; // metres. The height follows the picture
+    float width = 0; // metres
+    float height = 0; // that of the picture if it is zero
 };
 
 // Once, from the game thread. False when there is no way to draw them: without

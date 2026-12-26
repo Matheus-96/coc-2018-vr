@@ -21,7 +21,7 @@ public:
     // A hand in the world, where the last image had it.
     struct Place {
         Vec3 palm;
-        Quat rotation; // of the controller
+        Quat rotation; // of the controller, or what makes the weapon point as it does
         Vec3 from, ahead; // where it points
     };
 
@@ -37,9 +37,20 @@ public:
     // The game has no pose for a hand that got something from the other one: it
     // closes with the grip.
     void set_borrowed(int side, bool borrowed) { borrowed_[side] = borrowed; }
+    // The barrel of a weapon, as seen from the hand that has it: the hand turns so
+    // that it points where the controller does. Empty for a hand without one.
+    void point_with(int side, std::optional<Quat> barrel) { barrels_[side] = barrel; }
+    using Object = uevr::API::UObject;
+    // Says every frame which part of a weapon is the end of its barrel, or null.
+    void follow(Object* barrel) {
+        barrel_ = barrel;
+        if (!barrel) muzzle_.reset();
+    }
+    // Where it was in the last image, as the places of the hands: what moves the
+    // player between images is not to come between the two.
+    const std::optional<Bone>& muzzle() const { return muzzle_; }
 
 private:
-    using Object = uevr::API::UObject;
     struct Array {
         void* data;
         int count, capacity;
@@ -75,6 +86,9 @@ private:
     std::vector<Item> items_;
     std::array<bool, 2> holding_{}; // something of the game
     std::array<bool, 2> borrowed_{};
+    std::array<std::optional<Quat>, 2> barrels_;
+    Object* barrel_ = nullptr;
+    std::optional<Bone> muzzle_;
     std::optional<Torso> torso_;
     Facing facing_;
     float seconds_ = 0; // since the last image

@@ -13,6 +13,7 @@
 #include "overlay.hpp"
 #include "player_hands.hpp"
 #include "room.hpp"
+#include "shooting.hpp"
 #include "signs.hpp"
 #include "using.hpp"
 #include "vignette.hpp"
@@ -41,6 +42,8 @@ constexpr int kFont = 48, kDot = 32; // pixels
 constexpr float kLine = 1.6f * 0.0174532925f; // radians, of a line of the subtitle
 constexpr float kPromptLine = 0.9f; // of that one
 constexpr float kDotAngle = 0.7f * 0.0174532925f;
+constexpr float kBeamWidth = 0.004f; // metres
+constexpr float kGlowAngle = 0.35f * 0.0174532925f;
 constexpr float kForgotten = 1; // seconds without a subtitle, after which the next opens ahead
 
 class CocPlugin : public uevr::Plugin {
@@ -67,6 +70,7 @@ public:
         player_.tick(settings_, screen_, show, delta);
         hands_.tick(settings_, screen_, show, delta);
         carrying_.tick(settings_, screen_, hands_, {using_.at_thing(coc::kLeft), using_.at_thing(coc::kRight)}, delta);
+        shooting_.tick(settings_, hands_, carrying_, delta);
         using_.tick(settings_, screen_, hands_, carrying_);
         inspecting_.tick(settings_, screen_, room_);
         const bool flat = show == coc::Show::flat;
@@ -116,6 +120,7 @@ public:
         if (!result || !state) return;
         player_.read_gamepad(*result, index, *state);
         using_.read_gamepad(*result, index, *state);
+        shooting_.read_gamepad(*result, index, *state);
         controls_.read_gamepad(*result, index, *state);
         player_.see_buttons(*result, index, *state);
     }
@@ -196,6 +201,17 @@ private:
             const auto picture = draw(subtitle_, writing.subtitle);
             const auto pose = subtitle_place_.update(head, settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_follow, delta);
             signs.push_back({picture, pose, metres * static_cast<float>(picture->width)});
+        }
+        if (const auto& line = shooting_.line(); line && settings_.laser) {
+            if (!beam_ || beam_opacity_ != settings_.laser_opacity) {
+                beam_opacity_ = settings_.laser_opacity;
+                beam_ = std::make_shared<const coc::Picture>(coc::draw_beam(beam_opacity_ / 100));
+                glow_ = std::make_shared<const coc::Picture>(coc::draw_glow(beam_opacity_ / 100));
+            }
+            const coc::Vec3 to = coc::stage_from_world(camera_, line->to, tracking_);
+            const coc::Strip strip = coc::strip_between(coc::stage_from_world(camera_, line->from, tracking_), to, head.position);
+            signs.push_back({beam_, strip.pose, strip.length, kBeamWidth});
+            signs.push_back({glow_, {to, coc::facing(to, head.position)}, coc::length(to - head.position) * kGlowAngle});
         }
         std::size_t prompt = 0;
         for (const auto& [world, label] : writing.prompts) {
@@ -279,7 +295,7 @@ private:
         api->log_info("[coc2018vr] config: dialogue_3d=%s scene_3d=%s", word(settings_.dialogue_3d), word(settings_.scene_3d));
         api->log_info("[coc2018vr] config: hands=%s arms=%s arm_size=%g grip_uses=%s inspect_by_hand=%s hand_size=%g hand_forward=%g hand_out=%g hand_up=%g hand_pitch=%g hand_yaw=%g hand_roll=%g", word(settings_.hands), word(settings_.arms), settings_.arm_size, word(settings_.grip_uses), word(settings_.inspect_by_hand),
                       settings_.hand_size, settings_.hand_forward, settings_.hand_out, settings_.hand_up, settings_.hand_pitch, settings_.hand_yaw, settings_.hand_roll);
-        api->log_info("[coc2018vr] config: physical_items=%s holster_height=%g", word(settings_.physical_items), settings_.holster_height);
+        api->log_info("[coc2018vr] config: physical_items=%s holster_height=%g laser=%s laser_opacity=%g", word(settings_.physical_items), settings_.holster_height, word(settings_.laser), settings_.laser_opacity);
         api->log_info("[coc2018vr] config: subtitles=%s subtitle_distance=%g subtitle_angle=%g subtitle_size=%g subtitle_follow=%g crosshair=%s prompts=%s hud_follow=%g",
                       word(settings_.subtitles), settings_.subtitle_distance, settings_.subtitle_angle, settings_.subtitle_size, settings_.subtitle_follow,
                       word(settings_.crosshair), word(settings_.prompts), settings_.hud_follow);
@@ -302,6 +318,8 @@ private:
     Drawn subtitle_;
     std::array<Drawn, coc::kMostSigns> prompts_; // more than one object may be in focus
     const std::shared_ptr<const coc::Picture> dot_ = std::make_shared<const coc::Picture>(coc::draw_dot(kDot));
+    std::shared_ptr<const coc::Picture> beam_, glow_; // the laser
+    float beam_opacity_ = 0;
     float silent_ = 0;
     bool signs_tried_ = false, draws_ = false;
     coc::CameraPose camera_{}; // of the game, as UEVR receives it
@@ -309,6 +327,7 @@ private:
     coc::Player player_{room_};
     coc::PlayerHands hands_;
     coc::Carrying carrying_;
+    coc::Shooting shooting_;
     coc::Using using_;
     coc::Inspecting inspecting_;
     coc::PanelBackground darkness_;

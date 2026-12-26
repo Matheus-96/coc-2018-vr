@@ -69,7 +69,7 @@ bool create(State& s, Slot& slot) {
     if (XR_FAILED(s.xr.formats(s.session, 0, &count, nullptr)) || count == 0) return false;
     std::vector<std::int64_t> formats(count);
     if (XR_FAILED(s.xr.formats(s.session, count, &count, formats.data()))) return false;
-    // The pictures are grey, so either order of the channels is right.
+    // The pictures have as much red as blue, so either order of the channels is right.
     std::int64_t format = 0;
     for (const std::int64_t wanted : {DXGI_FORMAT_B8G8R8A8_UNORM_SRGB, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB}) {
         if (!format && std::ranges::find(formats, wanted) != formats.end()) format = wanted;
@@ -150,7 +150,7 @@ XrResult XRAPI_CALL end_frame(XrSession session, const XrFrameEndInfo* info) {
         const Quat& q = sign.pose.rotation;
         const Vec3& p = sign.pose.position;
         quad.pose = {{q.x, q.y, q.z, q.w}, {p.x, p.y, p.z}};
-        quad.size = {sign.width, sign.width * static_cast<float>(sign.picture->height) / static_cast<float>(sign.picture->width)};
+        quad.size = {sign.width, sign.height > 0 ? sign.height : sign.width * static_cast<float>(sign.picture->height) / static_cast<float>(sign.picture->width)};
         layers.push_back(reinterpret_cast<const XrCompositionLayerBaseHeader*>(&quad));
     }
     XrFrameEndInfo ours = *info;
