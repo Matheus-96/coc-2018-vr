@@ -151,10 +151,13 @@ bool Carrying::read_items(Object* inventory) {
 std::vector<Seen> Carrying::look(Object* inventory) const {
     std::vector<Seen> seen(items_.size());
     auto* const type = inventory->get_class();
-    static auto* const slots = static_cast<API::FArrayProperty*>(type->find_property(L"Slots"));
-    static auto* const slot = slots ? static_cast<API::FStructProperty*>(slots->get_inner())->get_struct() : nullptr;
-    static const int sheet = offset_of(slot, L"ID"), hidden = offset_of(slot, L"Hidden"), size = slot ? slot->get_properties_size() : 0;
-    const Array list = property<Array>(inventory, L"Slots");
+    // A fixed array: one for each hand of the game, inside the inventory itself.
+    static auto* const slots = static_cast<API::FStructProperty*>(type->find_property(L"Slots"));
+    static auto* const slot = slots ? slots->get_struct() : nullptr;
+    static const int first = offset_of(type, L"Slots"), sheet = offset_of(slot, L"ID"), hidden = offset_of(slot, L"Hidden"), size = slot ? slot->get_properties_size() : 0;
+    static const bool known = first >= 0 && sheet >= 0 && hidden >= 0;
+    static bool told = false;
+    if (!known && !told) API::get()->log_warn("[coc2018vr] objects: what the game has in its hands was not found"), told = true;
     std::array<bool, 2> busy{};
     for (std::uint8_t i = 0; i < busy.size(); ++i) {
         struct {
@@ -165,8 +168,8 @@ std::vector<Seen> Carrying::look(Object* inventory) const {
         busy[i] = call.answer;
     }
     for (std::size_t i = 0; i < items_.size(); ++i) {
-        for (int j = 0; j < list.count && list.data && sheet >= 0 && hidden >= 0; ++j) {
-            const auto* const data = static_cast<const std::byte*>(list.data) + j * size;
+        for (int j = 0; j < static_cast<int>(busy.size()) && known; ++j) {
+            const auto* const data = reinterpret_cast<const std::byte*>(inventory) + first + j * size;
             Object* there;
             std::memcpy(&there, data + sheet, sizeof(there));
             if (there == items_[i].sheet) seen[i].shown = data[hidden] == std::byte{0};
