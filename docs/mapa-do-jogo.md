@@ -96,7 +96,7 @@ O gerente calcula a vista a partir da folha, do osso e do personagem. Quem quise
 
 ## Item na mão
 
-`GetInventory()` tem `Slots`: **0 é a mão esquerda, 1 é a direita** [obs]. Cada um traz a ficha (`ID`), o ator (`Item`) e se está escondido (`Hidden`). Vazio, os dois primeiros são nulos.
+`GetInventory()` tem `Slots`: **0 é a mão esquerda, 1 é a direita** [obs]. Cada um traz a ficha (`ID`), o ator (`Item`) e se está escondido (`Hidden`). Vazio, os dois primeiros são nulos. `Slots` é um vetor fixo dentro do inventário, não um `TArray`. `Request_Item` alterna entre sacar e guardar, e o combustível é `Energy`, na ficha: até 420, gasta 1 por segundo só com a luz sacada [obs]. Ver [`objetos.md`](objetos.md).
 
 | Item | Ficha | Ator | Mão | |
 |---|---|---|---|---|

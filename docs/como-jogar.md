@@ -50,6 +50,8 @@ O comando compila o mod e o copia para `%APPDATA%\UnrealVRMod\CallOfCthulhu`, a 
 | Analógico esquerdo | Anda para onde você olha |
 | Analógico direito, para os lados | Gira |
 | Mão em um objeto e grip | Usa: abre, pega, lê, conversa. De longe, aponte a mão |
+| Mão na cintura ou no peito e grip | Saca: lampião de um lado da cintura, arma do outro, isqueiro no peito. Segure o grip para não largar |
+| Soltar o grip | Larga o objeto, que cai. No lugar dele no corpo, guarda. O que ficar a 10 m volta sozinho |
 | A | Usa e confirma, pelo olhar |
 | B | Volta, pula falas e agacha |
 | Agachar de verdade, uns 40 cm | Agacha o personagem. O B serve para trechos longos |

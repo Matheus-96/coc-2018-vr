@@ -202,6 +202,19 @@ powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
 
 O que se espera em `explore.txt`, com os valores medidos, está em [`furtividade.md`](furtividade.md). `hide.txt` só vale uma vez por abertura do jogo: a ação de entrar muda de número, de `_C_0` para `_C_4`, depois da primeira saída.
 
+## Roteiros `objects.txt`, `objects-more.txt` e `objects-keep.txt`
+
+Sacar, trocar de mão, soltar, pegar do chão e guardar; depois o botão, o canhoto, a altura e os 10 m; por fim, troca de mapa e morte com objetos no chão. Continuam no mesmo jogo, nesta ordem, e levam cerca de 3 min, 1 min e 4 min. Usam o save da galeria, `M06_S13_galeria`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Keep -Script runner\scripts\objects.txt -Explore runner\scripts\objects-requests.txt -Saves $env:LOCALAPPDATA\coc2018vr-saves\M06_S13_galeria -Out out\game\objetos
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\objects-more.txt -Explore runner\scripts\objects-more-requests.txt -Out out\game\objetos-mais
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Next -Script runner\scripts\objects-keep.txt -Explore runner\scripts\objects-keep-requests.txt -Out out\game\objetos-guardados
+powershell -ExecutionPolicy Bypass -File scripts\game.ps1 -Close
+```
+
+Em `explore.txt`, `Hidden` do objeto deve ser 0 só quando o log do mod diz que ele está em uma mão, e a quantidade de cada um deve continuar 1. As linhas do mod são `[coc2018vr] objects:`. Os pedidos do `-Explore` têm de estar em ordem de tempo: um fora de ordem atrasa os seguintes. O que se espera está em [`objetos.md`](objetos.md).
+
 ## Roteiros que saem pelo menu
 
 Use os três com `-Quit 10`. O que eles mostraram está em [`saida-do-jogo.md`](saida-do-jogo.md).
