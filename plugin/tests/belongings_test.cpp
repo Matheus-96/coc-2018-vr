@@ -219,6 +219,48 @@ void far_away_it_comes_back() {
     CHECK(game.gun().at == At::body);
 }
 
+void a_light_let_go_goes_on_burning() {
+    Game game;
+    game.draw(kLeft, Spot::light);
+    game.grip(kLeft, false);
+    game.frame(300);
+    CHECK(game.lamp().at == At::floor && game.lamp().fall.rests() && game.seen[0].shown && game.asked == 1);
+    // The button of the game puts it out and lights it again, there.
+    game.request(0);
+    game.frame(100);
+    CHECK(game.lamp().at == At::floor && !game.seen[0].shown && game.asked == 1);
+    game.request(0);
+    game.frame(100);
+    CHECK(game.lamp().at == At::floor && game.seen[0].shown && game.asked == 1);
+    game.move(kLeft, game.lamp().fall.centre());
+    game.grip(kLeft, true);
+    game.frame(100);
+    CHECK(game.lamp().at == At::hand && game.seen[0].shown && game.asked == 1);
+}
+
+void another_light_puts_out_the_one_on_the_floor() {
+    Game game;
+    game.draw(kLeft, Spot::light);
+    game.grip(kLeft, false);
+    game.draw(kRight, Spot::chest);
+    CHECK(game.lighter().at == At::hand && game.seen[2].shown && game.lamp().at == At::floor && !game.seen[0].shown && game.asked == 2);
+    // And picked up it is lit again.
+    game.move(kLeft, game.lamp().fall.centre());
+    game.grip(kLeft, true);
+    game.frame(100);
+    CHECK(game.lamp().at == At::hand && game.seen[0].shown && game.lighter().at == At::body && game.asked == 3);
+}
+
+void far_away_a_light_is_put_away() {
+    Game game;
+    game.draw(kLeft, Spot::light);
+    game.grip(kLeft, false);
+    game.frame(300);
+    game.now.torso->shoulders = {-960, 0, 140};
+    game.frame(100);
+    CHECK(game.lamp().at == At::body && !game.seen[0].shown && game.asked == 2);
+}
+
 void the_button_goes_on_working() {
     Game game;
     game.request(1);
@@ -314,6 +356,9 @@ int main() {
     let_go_it_falls_and_is_picked_up();
     caught_in_the_air();
     far_away_it_comes_back();
+    a_light_let_go_goes_on_burning();
+    another_light_puts_out_the_one_on_the_floor();
+    far_away_a_light_is_put_away();
     the_button_goes_on_working();
     a_door_is_still_opened_with_a_lamp_in_the_hand();
     one_light_at_a_time();

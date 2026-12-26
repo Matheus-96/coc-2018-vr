@@ -21,6 +21,7 @@ struct Array {
 
 constexpr float kPulse = 0.03f, kFrequency = 160, kStrength = 0.3f; // seconds, hertz, from 0 to 1
 constexpr std::uint8_t kKeepRelative = 0, kKeepWorld = 1, kSnap = 2; // the rules to attach and detach
+constexpr std::uint8_t kHidden = 1; // ECyaItemState
 
 // What the mod knows about each kind of thing, by the name of its class.
 struct Model {
@@ -42,6 +43,8 @@ bool exists(const Object* object, int index) {
     const auto* const item = API::FUObjectArray::get()->get_item(index);
     return item && item->object == object;
 }
+
+std::uint8_t state_of(Object* item) { return property<std::uint8_t>(item, L"CurrentState"); }
 
 Object* root_of(Object* actor) { return property<Object*>(actor, L"RootComponent"); }
 
@@ -204,9 +207,14 @@ void Carrying::place(const Belonging& thing, const Item& item, const Settings& s
 }
 
 // As if the mod was never here.
-void Carrying::give_back(PlayerHands& hands) {
+void Carrying::give_back(PlayerHands& hands, Object* mesh) {
     for (std::size_t i = 0; i < items_.size(); ++i) {
         if (!exists(items_[i].actor, items_[i].index) || things_.all()[i].at == Belonging::At::hand) continue;
+        // A light on the floor is, for the game, in the hand.
+        if (state_of(items_[i].actor) != kHidden && mesh) {
+            attach(items_[i].actor, mesh, socket_of(kLeft));
+            continue;
+        }
         show(items_[i].actor, false);
         detach(items_[i].actor);
     }
@@ -224,9 +232,11 @@ void Carrying::tick(const Settings& settings, const GameScreen& screen, PlayerHa
     Object* inventory = nullptr;
     if (settings.physical_items && settings.hands && pawn && controller && property<Object*>(pawn, L"FirstPersonMesh")) pawn->call_function(L"GetInventory", &inventory);
     if (!inventory) {
-        if (!items_.empty()) give_back(hands);
+        weapon_.reset();
+        if (!items_.empty()) give_back(hands, property<Object*>(pawn, L"FirstPersonMesh"));
         return;
     }
+    weapon_.reset();
     if (!read_items(inventory)) return;
 
     static const auto grip = VR::get_action_handle("/actions/default/in/Grip");
@@ -256,6 +266,9 @@ void Carrying::tick(const Settings& settings, const GameScreen& screen, PlayerHa
                 Object* type;
             } call{item.sheet->get_class()};
             controller->call_function(L"Request_Item", &call);
+        }
+        if (now.playing && thing.spot == Spot::weapon && thing.at == Belonging::At::hand && state_of(item.actor) != kHidden) {
+            weapon_ = Weapon{item.actor, item.sheet, inventory, thing.side};
         }
         if (thing.at != logged_[i]) API::get()->log_info("[coc2018vr] objects: %s is %s", item.name.c_str(), word_of(thing));
         logged_[i] = thing.at;

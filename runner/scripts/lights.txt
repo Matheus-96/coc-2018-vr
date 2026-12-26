@@ -1,0 +1,50 @@
+size 1056 1152
+14       left stickclick 1
+14       right stickclick 1
+14.3     left stickclick 0
+14.3     right stickclick 0
+17       left stick 0 -1
+17.2     left stick 0 0
+18       right a 1
+18.3     right a 0
+20.5     right a 1
+20.8     right a 0
+61       right a 1
+61.3     right a 0
+
+# The lamp and the lighter from the body, moved, and let go. The requests give them
+# at 67, with a torch.
+66       left pos -0.25 1.3 -0.4
+66       right pos 0.25 1.3 -0.4
+74       left pos -0.22 1.05 0.04
+75       left grip 1
+75.3     left pos -0.25 1.45 -0.45
+78       capture lamp-hand
+78.5     left pos 0.25 1.45 -0.45
+79.5     capture lamp-moved
+80       left pos -0.2 1.4 -0.45
+# Y puts it out and lights it again.
+81       left y 1
+81.2     left y 0
+83.5     capture lamp-out
+84       left y 1
+84.2     left y 0
+87       capture lamp-back
+88       head rot 0 -40 0
+88.5     left grip 0
+91       capture lamp-floor
+# Y again, with the lamp on the floor.
+92       left y 1
+92.2     left y 0
+94.5     capture lamp-floor-out
+95       left y 1
+95.2     left y 0
+98       capture lamp-floor-back
+# The lighter takes its place.
+99       left pos -0.09 1.32 -0.06
+100      left grip 1
+100.3    left pos -0.2 1.4 -0.45
+103      capture lighter
+104      left grip 0
+107      capture lighter-floor
+114      capture end

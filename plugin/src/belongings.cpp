@@ -19,6 +19,12 @@ constexpr float kGlance = 20; // degrees per second, that the head at rest does 
 constexpr float kSettles = 1.5f; // seconds at rest, before the chest follows
 constexpr float kChestTurns = 30; // degrees per second
 
+// Whether the game is to have it taken out. A light on the floor is left as the
+// game has it, lit or not: its button, and another light, put it out from there.
+bool wanted(const Belonging& thing, bool shown) {
+    return thing.at == At::hand || (thing.at == At::floor && thing.spot != Spot::weapon && shown);
+}
+
 } // namespace
 
 Torso torso_of(const Shoulders& shoulders, float units_per_meter) {
@@ -143,7 +149,7 @@ std::vector<const void*> Belongings::update(const Now& now, const std::vector<Se
             if (seen[i].shown == *each.told || each.waits >= kAnswer) each.told.reset();
             else continue;
         }
-        const bool out = each.at == At::hand;
+        const bool out = wanted(each, seen[i].shown);
         if (seen[i].shown == out) {
             each.agreed = true;
             each.tries = 0;
@@ -213,9 +219,13 @@ std::vector<const void*> Belongings::update(const Now& now, const std::vector<Se
         Belonging& each = all_[i];
         if (each.at == At::floor) {
             each.fall.step(now.seconds, now.torso ? now.torso->units_per_meter : kDefaultUnitsPerMeter, cast);
-            if (now.torso && length(each.fall.centre() - now.torso->shoulders) >= kTooFar * now.torso->units_per_meter) each.at = At::body;
+            if (now.torso && length(each.fall.centre() - now.torso->shoulders) >= kTooFar * now.torso->units_per_meter) {
+                each.at = At::body;
+                each.agreed = false;
+                each.tries = 0;
+            }
         }
-        const bool out = each.at == At::hand;
+        const bool out = wanted(each, seen[i].shown);
         if (each.told || each.agreed || seen[i].busy || seen[i].shown == out) continue;
         each.told = out;
         each.waits = 0;

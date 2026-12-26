@@ -22,8 +22,17 @@ public:
     void tick(const Settings& settings, const GameScreen& screen, PlayerHands& hands, std::array<bool, 2> at_things, float seconds);
     bool takes_grip(int side) const { return things_.takes_grip(side); }
 
-private:
     using Object = uevr::API::UObject;
+    // The one in a hand while the player plays, for this frame.
+    struct Weapon {
+        Object* actor;
+        Object* sheet;
+        Object* inventory;
+        int side; // of the hand
+    };
+    const std::optional<Weapon>& weapon() const { return weapon_; }
+
+private:
     // Of the game, for each belonging and in the same order.
     struct Item {
         Object* sheet;
@@ -36,12 +45,13 @@ private:
     bool read_items(Object* inventory);
     std::vector<Seen> look(Object* inventory) const;
     void place(const Belonging& thing, const Item& item, const Settings& settings, Object* pawn, bool playing, const std::optional<Torso>& torso);
-    void give_back(PlayerHands& hands);
+    void give_back(PlayerHands& hands, Object* mesh);
 
     Belongings things_;
     std::vector<Item> items_;
     std::vector<Object*> sheets_, actors_; // all of the inventory, to see a change
     std::vector<Belonging::At> logged_;
+    std::optional<Weapon> weapon_;
 };
 
 } // namespace coc
